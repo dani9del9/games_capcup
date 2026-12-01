@@ -337,3 +337,7 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Continuar: si cierras la pestaña en mitad de un partido del torneo/liga, al pulsar CONTINUAR vuelves a la jugada donde lo dejaste (marcador, turnos, posiciones y comodines; los efectos temporales activos se pierden).
 - Turbo: los 2 boosters centrales ahora son totalmente verticales y centrados (arriba empuja hacia abajo, abajo hacia arriba).
 - Item Control de balón: ahora frena el balón (1 copia 50%, 2 copias 80%, 3 copias en seco).
+- Viento a favor: dura 3 turnos contando las jugadas de ambos equipos, y los jugadores con peso < 4 se mueven con el viento. Alevines: además reduce a la mitad el peso de los rivales.
+- Control de balón: 1 copia frena el balón casi en seco y el jugador sale con toda la fuerza; 2 copias en seco y el jugador sale poco; 3 copias en seco y el jugador no se mueve.
+- Panel de efectos de comodines: opacidad 0.2 (1 al pasar el ratón). Veneno: se ve junto a la calavera los turnos que quedan. Playa: sombrillas algo más grandes. Espacio: el balón se ve en el centro.
+- Nuevo campo Eléctrico: bordes electrificados (chispazo y el jugador sale disparado hacia atrás); el balón se carga al tocar un borde, pierde carga con la distancia, lanza lejos a los jugadores que toca según su carga y sin carga al pararse.

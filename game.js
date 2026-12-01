@@ -340,6 +340,9 @@ function drawPitch(ctx, geo, field, grass) {
   } else if (field === 'billar') {
     ctx.fillStyle = 'rgba(165,22,34,.72)'; ctx.fillRect(-14, -14, W + 28, H + 28);
     ctx.strokeStyle = 'rgba(90,50,20,.9)'; ctx.lineWidth = 10; ctx.strokeRect(-3, -3, W + 6, H + 6);
+  } else if (field === 'electrico') {
+    ctx.fillStyle = 'rgba(8,16,80,.42)'; ctx.fillRect(-14, -14, W + 28, H + 28);
+    ctx.save(); ctx.strokeStyle = 'rgba(90,220,255,.95)'; ctx.shadowColor = '#46d8ff'; ctx.shadowBlur = 16; ctx.lineWidth = 6; ctx.strokeRect(1, 1, W - 2, H - 2); ctx.restore();
   } else if (field === 'turbo') {
     ctx.fillStyle = 'rgba(40,40,50,.28)'; ctx.fillRect(-14, -14, W + 28, H + 28);
   } else if (field === 'pinball') {
@@ -607,7 +610,7 @@ function beginMatch(S) {
     score: S.fp ? [S.fp[0].includes('ventaja') ? 1 : 0, S.fp[1].includes('ventaja') ? 1 : 0] : [hasPerk('ventaja') && S.run ? 1 : 0, 0], turn: starter, rot: starter, shots: S.turns.slice(), extra: [0, 0], free: false, lastFree: false,
     phase: 'aim', sudden: 0, sel: null, drag: null, ptr: { x: 0, y: 0 }, aim: null,
     kits: [kitOf(S.codes[0]), kitOf(S.codes[1], S.codes[0])],
-    goals: [0, 0], over: false, hover: null, acc: 0, seq: 0, skip: [0, 0], invert: [0, 0], lockPlays: [0, 0], immune: [false, false], pardon: [0, 0], windLeft: [0, 0], windOn: false, buffs: [], gold: [null, null], bonus: [0, 0], boostMul: 1.5,
+    goals: [0, 0], over: false, hover: null, acc: 0, seq: 0, skip: [0, 0], invert: [0, 0], lockPlays: [0, 0], immune: [false, false], pardon: [0, 0], windN: 0, windTeam: 0, windOn: false, buffs: [], gold: [null, null], bonus: [0, 0], boostMul: 1.5,
     boostId: null, picking: null, touched: true, playTeam: null, pen: null, penAward: null, keepTurn: false, grass: { pat: rnd(7), col: rnd(6) }, gkHome: S.fp ? [S.fp[0].includes('guardian') ? 999 : 0, S.fp[1].includes('guardian') ? 999 : 0] : [hasPerk('guardian') && S.run ? 999 : 0, 0], open: [0, 0], star: null, homing: null, rec: null, replay: null, gw: [FIELD.gw, S.gwR],
     hands: S.hands || [[], []], play: null, cash: 0, tipCap: null, lastGoalVal: 0, so: null,
   };
@@ -645,7 +648,7 @@ function startPlay(team, id) {
     fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2 - 60, txt: '¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.2 });
   }
   M.homing = null; M.rec = { fr: [], acc: 0, on: true }; recFrame();
-  if (M.windLeft[team] > 0) { M.windLeft[team]--; const dir = windDir(team); M.windPrev = M.w.tilt; M.w.tilt = { ax: 240 * dir, ay: 0, ang: dir > 0 ? 0 : Math.PI }; M.windOn = true; }
+  if (M.windN > 0) { M.windN--; const dir = windDir(M.windTeam); M.w.windCaps = true; M.windPrev = M.w.tilt; M.w.tilt = { ax: 240 * dir, ay: 0, ang: dir > 0 ? 0 : Math.PI }; M.windOn = true; }
 }
 /* hacia dónde ataca el equipo: +1 = hacia la derecha */
 function windDir(team) { return physSide(M.w, team) === 0 ? 1 : -1; }
@@ -728,7 +731,7 @@ function cardLeft(c, side) {   // false = sin efecto pendiente · true = pendien
   if (k === 'pasetiro') return n(M.rkick, side);
   if (k === 'marrullero') return n(M.marr, side);
   if (k === 'portero') return n(M.gkHome, side);
-  if (k === 'viento') return n(M.windLeft, side);
+  if (k === 'viento') return M.windN > 0 && M.windTeam === side ? M.windN : 0;
   if (k === 'abierta') return n(M.open, side);
   if (k === 'silbato') return n(M.skip, o);
   if (k === 'invertir') return n(M.invert, o);
@@ -859,7 +862,7 @@ function runCard0(side, idx, tg, announced) {
   else if (k === 'silbato') M.skip[opp] += lv === 3 ? 2 : 1;
   else if (k === 'invertir') M.invert[opp] += lv;
   else if (k === 'var') { clearField(w); M.S.field = 'normal'; pitchKey = ''; if (lv >= 2) M.score[opp] = Math.max(0, M.score[opp] - (lv - 1)); }
-  else if (k === 'viento') { M.windLeft[side] += lv + 2; M.windFx = { dir: windDir(side), t: 3 }; sfx.whoosh(); banner('🌬️ VIENTO A FAVOR', 'Empuja los tiros de quien lo activa'); }
+  else if (k === 'viento') { M.windN = 3; M.windTeam = side; M.windFx = { dir: windDir(side), t: 3 }; sfx.whoosh(); banner('🌬️ VIENTO A FAVOR', '3 turnos · empuja el balón y a los jugadores ligeros (peso < 4)'); }
   else if (k === 'perdon') M.pardon[side] += lv;
   else if (k === 'oro' || k === 'plata') { const mu = k === 'oro' ? 3 : 2; M.gold[side] = { mul: Math.max(mu, (M.gold[side] && M.gold[side].left > 0) ? M.gold[side].mul : 0), left: 1 }; }
   else if (k === 'cbalon') {
@@ -964,9 +967,9 @@ function runCard0(side, idx, tg, announced) {
     fx.shake = 0.5; banner('🔄 CAMBIO DE ÁREAS', 'Los jugadores intercambian sus posiciones; las porterías no se mueven', 1800);
   }
   else if (k === 'alevines') {
-    const sm = w.bodies.filter(b => b.kind === 'cap' && b.team === opp && !b.small); sm.forEach(b => { b.small = true; b.rS = b.r; b.r *= 0.5; fx.pops.push({ x: b.x, y: b.y - 30, txt: '🧒', t: 0, col: '#9be8ff', big: 1 }); });
-    fx.shake = 0.2; banner('🧒 ALEVINES', 'Los rivales se hacen pequeños durante 3 turnos', 1600); logEv('🧒', 'Alevines: rivales a la mitad de tamaño 3 turnos');
-    addBuff('🧒 Alevines', 3, () => M.w.bodies.forEach(b => { if (b.small) { b.r = b.rS; b.small = false; } }));
+    const sm = w.bodies.filter(b => b.kind === 'cap' && b.team === opp && !b.small); sm.forEach(b => { b.small = true; b.rS = b.r; b.r *= 0.5; b.mS = b.m; b.m *= 0.5; b.wtS = b.wt; b.wt *= 0.5; fx.pops.push({ x: b.x, y: b.y - 30, txt: '🧒', t: 0, col: '#9be8ff', big: 1 }); });
+    fx.shake = 0.2; banner('🧒 ALEVINES', 'Los rivales se hacen pequeños y ligeros (mitad de tamaño y peso) durante 3 turnos', 1600); logEv('🧒', 'Alevines: rivales a la mitad de tamaño 3 turnos');
+    addBuff('🧒 Alevines', 3, () => M.w.bodies.forEach(b => { if (b.small) { b.r = b.rS; b.m = b.mS; b.wt = b.wtS; b.small = false; } }));
   }
   else if (k === 'minigol') { const g0 = M.gw[side]; M.gw[side] = FIELD.gw * [0.5, 0.4, 0.3][lv - 1]; setGoalWidths(w, M.gw[physSide(w, 0)], M.gw[physSide(w, 1)]); pitchKey = ''; fx.shake = 0.3; addBuff('🥅 Portería mini', 3, () => { M.gw[side] = g0; setGoalWidths(M.w, M.gw[physSide(M.w, 0)], M.gw[physSide(M.w, 1)]); pitchKey = ''; }); }
   else if (k === 'extra') {
@@ -1242,7 +1245,7 @@ function nextTurn() {
   if (M.w.noGoal) { M.ngLeft = (M.ngLeft || 1) - 1; if (M.ngLeft <= 0) M.w.noGoal = false; }
   if (M.openSaved) { const sv = M.openSaved; M.openSaved = null; M.w.lock[sv.team] = sv.lock[sv.team]; M.w.lock[1 - sv.team] = sv.lock[1 - sv.team]; }
   if (M.keepTurn) { gkReturn(0); gkReturn(1); M.keepTurn = false; M.moveT = 0; M.sel = null; M.phase = 'aim'; hudScore(); hudCap(); hudHand(); if (!M.human[M.turn]) aiTurn(); return; }
-  if (M.windOn) { M.windOn = false; M.w.tilt = M.windPrev || null; M.windPrev = null; }
+  if (M.windOn) { M.windOn = false; M.w.windCaps = false; M.w.tilt = M.windPrev || null; M.windPrev = null; }
   if (M.w.field === 'tilt') newTilt(M.w);
   if (M.w.kz) {
     M.w.kz.forEach(p => { if (p.field === 'tilt') newTilt(p); });
@@ -1877,6 +1880,7 @@ function update(dt) {
       else if (e.t === 'barhit') { sfx.wall(); fx.shake = Math.max(fx.shake, 0.18); fx.pops.push({ x: e.x, y: e.y - 40, txt: e.hp > 0 ? '🧱 ¡GOLPE! ' + e.hp : '', t: 0, col: '#ff8a8a', big: 0.9 }); }
       else if (e.t === 'barbreak2') { fx.bars.push({ x: e.x, a: e.y0, b: e.y1, t: 0, left: e.x < FIELD.W / 2 }); sfx.barbreak(); fx.shake = Math.max(fx.shake, 0.4); fx.pops.push({ x: e.x, y: (e.y0 + e.y1) / 2, txt: '💥 ¡BARRERA ROTA!', t: 0, col: '#ff6b87', big: 1.3 }); logEv('💥', 'Barrera rota'); }
       else if (e.t === 'pocket') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.2 }); }
+      else if (e.t === 'zap') { sfx.zap(); (fx.bolts = fx.bolts || []).push({ x: e.x, y: e.y, t: 0 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.1 }); fx.shake = Math.max(fx.shake || 0, 0.12); }
       else if (e.t === 'bump') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.4 }); fx.bump = fx.bump || {}; fx.bump[e.x + ',' + e.y] = 0.25; }
       else if (e.t === 'post') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'dev') { fx.pops.push({ x: e.x, y: e.y - 26, txt: '¡DESVÍO!', t: 0, col: '#ff9b9b', big: 0.8 }); }
@@ -1971,7 +1975,9 @@ function draw(dt) {
     if (b.poison) {
       const t = performance.now() / 1000; cx.save(); cx.beginPath(); cx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2); cx.fillStyle = 'rgba(150,40,220,.35)'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#c56bff'; cx.shadowColor = '#b04bff'; cx.shadowBlur = 14; cx.stroke(); cx.shadowBlur = 0;
       cx.fillStyle = 'rgba(214,140,255,.9)'; for (let k = 0; k < 3; k++) { const ph = (t * 0.7 + k / 3) % 1; cx.globalAlpha = 1 - ph; cx.beginPath(); cx.arc(b.x + Math.sin(k * 2.3 + t) * b.r * 0.6, b.y - ph * b.r * 1.5, 2.5 + (1 - ph) * 2.5, 0, Math.PI * 2); cx.fill(); }
-      cx.globalAlpha = 1; cx.font = '900 ' + Math.round(b.r * 0.6) + 'px "Segoe UI Emoji",Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('☠', b.x, b.y + b.r * 1.5); cx.restore();
+      cx.globalAlpha = 1; cx.font = '900 ' + Math.round(b.r * 0.6) + 'px "Segoe UI Emoji",Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('☠', b.x - b.r * 0.3, b.y + b.r * 1.5);
+      if (b.poisonT > 0) { cx.font = '900 ' + Math.round(b.r * 0.75) + 'px "Segoe UI",Arial'; cx.lineWidth = 3; cx.strokeStyle = '#2a0a44'; cx.fillStyle = '#fff'; cx.strokeText(b.poisonT, b.x + b.r * 0.45, b.y + b.r * 1.5); cx.fillText(b.poisonT, b.x + b.r * 0.45, b.y + b.r * 1.5); }   // turnos que quedan para desenvenenarse
+      cx.restore();
     }
     if (b.captain) { const px = b.x + b.r * 0.82, py = b.y + b.r * 0.82, rr = Math.max(9, b.r * 0.36); cx.fillStyle = '#ffd23f'; cx.strokeStyle = '#5a3d00'; cx.lineWidth = 2; cx.beginPath(); cx.arc(px, py, rr, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.font = '900 ' + Math.round(rr * 1.3) + 'px "Segoe UI",Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#3a2600'; cx.fillText('C', px, py + 1); }
     if (b.abs.length) {
@@ -2250,7 +2256,28 @@ function drawField(w) {
   if (w.kz) w.kz.forEach((p, h) => { cx.save(); cx.beginPath(); cx.rect(h ? FIELD.W / 2 : -FIELD.MX, -FIELD.MY, FIELD.W / 2 + FIELD.MX, STAGE_H); cx.clip(); drawFieldFx(p, t); cx.restore(); });
   else drawFieldFx(w, t);
 }
+function boltPath(c, x1, y1, x2, y2, n, amp) {
+  c.beginPath(); c.moveTo(x1, y1);
+  for (let i = 1; i < n; i++) { const k = i / n; c.lineTo(x1 + (x2 - x1) * k + (Math.random() - 0.5) * amp, y1 + (y2 - y1) * k + (Math.random() - 0.5) * amp); }
+  c.lineTo(x2, y2); c.stroke();
+}
 function drawFieldFx(w, t) {
+  if (w.elec) {
+    const W = FIELD.W, H = FIELD.H;
+    cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.shadowColor = '#46d8ff'; cx.shadowBlur = 10;
+    cx.strokeStyle = 'rgba(190,245,255,' + (0.55 + 0.35 * Math.sin(t * 14)).toFixed(2) + ')'; cx.lineWidth = 2.2;
+    for (let k = 0; k < 14; k++) {   // chisporroteo por todo el borde
+      const s = Math.random() * 2 * (W + H), l = 18 + Math.random() * 30; let x, y, dx = 0, dy = 0;
+      if (s < W) { x = s; y = 0; dx = 1; } else if (s < W + H) { x = W; y = s - W; dy = 1; } else if (s < 2 * W + H) { x = s - W - H; y = H; dx = 1; } else { x = 0; y = s - 2 * W - H; dy = 1; }
+      boltPath(cx, x, y, x + dx * l, y + dy * l, 4, 14);
+    }
+    for (const q of w.balls) if (q.el > 0.03) {   // balón cargado: rayos a su alrededor
+      cx.strokeStyle = 'rgba(255,250,150,' + Math.min(1, 0.4 + q.el).toFixed(2) + ')'; cx.shadowColor = '#ffe14a'; cx.lineWidth = 2 + q.el * 2;
+      for (let k = 0; k < 4 + Math.round(q.el * 4); k++) { const a = Math.random() * 6.283, r1 = q.r * 0.9, r2 = q.r * (1.5 + q.el * 1.6); boltPath(cx, q.x + Math.cos(a) * r1, q.y + Math.sin(a) * r1, q.x + Math.cos(a + 0.3) * r2, q.y + Math.sin(a + 0.3) * r2, 3, 8); }
+    }
+    if (fx.bolts) { fx.bolts = fx.bolts.filter(z => (z.t += 0.05) < 1); fx.bolts.forEach(z => { cx.strokeStyle = 'rgba(255,255,255,' + (1 - z.t).toFixed(2) + ')'; cx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, l = 26 + Math.random() * 26; boltPath(cx, z.x, z.y, z.x + Math.cos(a) * l, z.y + Math.sin(a) * l, 4, 14); } }); }
+    cx.restore();
+  }
   if (w.pockets) w.pockets.forEach(k => {
     cx.save(); cx.beginPath(); cx.arc(k.x, k.y, k.r + 5, 0, Math.PI * 2); cx.fillStyle = '#5a3416'; cx.fill();
     const g = cx.createRadialGradient(k.x, k.y, 2, k.x, k.y, k.r); g.addColorStop(0, '#000'); g.addColorStop(0.75, '#0a0a0a'); g.addColorStop(1, '#2a2a2a');
@@ -2279,7 +2306,7 @@ function drawFieldFx(w, t) {
   });
   if (w.pull < 0) {
     for (let k = 0; k < 4; k++) { const ph = ((t * 0.5 + k / 4) % 1); cx.strokeStyle = `rgba(130,230,255,${0.5 * (1 - ph)})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(FIELD.W / 2, FIELD.H / 2, 14 + ph * 300, 0, Math.PI * 2); cx.stroke(); }
-    const cg = cx.createRadialGradient(FIELD.W / 2, FIELD.H / 2, 2, FIELD.W / 2, FIELD.H / 2, 26); cg.addColorStop(0, '#fff'); cg.addColorStop(0.4, '#7ae6ff'); cg.addColorStop(1, 'rgba(120,80,255,0)');
+    const cg = cx.createRadialGradient(FIELD.W / 2, FIELD.H / 2, 2, FIELD.W / 2, FIELD.H / 2, 26); cg.addColorStop(0, 'rgba(70,40,200,.16)'); cg.addColorStop(0.5, 'rgba(60,140,255,.1)'); cg.addColorStop(1, 'rgba(120,80,255,0)');   // núcleo oscuro: el balón blanco se ve encima
     cx.fillStyle = cg; cx.beginPath(); cx.arc(FIELD.W / 2, FIELD.H / 2, 26, 0, Math.PI * 2); cx.fill();
   }
   if (w.pull > 0) {
@@ -2453,7 +2480,7 @@ function fxList() {
     if (M.invert[t] > 0) st.push('🔄 ' + nm + 'invertido ×' + M.invert[t]);
     if (M.lockPlays[t] > 0) st.push('🛡️ ' + nm + 'portería blindada ×' + M.lockPlays[t]);
     if (M.extra[t] > 0) st.push('✌️ ' + nm + 'tiros extra: ' + M.extra[t]);
-    if (M.windLeft[t] > 0) st.push('🌬️ ' + nm + 'viento ×' + M.windLeft[t]);
+    if (M.windN > 0 && M.windTeam === t) st.push('🌬️ ' + nm + 'viento ×' + M.windN);
     if (M.pardon[t] > 0) st.push('😇 ' + nm + 'perdón ×' + M.pardon[t]);
     if (M.rush && M.rush[t]) st.push('🔥 ' + nm + 'arreón final (últimos ' + M.rush[t] + ' turnos ×2)');
     if (t === 0 && M.ng) st.push(M.ng.inv ? '🔄 GOL INVERTIDO: el próximo gol cuenta para el otro equipo' + (M.ng.mul > 1 ? ' (×' + M.ng.mul + ')' : '') : '🎲 PRÓXIMO GOL ×' + M.ng.mul);

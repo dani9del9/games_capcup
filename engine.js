@@ -112,7 +112,7 @@ const ABILITIES = {
   iman:        { n: 'Imán',         icon: '🧲', price: 9, d: 'Atrae el balón cuando está cerca.' },
   gigante:     { n: 'Gigante',      icon: '🗿', price: 8, d: 'Tamaño y masa ×1.3.' },
   instinto:    { n: 'Instinto goleador', icon: '🎯', price: 10, d: 'Cuando un compañero le hace un pase, dispara directo a portería. 1 copia: poca fuerza y la dirección puede errar un 20%. 2: fuerza media y error del 10%. 3: máxima fuerza y sin errores.' },
-  control:     { n: 'Control de balón', icon: '🛑', price: 8, d: 'Frena el balón cuando le llega (de un pase o de un tiro rival). 1 copia: lo frena un 50%. 2 copias: lo frena un 80%. 3 copias: lo frena en seco. (Con más copias, el jugador además se mueve menos con el golpe.)' },
+  control:     { n: 'Control de balón', icon: '🛑', price: 8, d: 'Frena el balón cuando le llega (de un pase o de un tiro rival). 1 copia: lo frena casi en seco, pero el jugador sale disparado con la fuerza del golpe. 2 copias: lo frena en seco y el jugador sale poco. 3 copias: lo frena en seco y el jugador no se mueve nada.' },
   motiv:       { n: 'Motivado',     icon: '✨', price: 8, d: 'Durante la segunda mitad del partido sube todas sus estadísticas: +1 con 1 copia, +2 con 2 y +3 con 3.' },
   piedra:      { n: 'Piedra',       icon: '⚪', price: 9, d: 'Resiste los golpes del balón y de otros jugadores: con 1 copia se mueve poco, con 2 muy poco y con 3 no se mueve. Solo se desplaza cuando tira.' },
   hierro:      { n: 'Salud de hierro', icon: '🩹', price: 6, d: 'No le afectan el hielo ni el veneno. 1 copia: durante la primera mitad del partido. 2: durante todo el partido. 3: a todo el equipo durante todo el partido. Además el Vampiro le afecta menos: cada copia le quita 1 punto al drenaje.' },
@@ -198,9 +198,10 @@ const FIELDS = {
   lluvia: { n: 'Lluvioso', icon: '🌧️', d: 'Llueve ligeramente y hay algún charco: si el balón pasa por uno se moja y se frena un poco.' },
   billar:  { n: 'Billar', icon: '🎱', d: 'El campo tiene troneras de mesa de billar: si el balón cae por una, vuelve al centro.' },
   turbo:   { n: 'Turbo', icon: '🏁', d: 'Zonas con flechas (como en Mario Kart) que empujan a balones y jugadores en la dirección que señalan.' },
+  electrico: { n: 'Eléctrico', icon: '⚡', d: 'Los bordes están electrificados: el jugador que los toca sale disparado hacia atrás con un chispazo. El balón se electrifica al tocar un borde y, mientras le quede carga, lanza lejos a los jugadores que toca.' },
   niebla:  { n: 'Niebla', icon: '🌫️', d: 'Visibilidad reducida: solo se distingue lo cercano a los jugadores y al balón.' },
 };
-const FIELD_KEYS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla', 'playa', 'jurasico', 'ensueno', 'oscuro', 'lluvia', 'billar', 'turbo'];
+const FIELD_KEYS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla', 'playa', 'jurasico', 'ensueno', 'oscuro', 'lluvia', 'billar', 'turbo', 'electrico'];
 const SUB_FIELDS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla'];
 const BALLS = {
   normal:   { n: 'Clásico',   icon: '⚽', d: 'Balón estándar.' },
@@ -485,7 +486,7 @@ function capBody(def, team, i, mods) {
   const sl = formSlots(mods && mods.form)[i];
   const gkMag = mods && mods.gk && def.role === 'POR' ? 3 : 0;
   const hx = team === 0 ? sl[0] * FIELD.W : (1 - sl[0]) * FIELD.W, hy = sl[1] * FIELD.H;
-  return { kind: 'cap', gkMag, team, idx: i, x: hx, y: hy, hx, hy, vx: 0, vy: 0, r, m, dec, vmax: Math.min(vmax, 1500), spin: 0, abs, st, stars, name: def.name || R.n, num: def.num || SHIRT[def.role], role: def.role, ang: 0, id: team * 5 + i,
+  return { kind: 'cap', gkMag, team, idx: i, x: hx, y: hy, hx, hy, vx: 0, vy: 0, r, m, wt: st.PES, dec, vmax: Math.min(vmax, 1500), spin: 0, abs, st, stars, name: def.name || R.n, num: def.num || SHIRT[def.role], role: def.role, ang: 0, id: team * 5 + i,
     dev: devFor(st.PRE), frozen: 0, mot: false, irid, actB, captain: !!def.captain, goat, rock: nA('piedra') };
 }
 /* números reales de un jugador para el tooltip */
@@ -520,7 +521,7 @@ function makeWorld(defs0, defs1, opts = {}) {
   applyCaptain(w);
   return w;
 }
-function clearField(w) { if (w.dream) { w.dream = false; w.goff = null; setGoalWidths(w, w.gwL, w.gwR); } w.dark = false; w.kz = null; w.kplays = 0; w.mud = null; w.pud = null; w.rain = false; w.fog = false; w.umb = null; w.pockets = null; w.pads = null; w.jura = false; w.tilt = null; w.zones = null; w.bumpers = null; w.pull = 0; w.fdec = 1; w.field = 'normal'; }
+function clearField(w) { if (w.dream) { w.dream = false; w.goff = null; setGoalWidths(w, w.gwL, w.gwR); } w.dark = false; w.kz = null; w.kplays = 0; w.mud = null; w.pud = null; w.rain = false; w.fog = false; w.umb = null; w.pockets = null; w.pads = null; w.elec = false; w.jura = false; w.tilt = null; w.zones = null; w.bumpers = null; w.pull = 0; w.fdec = 1; w.field = 'normal'; }
 function newTilt(w) {
   const a = Math.random() * Math.PI * 2;
   w.tilt = { ax: Math.cos(a) * 100, ay: Math.sin(a) * 100, ang: a };
@@ -598,6 +599,8 @@ function stepWorld(w, dt) {
       }
     }
     if (b.frozen) { b.vx = b.vy = 0; continue; }
+    const windy = w.windCaps && w.tilt && b.kind === 'cap' && b.wt < 4;   // viento: los jugadores ligeros (peso < 4) se mueven con él, incluso parados
+    if (windy) { const sp2 = 34 + (4 - b.wt) * 14, al = Math.hypot(w.tilt.ax, w.tilt.ay) || 1; b.x += w.tilt.ax / al * sp2 * dt; b.y += w.tilt.ay / al * sp2 * dt; }   // deriva constante: más ligero, más rápido
     const moving = b.vx || b.vy;
     if (b.btype === 'loca' && moving) { b.ct -= dt; if (b.ct <= 0) { b.ct = 0.3 + Math.random() * 0.4; b.spin = (Math.random() - 0.5) * 6; } }
     if (b.spin && moving) {
@@ -629,7 +632,8 @@ function stepWorld(w, dt) {
       let ns = sp - (b.dec + (b.kind === 'cap' ? CAPDRAG * sp : 0)) * fd * kf * dt - tg * dt;
       if (vk) ns *= Math.exp(-vk * dt);   // charco: freno extra que solo vence un disparo muy potente
       if (ns > 2100) ns = 2100;
-      if (ns < 5) { b.vx = b.vy = 0; b.spin = 0; } else { const k = ns / sp; b.vx *= k; b.vy *= k; }
+      if (b.el) b.el = ns < 8 ? 0 : Math.max(0, b.el - sp * dt / 2200);   // la carga se va con la distancia recorrida; parado, sin electricidad
+      if (ns < 5) { b.vx = b.vy = 0; b.spin = 0; if (b.el) b.el = 0; } else { const k = ns / sp; b.vx *= k; b.vy *= k; }
       b.ang += sp * dt / b.r;
     }
   }
@@ -683,12 +687,12 @@ function stepWorld(w, dt) {
             ball.vy = ball.vx * s + ball.vy * c; ball.vx = vx;
             if (Math.abs(an) > 0.045) w.events.push({ t: 'dev', x: ball.x, y: ball.y, a: an });
           }
-          // control de balón: frena el balón (si no es ella la que tira): 1 copia 50% · 2: 80% · 3: en seco
+          // control de balón: frena el balón (si no es ella la que tira). 1: casi en seco, el jugador sale disparado · 2: en seco, el jugador sale poco · 3: en seco y no se mueve
           const nCt = abCount(cap.abs, 'control');
           const ownKick = (cap.id === w.shooterId || cap.shotNow) && (ball.lastId == null || ball.lastId === cap.id);   // solo el golpe del propio tirador al balón no se frena; si el balón rebota y vuelve a él, sí
           if (nCt && !ownKick) {
-            const bk = [0.5, 0.2, 0][Math.min(3, nCt) - 1]; ball.vx *= bk; ball.vy *= bk;   // 1 copia: frena el 50% · 2: el 80% · 3: en seco
-            const v0 = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], k = [1, 0.5, 0][Math.min(3, nCt) - 1];
+            const bk = [0.08, 0, 0][Math.min(3, nCt) - 1]; ball.vx *= bk; ball.vy *= bk;   // 1 copia: casi en seco · 2 y 3: en seco
+            const v0 = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], k = [1, 0.3, 0][Math.min(3, nCt) - 1];   // el jugador: 1 copia sale con toda la fuerza · 2: poco · 3: nada
             if (nCt >= 3) { cap.vx = cap.vy = 0; } else { cap.vx = v0[0] + (cap.vx - v0[0]) * k; cap.vy = v0[1] + (cap.vy - v0[1]) * k; }   // 3 copias: el jugador se queda quieto del todo
           }
           // instinto goleador: al recibir un pase de un compañero, dispara directo a portería
@@ -704,6 +708,10 @@ function stepWorld(w, dt) {
             const gx = physSide(w, cap.team) === 0 ? FIELD.W : 0, gy = FIELD.H / 2, er = w.noDev ? 0 : (Math.random() * 2 - 1) * [0.465, 0.31, 0.078][Math.min(3, nDe) - 1];
             const an = Math.atan2(gy - ball.y, gx - ball.x) + er, sp = Math.min(1500, cap.vmax * 0.85);
             ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; w.events.push({ t: 'demonshot', x: ball.x, y: ball.y });
+          }
+          if (w.elec && ball.el > 0.03) {   // balón cargado: lanza al jugador en dirección contraria según la carga que le quede
+            const ex = cap.x - ball.x, ey = cap.y - ball.y, el = Math.hypot(ex, ey) || 1, F = 1250 * ball.el;
+            cap.vx = ex / el * F; cap.vy = ey / el * F; w.events.push({ t: 'zap', x: (cap.x + ball.x) / 2, y: (cap.y + ball.y) / 2 }); ball.el *= 0.4;
           }
           ball.lastId = cap.id;
         }
@@ -721,6 +729,10 @@ function stepWorld(w, dt) {
     for (const s of segs) {
       const v = segCollide(b, s[0], s[1], s[2], s[3], e);
       if (v > 20 && b.kind === 'ball' && w.noGoal) { const li = w.lines.indexOf(s); if (li >= 0 && !w.ngOff[li]) { w.ngOff[li] = true; w.events.push({ t: 'barbreak', li, x: b.x, y: b.y }); } }   // la barra del saque aguanta un solo golpe del balón
+      if (w.elec && v > 15) {   // bordes electrificados
+        if (b.kind === 'ball') { b.el = 1; w.events.push({ t: 'zap', x: b.x, y: b.y, ball: 1 }); }
+        else { const sp0 = Math.hypot(b.vx, b.vy) || 1, Z = Math.min(1150, 520 + 1.1 * v); b.vx = b.vx / sp0 * Z; b.vy = b.vy / sp0 * Z; w.events.push({ t: 'zap', x: b.x, y: b.y }); }
+      }
       if (v > 120) {
         if (b.kind === 'ball') { b.chg = (b.chg || 0) + 1; b.vx *= 1.06; b.vy *= 1.06; }
         w.events.push({ t: 'wall', v, x: b.x, y: b.y, ball: b.kind === 'ball' ? b.id : null, chg: b.chg || 0 });
@@ -909,6 +921,7 @@ function applyField(w, field) {
       }
     }));
   }
+  if (field === 'electrico') w.elec = true;
   if (field === 'billar') { const W = FIELD.W, H = FIELD.H; w.pockets = [[0, 0], [W / 2, 0], [W, 0], [0, H], [W / 2, H], [W, H]].map(p => ({ x: p[0], y: p[1], r: 32 })); }
   if (field === 'turbo') {   // zonas-flecha: {x,y = centro, hw,hh = medias medidas, ang = dirección del empuje}
     const R = (x, y, w2, h2, ang) => ({ x: x + w2 / 2, y: y + h2 / 2, hw: w2 / 2, hh: h2 / 2, ang });
@@ -921,7 +934,7 @@ function applyField(w, field) {
   if (field === 'playa') {   // sombrillas: solo visuales, tapan lo que haya debajo
     w.fdec = 1.22; w.umb = [];
     for (let k = 0; k < 60 && w.umb.length < 4; k++) {
-      const z = { x: 140 + Math.random() * 720, y: 90 + Math.random() * 460, r: 31 + Math.random() * 11, c: w.umb.length % 2 };
+      const z = { x: 140 + Math.random() * 720, y: 90 + Math.random() * 460, r: 37 + Math.random() * 12, c: w.umb.length % 2 };
       if (w.umb.every(o => Math.hypot(o.x - z.x, o.y - z.y) > o.r + z.r + 30)) w.umb.push(z);
     }
   }
