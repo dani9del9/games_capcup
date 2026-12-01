@@ -336,3 +336,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Billar: campo con tapete rojo. Turbo: los 2 boosters centrales ahora son diagonales, centrados y apuntan al centro; todos los boosters empujan mucho más fuerte (x4).
 - Continuar: si cierras la pestaña en mitad de un partido del torneo/liga, al pulsar CONTINUAR vuelves a la jugada donde lo dejaste (marcador, turnos, posiciones y comodines; los efectos temporales activos se pierden).
 - Turbo: los 2 boosters centrales ahora son totalmente verticales y centrados (arriba empuja hacia abajo, abajo hacia arriba).
+- Item Control de balón: ahora frena el balón (1 copia 50%, 2 copias 80%, 3 copias en seco).

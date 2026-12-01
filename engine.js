@@ -112,7 +112,7 @@ const ABILITIES = {
   iman:        { n: 'Imán',         icon: '🧲', price: 9, d: 'Atrae el balón cuando está cerca.' },
   gigante:     { n: 'Gigante',      icon: '🗿', price: 8, d: 'Tamaño y masa ×1.3.' },
   instinto:    { n: 'Instinto goleador', icon: '🎯', price: 10, d: 'Cuando un compañero le hace un pase, dispara directo a portería. 1 copia: poca fuerza y la dirección puede errar un 20%. 2: fuerza media y error del 10%. 3: máxima fuerza y sin errores.' },
-  control:     { n: 'Control de balón', icon: '🛑', price: 8, d: 'Para el balón en seco cuando le llega (de un pase o de un tiro rival). 1 copia: el jugador se mueve hacia donde lo empuja el golpe. 2 copias: se mueve con la mitad de fuerza. 3 copias: el jugador no se mueve.' },
+  control:     { n: 'Control de balón', icon: '🛑', price: 8, d: 'Frena el balón cuando le llega (de un pase o de un tiro rival). 1 copia: lo frena un 50%. 2 copias: lo frena un 80%. 3 copias: lo frena en seco. (Con más copias, el jugador además se mueve menos con el golpe.)' },
   motiv:       { n: 'Motivado',     icon: '✨', price: 8, d: 'Durante la segunda mitad del partido sube todas sus estadísticas: +1 con 1 copia, +2 con 2 y +3 con 3.' },
   piedra:      { n: 'Piedra',       icon: '⚪', price: 9, d: 'Resiste los golpes del balón y de otros jugadores: con 1 copia se mueve poco, con 2 muy poco y con 3 no se mueve. Solo se desplaza cuando tira.' },
   hierro:      { n: 'Salud de hierro', icon: '🩹', price: 6, d: 'No le afectan el hielo ni el veneno. 1 copia: durante la primera mitad del partido. 2: durante todo el partido. 3: a todo el equipo durante todo el partido. Además el Vampiro le afecta menos: cada copia le quita 1 punto al drenaje.' },
@@ -683,11 +683,11 @@ function stepWorld(w, dt) {
             ball.vy = ball.vx * s + ball.vy * c; ball.vx = vx;
             if (Math.abs(an) > 0.045) w.events.push({ t: 'dev', x: ball.x, y: ball.y, a: an });
           }
-          // control de balón: para el balón en seco (si no es ella la que tira). 1 copia: el jugador se mueve con el golpe · 2: con la mitad de fuerza · 3: no se mueve
+          // control de balón: frena el balón (si no es ella la que tira): 1 copia 50% · 2: 80% · 3: en seco
           const nCt = abCount(cap.abs, 'control');
           const ownKick = (cap.id === w.shooterId || cap.shotNow) && (ball.lastId == null || ball.lastId === cap.id);   // solo el golpe del propio tirador al balón no se frena; si el balón rebota y vuelve a él, sí
           if (nCt && !ownKick) {
-            ball.vx = ball.vy = 0;
+            const bk = [0.5, 0.2, 0][Math.min(3, nCt) - 1]; ball.vx *= bk; ball.vy *= bk;   // 1 copia: frena el 50% · 2: el 80% · 3: en seco
             const v0 = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], k = [1, 0.5, 0][Math.min(3, nCt) - 1];
             if (nCt >= 3) { cap.vx = cap.vy = 0; } else { cap.vx = v0[0] + (cap.vx - v0[0]) * k; cap.vy = v0[1] + (cap.vy - v0[1]) * k; }   // 3 copias: el jugador se queda quieto del todo
           }
