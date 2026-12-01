@@ -334,3 +334,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Nuevo comodín Alevines (rivales a la mitad de tamaño 3 turnos) y nueva reliquia Balón cambiante (el balón cambia de tipo en cada jugada).
 - Nuevos campos: Billar (6 troneras; el balón que cae por una vuelve al centro) y Turbo (10 zonas-flecha que empujan balones y jugadores en la dirección de la flecha).
 - Billar: campo con tapete rojo. Turbo: los 2 boosters centrales ahora son diagonales, centrados y apuntan al centro; todos los boosters empujan mucho más fuerte (x4).
+- Continuar: si cierras la pestaña en mitad de un partido del torneo/liga, al pulsar CONTINUAR vuelves a la jugada donde lo dejaste (marcador, turnos, posiciones y comodines; los efectos temporales activos se pierden).
+- Turbo: los 2 boosters centrales ahora son totalmente verticales y centrados (arriba empuja hacia abajo, abajo hacia arriba).

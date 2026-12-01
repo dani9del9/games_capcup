@@ -426,6 +426,30 @@ function saveRun() {
   } catch (e) { /* sin almacenamiento o lleno: no pasa nada */ }
 }
 function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) { /* nada */ } }
+/* ===== partido en curso: se guarda al empezar cada jugada para retomarlo donde se dejó al cerrar la pestaña ===== */
+const MATCH_KEY = 'cap_match_v1';
+function clearMatchSnap() { try { localStorage.removeItem(MATCH_KEY); } catch (e) { /* nada */ } }
+function saveMatchSnap() {
+  try {
+    if (!M || !G || !M.run || M.S.so || M.so || M.over || M.pen || M.phase !== 'aim' || G.mode !== 'run' || G.debug || G.lab || G.inMatch || G.fromRoul || G.screen !== 'match') return;
+    const o = { v: 1, t: Date.now(), round: G.round, enemy: G.enemy, S: M.S, score: M.score, turn: M.turn, rot: M.rot, shots: M.shots, extra: M.extra, goals: M.goals, sudden: M.sudden, free: M.free, skip: M.skip,
+      hands: M.hands, cash: M.cash, bonus: M.bonus, open: M.open, ngLeft: M.ngLeft, noGoal: M.w.noGoal, ngOff: M.w.ngOff, bodies: M.w.bodies.map(b => [b.id, b.x, b.y]) };
+    localStorage.setItem(MATCH_KEY, JSON.stringify(o));
+  } catch (e) { /* sin almacenamiento o lleno: no pasa nada */ }
+}
+function loadMatchSnap() {
+  try { const o = JSON.parse(localStorage.getItem(MATCH_KEY) || 'null'); return o && o.v === 1 && o.S && G && o.round === G.round && o.enemy === G.enemy ? o : null; } catch (e) { return null; }
+}
+function resumeMatch(o) {
+  const S = Object.assign({}, o.S, { resume: { turn: o.turn } });
+  beginMatch(S);
+  Object.assign(M, { score: o.score, turn: o.turn, rot: o.rot, shots: o.shots, extra: o.extra, goals: o.goals, sudden: o.sudden, free: o.free, skip: o.skip, hands: o.hands, cash: o.cash, bonus: o.bonus, ngLeft: o.ngLeft });
+  if (o.open) M.open = o.open;
+  M.w.noGoal = !!o.noGoal; if (o.ngOff) M.w.ngOff = o.ngOff;
+  o.bodies.forEach(([id, x, y]) => { const b = M.w.bodies.find(q => q.id === id); if (b) { b.x = x; b.y = y; b.vx = b.vy = 0; if (b.hx == null) { b.hx = x; b.hy = y; } } });
+  hudScore(); hudCap(); hudHand();
+}
+window.addEventListener('pagehide', () => { try { saveMatchSnap(); } catch (e) { /* nada */ } });
 function loadRun() {
   try {
     // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador y Explosivo desaparece
@@ -576,7 +600,8 @@ function beginMatch(S) {
   ZM.k = 1; ZM.x = 0; ZM.y = 0; TP.clear(); pinch = null;
   const w = makeWorld(S.defs[0], S.defs[1], { mods0: S.mods[0], mods1: S.mods[1], gwL: S.gwL || FIELD.gw, gwR: S.gwR, field: S.field, ballType: S.ballType, nBalls: S.nBalls });
   w.noGoal = true; w.ngOff = [false, false];
-  const starter = (S.so || S.lab) ? 0 : (Math.random() < 0.5 ? 0 : 1);
+  const starter = S.resume ? S.resume.turn : (S.so || S.lab) ? 0 : (Math.random() < 0.5 ? 0 : 1);
+  if (S.run && !S.resume) clearMatchSnap();
   M = { ngLeft: 1,
     S, w, codes: S.codes, human: S.human, run: S.run, round: S.round, maxTurns: S.turns,
     score: S.fp ? [S.fp[0].includes('ventaja') ? 1 : 0, S.fp[1].includes('ventaja') ? 1 : 0] : [hasPerk('ventaja') && S.run ? 1 : 0, 0], turn: starter, rot: starter, shots: S.turns.slice(), extra: [0, 0], free: false, lastFree: false,
@@ -595,11 +620,11 @@ function beginMatch(S) {
   if (S.ballType !== 'normal') tags.push(BALLS[S.ballType].icon + ' BALÓN ' + BALLS[S.ballType].n.toUpperCase());
   if (S.nBalls > 1) tags.push('⚽×' + S.nBalls);
   const startName = S.j2 ? 'J' + (starter + 1) : (starter === 0 ? 'TÚ' : COUNTRIES[S.codes[1]].n);
-  if (!S.so && !S.lab) coinFlip(S.codes, starter, startName);
+  if (!S.so && !S.lab && !S.resume) coinFlip(S.codes, starter, startName);
   M.log = []; w.bodies.forEach(b => { if (b.kind === 'cap' && b.actB) { const o = {}; Object.keys(b.actB).forEach(k => { if (b.actB[k] > 0) o[k] = b.actB[k]; }); if (Object.keys(o).length) M.log.push({ m: '0', icon: '😎', txt: `${flagSVG(S.codes[b.team], 'sm')} <b>${b.name}</b> salta con mentalidad: ${deltaTxt(o)}` }); } });
   { const gs = w.bodies.filter(b => b.kind === 'cap' && b.goat); gs.forEach(b => M.log.push({ m: '0', icon: '🐐', txt: `${flagSVG(S.codes[b.team], 'sm')} <b>${b.name}</b> está en modo GOAT: todas las estadísticas a 12` }));
     if (gs.length) setTimeout(() => { if (M && M.S === S) { gs.forEach(b => { fx.pops.push({ x: b.x, y: b.y - 50, txt: '🐐 ¡MODO GOAT!', t: 0, col: '#ffe36a', big: 1.5 }); fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.6 }); }); fx.shake = 0.35; sfx.win(); } }, S.so ? 400 : 1700); }
-  setTimeout(() => { if (M && M.S === S) banner('¡PITIDO INICIAL!', (tags.length ? tags.join(' · ') + ' · ' : '') + (S.so ? 'PENALTIS' : S.run ? roundName(S.round) : 'AMISTOSO') + (tags.length ? ' · 🔒 Porterías cerradas en la primera jugada' : ''), 2600, 'start'); }, S.so ? 0 : 1300);
+  setTimeout(() => { if (M && M.S === S) banner(S.resume ? '▶ PARTIDO RETOMADO' : '¡PITIDO INICIAL!', (tags.length ? tags.join(' · ') + ' · ' : '') + (S.so ? 'PENALTIS' : S.run ? roundName(S.round) : 'AMISTOSO') + (tags.length ? ' · 🔒 Porterías cerradas en la primera jugada' : ''), 2600, 'start'); }, S.so ? 0 : 1300);
   sfx.whistle(); multiGK();
   if (!S.so && !M.human[starter]) { const sq = M.seq; setTimeout(() => { if (M && M.seq === sq && M.phase === 'aim' && !M.human[M.turn] && G.screen === 'match') aiTurn(); }, S.so ? 1800 : 1700); }
 }
@@ -1350,6 +1375,7 @@ function chooseNext(pt) {
     }
   }
   M.turn = t; M.free = free; M.phase = 'aim';
+  saveMatchSnap();
   hudScore(); hudCap(); hudHand();
   if (!M.human[t]) aiTurn();
   else if (!M.foulT || performance.now() - M.foulT > 2400) banner(free ? '✌️ TIRO EXTRA' : (M.S.j2 ? 'TURNO DE J' + (t + 1) : 'TU TURNO'), '', 700);
@@ -1677,6 +1703,7 @@ function endMatch(pens) {
   } else sfx.win();
   if (M.run) G.perks.slice().forEach(k => { G.pu = G.pu || {}; G.pu[k] = perkLeft(k) - 1; if (G.pu[k] <= 0) { G.perks.splice(G.perks.indexOf(k), 1); delete G.pu[k]; (M.expired = M.expired || []).push(k); toast('💥 ' + PERKS[k].n + ' se ha destruido'); } });
   if (M.run) G.cards = G.cards.filter((c, i) => !(M.hands[0][i] && M.hands[0][i].used));   // las cartas usadas se gastan
+  if (M.run) clearMatchSnap();
   if (M.run && !runAlive()) clearRun();
   else if (M.run && !G.league && !G.tour && !win) clearRun();
   M.result = { win, draw: !!M.draw, reward, bd, pens: !!M.regScore, reg: M.regScore, goals, cash: M.cash, bonus: M.bonus[0], les: !!(M.lesion && M.lesion[0]) };
@@ -3010,7 +3037,7 @@ const ACTIONS = {
     if (b && b.dataset.run === '1' && !b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = '¿Salir? Podrás pulsar CONTINUAR'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = '⌂ MENÚ'; } }, 2800); sfx.click(); return; }
     ACTIONS.title();
   },
-  continuar() { const o = loadRun(); if (!o) { render(); return; } document.querySelectorAll('.overlay:not(#help)').forEach(x => x.remove()); M = null; G = o.G; Object.assign(TOUR_OPT, o.TOUR_OPT || {}); if (o.TOUR_RAND != null) TOUR_RAND = o.TOUR_RAND; render(); },
+  continuar() { const o = loadRun(); if (!o) { render(); return; } document.querySelectorAll('.overlay:not(#help)').forEach(x => x.remove()); M = null; G = o.G; Object.assign(TOUR_OPT, o.TOUR_OPT || {}); if (o.TOUR_RAND != null) TOUR_RAND = o.TOUR_RAND; const ms = loadMatchSnap(); if (ms) return resumeMatch(ms); render(); },
   title() { document.querySelectorAll('.overlay:not(#help)').forEach(o => o.remove()); G = { screen: 'title' }; M = null; render(); },
   help() { $('#help').classList.remove('hidden'); },
   closeHelp() { $('#help').classList.add('hidden'); },

@@ -915,7 +915,7 @@ function applyField(w, field) {
     const D = Math.PI / 180, P = Math.PI, Hh = Math.PI / 2;
     w.pads = [R(26, 10, 180, 80, 0), R(794, 10, 180, 80, P), R(26, 550, 180, 80, 0), R(794, 550, 180, 80, P),
       R(34, 130, 60, 65, -Hh), R(906, 130, 60, 65, -Hh), R(34, 445, 60, 65, Hh), R(906, 445, 60, 65, Hh)];
-    w.pads.push({ x: 500, y: 92, hw: 80, hh: 24, ang: 60 * D }, { x: 500, y: 548, hw: 80, hh: 24, ang: -120 * D });   // diagonales, centradas, apuntan al centro
+    w.pads.push({ x: 500, y: 92, hw: 80, hh: 24, ang: 90 * D }, { x: 500, y: 548, hw: 80, hh: 24, ang: -90 * D });   // verticales, centradas, apuntan al centro
   }
   if (field === 'jurasico') w.jura = true;
   if (field === 'playa') {   // sombrillas: solo visuales, tapan lo que haya debajo
