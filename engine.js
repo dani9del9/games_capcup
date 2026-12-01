@@ -157,20 +157,17 @@ const PERKS = {
   vaina:     { n: 'Seguro de autogoles', icon: '🛡️', price: 9, d: 'Los goles en propia puerta no cuentan durante los 5 primeros turnos de cada partido.' },
   regalo:    { n: 'Regalo del rival', icon: '🎁', price: 9, d: 'Los autogoles del rival valen doble.' },
   golazo:    { n: 'Golazo',          icon: '🌠', price: 10, d: 'Los goles marcados desde el propio campo valen doble.' },
-  roja:      { n: 'Tarjeta roja',    icon: '🟥', price: 16, d: 'El rival empieza con un jugador menos (nunca el portero).' },
+  roja:      { n: 'Tarjeta roja',    icon: '🟥', price: 16, d: 'Elimina un jugador aleatorio del rival durante todo el partido (nunca el portero).' },
   botas:     { n: 'Botas de oro',    icon: '👟', price: 7,  d: '+$2 por cada gol marcado.' },
   arco:      { n: 'Portería ancha',  icon: '🥅', price: 9,  d: 'La portería rival es un 25% más ancha.' },
   prima:     { n: 'Prima de fichaje', icon: '💶', price: 8,  d: '+$4 adicionales por cada victoria.' },
   goleada:   { n: 'Prima por goleada', icon: '📈', price: 9, d: 'Al ganar, +$1 por cada gol de diferencia.' },
-  multiporteros: { n: 'Multiportero', icon: '🧤', price: 9, d: 'El jugador más cercano a la portería propia crece un 30%; se recalcula cada turno.' },
   sangre:    { n: 'Sangre fría', icon: '🧊', price: 12, d: 'Todos los penaltis propios son gol, aunque la barra se detenga fuera de la zona verde.' },
   aforo:     { n: 'Aforo completo', icon: '🏟', price: 22, use: true, d: 'Multiplica tu dinero por 2 al comprarla. Se activa al instante y no ocupa espacio de reliquia.' },
   junta:     { n: 'Junta de accionistas', icon: '💼', price: 14, use: true, d: 'Aporta $50 al comprarla. Se activa al instante y no ocupa espacio de reliquia.' },
-  freestyler:{ n: 'Freestyler', icon: '🕺', price: 9, d: 'Si un gol llega tras más de 4 rebotes, ganas $1 por cada rebote extra. Funciona siempre.' },
   bolsillo:  { n: 'Bolsillo extra', icon: '🎒', price: 7, use: true, d: '+1 espacio para comodines. Se consume al comprarla y no ocupa espacio de reliquia.' },
   rebajas:   { n: 'Rebajas', icon: '🏷️', price: 8, d: 'Todo en la tienda cuesta la mitad: reliquias, habilidades, mejoras, comodines y estrellas.' },
   doble:     { n: 'Doble paga', icon: '💸', price: 16, d: 'Ganas el doble de dinero por partido.' },
-  mecenas:   { n: 'Mecenas',         icon: '🏦', price: 8,  d: '+$1 por cada estrella de la plantilla al ganar.' },
   visor:     { n: 'Visor láser',     icon: '🔭', price: 7,  d: 'Ves un 40% más de la trayectoria al apuntar.' },
   pretemp:   { n: 'Pretemporada',    icon: '🏋️', price: 11, d: 'Tras cada victoria, una estadística al azar sube +1.' },
   guardian:  { n: 'Portero guardián', icon: '🧤', price: 14, d: 'El portero regresa solo a su posición inicial al terminar cada jugada, durante todo el partido.' },
@@ -182,8 +179,8 @@ const ITEMS = {
   doble:   { n: 'Jugada doble',  icon: '✌️', price: 6, d: 'Tiras dos veces seguidas.' },
   triple:  { n: 'Jugada triple', icon: '🔱', price: 10, d: 'Tiras tres veces seguidas.' },
   bloqueo: { n: 'Portería blindada', icon: '🛡️', price: 6, d: 'La portería queda bloqueada durante la próxima jugada del rival.' },
-  silbato: { n: 'Silbato',       icon: '🔔', price: 5, d: 'El rival pierde el próximo turno.' },
-  var:     { n: 'VAR',           icon: '📺', price: 4, d: 'Anula el efecto del campo el resto del partido.' },
+  silbato: { n: 'Falta táctica', icon: '🔔', price: 5, d: 'El rival pierde el próximo turno.' },
+  var:     { n: 'Campo normal',  icon: '📺', price: 4, d: 'Anula el efecto del campo el resto del partido.' },
 };
 const FIELDS = {
   normal:  { n: 'Césped normal',  icon: '🏟️', d: 'Condiciones estándar.' },
@@ -209,7 +206,7 @@ const BALLS = {
   gigante:  { n: 'Gigante',   icon: '🔵', d: 'Enorme: más fácil de tocar y de meter.' },
   mini:     { n: 'Mini',      icon: '🔹', d: 'Diminuto y muy rápido.' },
   loca:     { n: 'Loca',      icon: '🌈', d: 'Cambia de trayectoria de forma impredecible.' },
-  tres_d:   { n: '3D',        icon: '🪂', d: 'En cada tiro describe una parábola y pasa por encima de los jugadores.' },
+  tres_d:   { n: 'De playa',  icon: '🏖️', d: 'Balón de playa de colores: en cada tiro describe una parábola y pasa por encima de los jugadores.' },
   invisible: { n: 'Fantasma', icon: '👻', d: 'Tras el tiro se va volviendo invisible mientras rueda; al pararse reaparece.' },
   venenosa: { n: 'Venenosa',  icon: '☠️', d: 'Cada jugador que toca queda envenenado: pierde toda la puntería (±90° de error) durante todo el partido.' },
 };
@@ -539,7 +536,7 @@ function resetKickoff(w) {
 const physSide = (w, t) => (w && w.flip) ? 1 - t : t;
 function cloneWorld(w) {
   const bodies = w.bodies.map(b => Object.assign({}, b));
-  return Object.assign({}, w, { bodies, ball: bodies[bodies.length - 1], balls: bodies.filter(b => b.kind === 'ball'), goal: null, events: [], zones: w.zones, bumpers: w.bumpers, ngOff: w.ngOff ? w.ngOff.slice() : w.ngOff, lock: w.lock ? w.lock.slice() : w.lock });
+  return Object.assign({}, w, { bodies, ball: bodies[bodies.length - 1], balls: bodies.filter(b => b.kind === 'ball'), goal: null, events: [], zones: w.zones, bumpers: w.bumpers, ngOff: w.ngOff ? w.ngOff.slice() : w.ngOff, lock: w.lock ? w.lock.slice() : w.lock, bar: w.bar ? w.bar.map(b => b && Object.assign({}, b)) : w.bar });
 }
 
 const speedOf = b => Math.hypot(b.vx, b.vy);
@@ -558,6 +555,10 @@ function segCollide(b, x1, y1, x2, y2, e) {
   return 0;
 }
 
+function barGeom(w, s, br) {   // posición de la barrera roja delante de la portería del equipo s
+  const ps = physSide(w, s), g = w.geo, mid = ps === 0 ? (g.lt + g.lb) / 2 : (g.rt + g.rb) / 2, hh = ((ps === 0 ? g.lb - g.lt : g.rb - g.rt) * 0.36);
+  br.x = ps === 0 ? 95 : FIELD.W - 95; br.y0 = mid - hh; br.y1 = mid + hh;
+}
 function stepWorld(w, dt) {
   const B = w.bodies;
   for (const b of B) {
@@ -661,7 +662,7 @@ function stepWorld(w, dt) {
           if (ball.btype === 'venenosa' && w.poisonArm && w.poisonArm.armed && cap.id !== w.poisonArm.shooter && !w.noDev && !hierroOn(w, cap)) {
             w.poisonArm.armed = false;
             if (!cap.poison) {
-              cap.poison = true;
+              cap.poison = true; cap.poisonT = 2;
               w.events.push({ t: 'poison', x: cap.x, y: cap.y, id: cap.id });
             }
           }
@@ -735,6 +736,18 @@ function stepWorld(w, dt) {
         const vn = b.vx * nx + b.vy * ny;
         if (vn < 0) { const f = b.kind === 'ball' ? 2.6 : 1.8; b.vx -= f * vn * nx; b.vy -= f * vn * ny; if (-vn > 80) w.events.push({ t: 'bump', v: -vn, x: p[0], y: p[1] }); }
         else if (Math.hypot(b.vx, b.vy) < 80) { b.vx += nx * 140; b.vy += ny * 140; }
+      }
+    }
+  }
+  if (w.bar && (w.bar[0] || w.bar[1])) for (const s of [0, 1]) {   // barrera roja rompible delante de la portería (comodín Barrera)
+    const br = w.bar[s]; if (!br) continue;
+    barGeom(w, s, br);
+    for (const b of B) {
+      if (b.frozen) continue;
+      const v = segCollide(b, br.x, br.y0, br.x, br.y1, b.kind === 'ball' ? b.bounce : 0.75);
+      if (v > 140 && b.kind === 'ball') {
+        br.hp--; br.hit = 0.35; w.events.push({ t: 'barhit', x: br.x, y: b.y, hp: br.hp, s });
+        if (br.hp <= 0) { w.events.push({ t: 'barbreak2', x: br.x, y0: br.y0, y1: br.y1, s }); w.bar[s] = null; break; }
       }
     }
   }
@@ -888,7 +901,7 @@ function applyField(w, field) {
   if (field === 'playa') {   // sombrillas: solo visuales, tapan lo que haya debajo
     w.fdec = 1.22; w.umb = [];
     for (let k = 0; k < 60 && w.umb.length < 4; k++) {
-      const z = { x: 140 + Math.random() * 720, y: 90 + Math.random() * 460, r: 62 + Math.random() * 22, c: w.umb.length % 2 };
+      const z = { x: 140 + Math.random() * 720, y: 90 + Math.random() * 460, r: 31 + Math.random() * 11, c: w.umb.length % 2 };
       if (w.umb.every(o => Math.hypot(o.x - z.x, o.y - z.y) > o.r + z.r + 30)) w.umb.push(z);
     }
   }

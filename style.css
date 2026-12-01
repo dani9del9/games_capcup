@@ -602,7 +602,6 @@ kbd{background:#fff;color:#111;border-radius:6px;padding:1px 8px;font:800 .9em "
 #result{backdrop-filter:none!important;background:rgba(5,9,16,.94)!important}
 .res.withwheel{display:flex;flex-direction:row;align-items:center;gap:calc(3 * var(--vw));max-width:calc(94 * var(--vw));padding:calc(2.4 * var(--vh)) calc(2.4 * var(--vw))}
 .res-left{display:flex;flex-direction:column;align-items:center;gap:calc(1.4 * var(--vh))}
-.res-btns.locked{opacity:.3;pointer-events:none}
 .rw-side{display:flex;flex-direction:column;align-items:center;gap:calc(1.2 * var(--vh));min-width:min(calc(36 * var(--vh)),310px)}
 .rw-title{font:900 clamp(20px,calc(3.6 * var(--vh)),30px) "Arial Black";font-style:italic;color:#ffd166}
 .rw{position:relative;width:var(--rw);height:var(--rw)}
@@ -961,3 +960,18 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 .hudfx:empty{display:none}
 .hudfx .fx-h{font:800 clamp(11px,calc(1.7 * var(--vh)),13px) "Segoe UI",Arial;letter-spacing:.14em;color:#c9b6ff;text-shadow:0 1px 3px #000}
 .hudfx .fx-i{font:800 clamp(14px,calc(2.4 * var(--vh)),20px) "Segoe UI",Arial;color:#fff;background:rgba(40,16,70,.88);border:2px solid #b07bff;border-radius:12px;padding:5px 14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+/* comodín Ladrón: elegir qué comodín se roba */
+#stealm{position:fixed;inset:0;background:rgba(5,10,20,.82);display:flex;align-items:center;justify-content:center;z-index:80}
+#stealm .stl{background:var(--panel,#10192b);border:2px solid #6a7a99;border-radius:18px;padding:18px 22px;max-width:92vw;text-align:center}
+#stealm h3{margin:0 0 14px;font:900 clamp(18px,3vh,26px) "Segoe UI",Arial;color:#ffd166}
+#stealm .stl-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+#stealm .hc{position:relative;cursor:pointer;width:clamp(120px,16vw,170px);min-height:200px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;pointer-events:auto}
+#stealm .hc:hover{transform:translateY(-6px);filter:brightness(1.15)}
+#stealm .hc-art svg{width:84px;height:84px}
+#stealm .hc-name{font:800 clamp(14px,2.2vh,18px) "Segoe UI",Arial}
+#stealm .stl-d{font:600 clamp(11px,1.8vh,14px) "Segoe UI",Arial;color:#dbe6f7}
+#stealm .hc{aspect-ratio:auto!important;height:auto!important}
+/* botones de resultado: todos del mismo tamaño */
+.res-btns .btn{min-width:clamp(150px,15vw,200px);font:800 19px "Segoe UI",Arial!important;letter-spacing:.04em!important;padding:14px 20px!important;border-radius:14px!important;animation:none!important;text-align:center;justify-content:center}
+
+.res-btns .btn{width:clamp(150px,15vw,200px)!important;min-width:0!important;height:56px!important;box-sizing:border-box!important;border-width:0!important;padding:0 12px!important;display:flex;align-items:center;justify-content:center;white-space:nowrap}

@@ -319,7 +319,7 @@ function showRoulette(ov) {
   for (let t = 0; t < 50 && SL.some((s, i) => s.k === 'none' && SL[(i + 1) % 8].k === 'none'); t++) SL = shuffle(SL);   // las casillas de NADA no van pegadas
   const left = document.createElement('div'); left.className = 'res-left';
   while (card.firstChild) left.appendChild(card.firstChild);
-  const btns = left.querySelector('.res-btns'); if (btns) btns.classList.add('locked');
+  const btns = left.querySelector('.res-btns');
   const grad = SL.map((s, i) => `${s.c} ${i * 45}deg ${(i + 1) * 45}deg`).join(',');
   const labels = SL.map((s, i) => `<span class="rw-l" style="transform:rotate(${i * 45 + 22.5}deg) translateY(calc(var(--rw) * -0.34))"><i>${s.ic}</i><b>${s.t}</b></span>`).join('');
   const side = document.createElement('div'); side.className = 'rw-side';
@@ -338,7 +338,6 @@ function showRoulette(ov) {
       const k = SL[idx].k; res.innerHTML = roulettePrize(k); res.className = 'rw-res ' + (k === 'lose' ? 'bad' : k === 'none' ? '' : 'ok');
       if (k === 'lose') sfx.lose(); else if (k === 'none') sfx.click(); else sfx.win();
       const rm = side.querySelector('#rwMoney'); if (rm) rm.innerHTML = '💰 Dinero actual: <b>$' + G.money + '</b>';
-      if (btns) btns.classList.remove('locked');
     }, 3800);
   };
 }
