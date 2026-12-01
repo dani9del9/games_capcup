@@ -337,6 +337,11 @@ function drawPitch(ctx, geo, field, grass) {
       bg.addColorStop(0, dark ? 'rgba(70,42,18,.28)' : 'rgba(150,100,55,.2)'); bg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = bg; ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
     }
+  } else if (field === 'billar') {
+    ctx.fillStyle = 'rgba(0,90,60,.38)'; ctx.fillRect(-14, -14, W + 28, H + 28);
+    ctx.strokeStyle = 'rgba(90,50,20,.9)'; ctx.lineWidth = 10; ctx.strokeRect(-3, -3, W + 6, H + 6);
+  } else if (field === 'turbo') {
+    ctx.fillStyle = 'rgba(40,40,50,.28)'; ctx.fillRect(-14, -14, W + 28, H + 28);
   } else if (field === 'pinball') {
     ctx.fillStyle = 'rgba(30,0,60,.55)'; ctx.fillRect(-14, -14, W + 28, H + 28);
     ctx.strokeStyle = 'rgba(255,60,200,.35)'; ctx.lineWidth = 1.5;
@@ -933,6 +938,11 @@ function runCard0(side, idx, tg, announced) {
     w.bodies.forEach(b => { if (b.kind === 'cap') fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.2 }); });
     fx.shake = 0.5; banner('🔄 CAMBIO DE ÁREAS', 'Los jugadores intercambian sus posiciones; las porterías no se mueven', 1800);
   }
+  else if (k === 'alevines') {
+    const sm = w.bodies.filter(b => b.kind === 'cap' && b.team === opp && !b.small); sm.forEach(b => { b.small = true; b.rS = b.r; b.r *= 0.5; fx.pops.push({ x: b.x, y: b.y - 30, txt: '🧒', t: 0, col: '#9be8ff', big: 1 }); });
+    fx.shake = 0.2; banner('🧒 ALEVINES', 'Los rivales se hacen pequeños durante 3 turnos', 1600); logEv('🧒', 'Alevines: rivales a la mitad de tamaño 3 turnos');
+    addBuff('🧒 Alevines', 3, () => M.w.bodies.forEach(b => { if (b.small) { b.r = b.rS; b.small = false; } }));
+  }
   else if (k === 'minigol') { const g0 = M.gw[side]; M.gw[side] = FIELD.gw * [0.5, 0.4, 0.3][lv - 1]; setGoalWidths(w, M.gw[physSide(w, 0)], M.gw[physSide(w, 1)]); pitchKey = ''; fx.shake = 0.3; addBuff('🥅 Portería mini', 3, () => { M.gw[side] = g0; setGoalWidths(M.w, M.gw[physSide(M.w, 0)], M.gw[physSide(M.w, 1)]); pitchKey = ''; }); }
   else if (k === 'extra') {
     const spots = [[0, 0], [0, -100], [0, 100], [0, -190], [0, 190], [-90, 0], [90, 0]]; let n = lv;
@@ -1225,6 +1235,7 @@ function nextTurn() {
   if (pt != null && M.cardBan && M.cardBan[pt] > 0) { M.cardBan[pt]--; if (!M.cardBan[pt]) { logEv('🔌', 'Vuelven los comodines de ' + tn(M.codes[pt])); hudHand(); } }
   for (const s of [0, 1]) if (pt === 1 - s && M.lockPlays[s] > 0) { M.lockPlays[s]--; if (!M.lockPlays[s]) M.w.lock[s] = false; }
   tickBuffs();
+  if ((pk(0, 'cambiante') || pk(1, 'cambiante')) && !M.so && !M.over) M.w.balls.forEach(b => { const t = pick(['normal', ...BALL_KEYS].filter(x => x !== (b.btype || 'normal'))); morphBall(b, t); fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.2 }); fx.pops.push({ x: b.x, y: b.y - 34, txt: '🔀 ' + BALLS[t].icon + ' ' + BALLS[t].n, t: 0, col: '#ffd166', big: 0.9 }); });   // reliquia Balón cambiante
   if (pt != null) M.w.bodies.forEach(b => { if (b.kind === 'cap' && b.poison && b.team === pt && b.poisonT != null && --b.poisonT <= 0) { b.poison = false; b.poisonT = null; fx.pops.push({ x: b.x, y: b.y - 44, txt: '✔ RECUPERADO', t: 0, col: '#9dff8a', big: 1 }); } });   // el veneno dura 2 turnos
   if (M.sent && M.sent.length) M.sent = M.sent.filter(x => { if (pt !== x.team) return true; if (--x.left > 0) return true; returnSent(x); return false; });
   if (pt === 1) M.w.bodies.forEach(b => { if (b.frozen) { b.frozen--; if (!b.frozen) { b.m = b.mOrig; fx.pops.push({ x: b.x, y: b.y - 40, txt: '¡DESCONGELADA!', t: 0, col: '#ffd166', big: 0.9 }); } } });
@@ -1838,6 +1849,7 @@ function update(dt) {
       else if (e.t === 'wall') sfx.wall();
       else if (e.t === 'barhit') { sfx.wall(); fx.shake = Math.max(fx.shake, 0.18); fx.pops.push({ x: e.x, y: e.y - 40, txt: e.hp > 0 ? '🧱 ¡GOLPE! ' + e.hp : '', t: 0, col: '#ff8a8a', big: 0.9 }); }
       else if (e.t === 'barbreak2') { fx.bars.push({ x: e.x, a: e.y0, b: e.y1, t: 0, left: e.x < FIELD.W / 2 }); sfx.barbreak(); fx.shake = Math.max(fx.shake, 0.4); fx.pops.push({ x: e.x, y: (e.y0 + e.y1) / 2, txt: '💥 ¡BARRERA ROTA!', t: 0, col: '#ff6b87', big: 1.3 }); logEv('💥', 'Barrera rota'); }
+      else if (e.t === 'pocket') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.2 }); }
       else if (e.t === 'bump') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.4 }); fx.bump = fx.bump || {}; fx.bump[e.x + ',' + e.y] = 0.25; }
       else if (e.t === 'post') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'dev') { fx.pops.push({ x: e.x, y: e.y - 26, txt: '¡DESVÍO!', t: 0, col: '#ff9b9b', big: 0.8 }); }
@@ -2212,6 +2224,23 @@ function drawField(w) {
   else drawFieldFx(w, t);
 }
 function drawFieldFx(w, t) {
+  if (w.pockets) w.pockets.forEach(k => {
+    cx.save(); cx.beginPath(); cx.arc(k.x, k.y, k.r + 5, 0, Math.PI * 2); cx.fillStyle = '#5a3416'; cx.fill();
+    const g = cx.createRadialGradient(k.x, k.y, 2, k.x, k.y, k.r); g.addColorStop(0, '#000'); g.addColorStop(0.75, '#0a0a0a'); g.addColorStop(1, '#2a2a2a');
+    cx.beginPath(); cx.arc(k.x, k.y, k.r, 0, Math.PI * 2); cx.fillStyle = g; cx.fill(); cx.restore();
+  });
+  if (w.pads) w.pads.forEach(z => {
+    cx.save(); cx.translate(z.x, z.y); cx.rotate(z.ang);
+    cx.beginPath(); cx.rect(-z.hw, -z.hh, z.hw * 2, z.hh * 2); cx.fillStyle = 'rgba(255,170,0,.2)'; cx.fill();
+    cx.strokeStyle = 'rgba(255,210,60,.85)'; cx.lineWidth = 3; cx.stroke(); cx.clip();
+    const sp = Math.max(30, Math.min(z.hh * 1.2, 36)), off = (t * 70) % sp, a = Math.min(z.hh * 0.75, 26);
+    cx.lineWidth = 6; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    for (let x = -z.hw - sp; x < z.hw + sp; x += sp) {
+      const px = x + off; cx.globalAlpha = Math.max(0, Math.min(1, 1.2 - Math.abs(px) / (z.hw + 10)));
+      cx.strokeStyle = '#ffe14a'; cx.beginPath(); cx.moveTo(px - a * 0.55, -a); cx.lineTo(px + a * 0.55, 0); cx.lineTo(px - a * 0.55, a); cx.stroke();
+    }
+    cx.restore();
+  });
   if (w.bumpers) w.bumpers.forEach(p => {
     const k = fx.bump && fx.bump[p[0] + ',' + p[1]] > 0 ? 1 : 0;
     const g = cx.createRadialGradient(p[0] - 8, p[1] - 8, 2, p[0], p[1], p[2] + 4);
@@ -2493,9 +2522,7 @@ function renderTitle() {
   return `<div class="screen title">
     <div class="glow g1"></div><div class="glow g2"></div>
     <div class="t-box">
-      <div class="kicker">ROGUELIKE · FÚTBOL JUGADORES · 5 vs 5</div>
       <h1 class="logo"><span class="lg1">CAP</span><span class="lg2">CUP</span></h1>
-      <div class="sub">SELECCIONES · LIGAS · FORMACIONES · CAMPOS LOCOS</div>
       <canvas id="hero" width="960" height="280"></canvas>
       <p>Torneo roguelike: mejora a el equipo partido a partido, una derrota y fuera. O juega un amistoso contra la CPU o contra un amigo, eligiendo campo, balón y equipos.</p>
       <div class="row">

@@ -1,5 +1,5 @@
-/* ===================== MODO LIGA (10 equipos, todos contra todos) ===================== */
-const LG_N = 10;
+/* ===================== MODO LIGA (10 a 22 equipos, todos contra todos) ===================== */
+let LG_N = 18;   // equipos de la liga (par, de 10 a 22; por defecto 18)
 const LG_POSW = [0.03, 0.14, 0.24, 0.27, 0.32];   // probabilidad de que marque cada puesto (POR, DEF, MED, EXT, DEL)
 const _qc = {};
 const lgQ = c => (_qc[c] = _qc[c] || rating(playerTeam(c)) / 10 * 2.5);   // nivel real del equipo (media de sus chapas)
@@ -17,6 +17,7 @@ function renderLgSetup() {
   const pool = poolOf(G.code).filter(c => c !== G.code), sel = G.lgSel, n = sel.length;
   return `<div class="screen pick lgsetup">
     <div class="p-head"><button class="btn ghost mini" data-a="title">← Menú</button><h2>🏆 ELIGE LOS ${LG_N - 1} RIVALES DE LA LIGA</h2><span class="lg-cnt ${n === LG_N - 1 ? 'ok' : ''}">${n} / ${LG_N - 1}</span></div>
+    <div class="chips lg-nsel"><span>👥 Equipos de la liga</span>${[10, 12, 14, 16, 18, 20, 22].map(k => `<button class="chip ${LG_N === k ? 'on' : ''}" data-a="lgn" data-v="${k}">${k}</button>`).join('')}</div>
     <div class="lg-fl">${sortCodes(pool).map(c => `<button class="fcard ${sel.includes(c) ? 'on' : ''}" data-a="lgpick" data-c="${c}">${flagSVG(c)}<b>${COUNTRIES[c].n}</b></button>`).join('')}</div>
     <div class="row"><button class="btn big alt" data-a="lgrand">🎲 ALEATORIO</button><button class="btn big" data-a="lgstart" ${n === LG_N - 1 ? '' : 'disabled'}>EMPEZAR LIGA ▶</button></div>
   </div>`;
@@ -93,7 +94,7 @@ function renderLeague() {
     <div class="lg-head"><h2>🏆 LIGA${tierStars(G.ltier)}</h2><span class="mut">Jornada ${Math.min(L.results.length + (L.done ? 0 : 1), L.fix.length)} de ${L.fix.length} · victoria 3 pts, empate 1</span></div>
     <div class="lg-tabs"><button class="tab ${scTab ? '' : 'on'}" data-a="lgtab" data-k="table">📊 Clasificación</button><button class="tab ${scTab ? 'on' : ''}" data-a="lgtab" data-k="sc">⚽ Tabla de goleadores</button></div>
     <div class="lg-main">
-      ${leftBox || `<div class="lg-card lg-table"><div class="lg-row hd"><span>#</span><span class="tn">EQUIPO</span><span>PJ</span><span>G</span><span>E</span><span>P</span><span>GF</span><span>GC</span><span>DG</span><span>PTS</span></div>
+      ${leftBox || `<div class="lg-card lg-table ${rows.length > 14 ? 'dense' : ''}"><div class="lg-row hd"><span>#</span><span class="tn">EQUIPO</span><span>PJ</span><span>G</span><span>E</span><span>P</span><span>GF</span><span>GC</span><span>DG</span><span>PTS</span></div>
         ${rows.map((c, i) => { const t = T[c]; return `<div class="lg-row ${c === G.code ? 'me' : ''} ${i === 0 ? 'top' : ''}"><span>${i + 1}</span><span class="tn">${flagSVG(c)}${names(c)}</span><span>${t.pj}</span><span>${t.g}</span><span>${t.e}</span><span>${t.p}</span><span>${t.gf}</span><span>${t.gc}</span><span>${t.gf - t.gc > 0 ? '+' : ''}${t.gf - t.gc}</span><b>${t.pts}</b></div>`; }).join('')}
       </div>`}
       <div class="lg-side">
@@ -110,6 +111,7 @@ Object.assign(ACTIONS, {
   lgres() { document.querySelectorAll('.overlay:not(#help)').forEach(o => o.remove()); M = null; G.lgMode = 'post'; G.lgJ = G.league.results.length - 1; G.screen = 'league'; render(); },
   lgtab(el) { G.lgTab = el.dataset.k; render(); sfx.click(); },
   lgpick(el) { const c = el.dataset.c, i = G.lgSel.indexOf(c); if (i >= 0) G.lgSel.splice(i, 1); else if (G.lgSel.length < LG_N - 1) G.lgSel.push(c); else return toast('Ya tienes ' + (LG_N - 1) + ' rivales: quita alguno primero'); render(); sfx.click(); },
+  lgn(el) { LG_N = +el.dataset.v; const pool = poolOf(G.code).filter(c => c !== G.code); G.lgSel = G.lgSel.slice(0, LG_N - 1); G.lgSel = G.lgSel.concat(shuffle(pool.filter(c => !G.lgSel.includes(c))).slice(0, LG_N - 1 - G.lgSel.length)); render(); sfx.click(); },
   lgrand() { G.lgSel = shuffle(poolOf(G.code).filter(c => c !== G.code)).slice(0, LG_N - 1); render(); sfx.click(); },
   lgstart() { if (G.lgSel.length === LG_N - 1) initLeague(); },
   lgback() { G.screen = 'versus'; render(); },

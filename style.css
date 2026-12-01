@@ -975,3 +975,8 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 .res-btns .btn{min-width:clamp(150px,15vw,200px);font:800 19px "Segoe UI",Arial!important;letter-spacing:.04em!important;padding:14px 20px!important;border-radius:14px!important;animation:none!important;text-align:center;justify-content:center}
 
 .res-btns .btn{width:clamp(150px,15vw,200px)!important;min-width:0!important;height:56px!important;box-sizing:border-box!important;border-width:0!important;padding:0 12px!important;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.lg-nsel{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0;font:800 15px "Segoe UI",Arial;color:#ffd166}
+.lg-table{overflow-y:auto;min-height:0}
+.lg-table.dense{justify-content:flex-start;gap:0}
+.lg-table.dense .lg-row{padding:0 6px;font-size:clamp(11px,calc(1.75 * var(--vh)),14px);min-height:clamp(20px,calc(3.2 * var(--vh)),26px)}
+.lg-table.dense .lg-row .flag{width:20px;height:13px}

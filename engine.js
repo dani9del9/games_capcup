@@ -173,6 +173,7 @@ const PERKS = {
   guardian:  { n: 'Portero guardián', icon: '🧤', price: 14, d: 'El portero regresa solo a su posición inicial al terminar cada jugada, durante todo el partido.' },
   ventaja:   { n: 'Ventaja de oro',  icon: '🏆', price: 18, d: 'El partido empieza 1-0 a favor.' },
   teatrero:  { n: 'Teatrero', icon: '🎭', price: 9, d: 'Si un jugador rival golpea a uno de los tuyos antes de tocar el balón, se señala falta a tu favor.' },
+  cambiante: { n: 'Balón cambiante', icon: '🔀', price: 9, d: 'El balón cambia de tipo en cada jugada.' },
   brazalete: { n: 'Brazalete de capitán', icon: '🎖️', price: 12, d: 'El capitán tiene siempre mentalidad 12.' },
 };
 const ITEMS = {
@@ -195,9 +196,11 @@ const FIELDS = {
   ensueno: { n: 'Ensueño', icon: '🦄', d: 'Césped rosa lleno de brillitos. Las porterías suben y bajan despacio durante todo el partido.' },
   oscuro:  { n: 'A oscuras', icon: '🌑', d: 'Todo está muy oscuro: solo el balón y las porterías brillan.' },
   lluvia: { n: 'Lluvioso', icon: '🌧️', d: 'Llueve ligeramente y hay algún charco: si el balón pasa por uno se moja y se frena un poco.' },
+  billar:  { n: 'Billar', icon: '🎱', d: 'El campo tiene troneras de mesa de billar: si el balón cae por una, vuelve al centro.' },
+  turbo:   { n: 'Turbo', icon: '🏁', d: 'Zonas con flechas (como en Mario Kart) que empujan a balones y jugadores en la dirección que señalan.' },
   niebla:  { n: 'Niebla', icon: '🌫️', d: 'Visibilidad reducida: solo se distingue lo cercano a los jugadores y al balón.' },
 };
-const FIELD_KEYS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla', 'playa', 'jurasico', 'ensueno', 'oscuro', 'lluvia'];
+const FIELD_KEYS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla', 'playa', 'jurasico', 'ensueno', 'oscuro', 'lluvia', 'billar', 'turbo'];
 const SUB_FIELDS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla'];
 const BALLS = {
   normal:   { n: 'Clásico',   icon: '⚽', d: 'Balón estándar.' },
@@ -517,7 +520,7 @@ function makeWorld(defs0, defs1, opts = {}) {
   applyCaptain(w);
   return w;
 }
-function clearField(w) { if (w.dream) { w.dream = false; w.goff = null; setGoalWidths(w, w.gwL, w.gwR); } w.dark = false; w.kz = null; w.kplays = 0; w.mud = null; w.pud = null; w.rain = false; w.fog = false; w.umb = null; w.jura = false; w.tilt = null; w.zones = null; w.bumpers = null; w.pull = 0; w.fdec = 1; w.field = 'normal'; }
+function clearField(w) { if (w.dream) { w.dream = false; w.goff = null; setGoalWidths(w, w.gwL, w.gwR); } w.dark = false; w.kz = null; w.kplays = 0; w.mud = null; w.pud = null; w.rain = false; w.fog = false; w.umb = null; w.pockets = null; w.pads = null; w.jura = false; w.tilt = null; w.zones = null; w.bumpers = null; w.pull = 0; w.fdec = 1; w.field = 'normal'; }
 function newTilt(w) {
   const a = Math.random() * Math.PI * 2;
   w.tilt = { ax: Math.cos(a) * 100, ay: Math.sin(a) * 100, ang: a };
@@ -605,9 +608,18 @@ function stepWorld(w, dt) {
       if (P.tilt) { b.vx += P.tilt.ax * dt; b.vy += P.tilt.ay * dt; }
       if (P !== w && w.tilt) { b.vx += w.tilt.ax * dt; b.vy += w.tilt.ay * dt; }
       if (P.pull) { const dx = FIELD.W / 2 - b.x, dy = FIELD.H / 2 - b.y, d = Math.hypot(dx, dy) || 1; b.vx += dx / d * P.pull * dt; b.vy += dy / d * P.pull * dt; }
+      if (w.pads) for (const z of w.pads) { const ca = Math.cos(z.ang), sa = Math.sin(z.ang), dx = b.x - z.x, dy = b.y - z.y; if (Math.abs(dx * ca + dy * sa) < z.hw && Math.abs(-dx * sa + dy * ca) < z.hh) { b.vx += ca * 820 * dt; b.vy += sa * 820 * dt; } }
       if (w.zones) for (const z of w.zones) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { const sp0 = Math.hypot(b.vx, b.vy) || 1; b.vx += b.vx / sp0 * 640 * dt; b.vy += b.vy / sp0 * 640 * dt; } }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
+    if (w.pockets && b.kind === 'ball' && !(b.air > 0)) for (const k of w.pockets) {   // billar: tronera → vuelve al centro
+      if (Math.hypot(b.x - k.x, b.y - k.y) < k.r) {
+        w.events.push({ t: 'pocket', x: k.x, y: k.y });
+        b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0); b.vx = b.vy = 0; b.spin = 0;
+        let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
+        break;
+      }
+    }
     const sp = Math.hypot(b.vx, b.vy);
     if (sp > 0) {
       let kf = 1; if (P.mud) for (const z of P.mud) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { kf = 5; break; } }
@@ -896,6 +908,14 @@ function applyField(w, field) {
         if (Math.hypot(z.x - FIELD.W / 2, z.y - FIELD.H / 2) > r + 70 && w.pud.every(o => Math.hypot(o.x - z.x, o.y - z.y) > o.r + z.r + 50)) { w.pud.push(z); break; }
       }
     }));
+  }
+  if (field === 'billar') { const W = FIELD.W, H = FIELD.H; w.pockets = [[0, 0], [W / 2, 0], [W, 0], [0, H], [W / 2, H], [W, H]].map(p => ({ x: p[0], y: p[1], r: 32 })); }
+  if (field === 'turbo') {   // zonas-flecha: {x,y = centro, hw,hh = medias medidas, ang = dirección del empuje}
+    const R = (x, y, w2, h2, ang) => ({ x: x + w2 / 2, y: y + h2 / 2, hw: w2 / 2, hh: h2 / 2, ang });
+    const D = Math.PI / 180, P = Math.PI, Hh = Math.PI / 2;
+    w.pads = [R(26, 10, 180, 80, 0), R(794, 10, 180, 80, P), R(26, 550, 180, 80, 0), R(794, 550, 180, 80, P),
+      R(34, 130, 60, 65, -Hh), R(906, 130, 60, 65, -Hh), R(34, 445, 60, 65, Hh), R(906, 445, 60, 65, Hh)];
+    w.pads.push({ x: 486, y: 54, hw: 78, hh: 24, ang: 162 * D }, { x: 514, y: 586, hw: 78, hh: 24, ang: -18 * D });
   }
   if (field === 'jurasico') w.jura = true;
   if (field === 'playa') {   // sombrillas: solo visuales, tapan lo que haya debajo
