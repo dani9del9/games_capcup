@@ -338,7 +338,7 @@ function drawPitch(ctx, geo, field, grass) {
       ctx.fillStyle = bg; ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
     }
   } else if (field === 'billar') {
-    ctx.fillStyle = 'rgba(0,90,60,.38)'; ctx.fillRect(-14, -14, W + 28, H + 28);
+    ctx.fillStyle = 'rgba(165,22,34,.72)'; ctx.fillRect(-14, -14, W + 28, H + 28);
     ctx.strokeStyle = 'rgba(90,50,20,.9)'; ctx.lineWidth = 10; ctx.strokeRect(-3, -3, W + 6, H + 6);
   } else if (field === 'turbo') {
     ctx.fillStyle = 'rgba(40,40,50,.28)'; ctx.fillRect(-14, -14, W + 28, H + 28);

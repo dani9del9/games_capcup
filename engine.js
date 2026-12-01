@@ -608,7 +608,7 @@ function stepWorld(w, dt) {
       if (P.tilt) { b.vx += P.tilt.ax * dt; b.vy += P.tilt.ay * dt; }
       if (P !== w && w.tilt) { b.vx += w.tilt.ax * dt; b.vy += w.tilt.ay * dt; }
       if (P.pull) { const dx = FIELD.W / 2 - b.x, dy = FIELD.H / 2 - b.y, d = Math.hypot(dx, dy) || 1; b.vx += dx / d * P.pull * dt; b.vy += dy / d * P.pull * dt; }
-      if (w.pads) for (const z of w.pads) { const ca = Math.cos(z.ang), sa = Math.sin(z.ang), dx = b.x - z.x, dy = b.y - z.y; if (Math.abs(dx * ca + dy * sa) < z.hw && Math.abs(-dx * sa + dy * ca) < z.hh) { b.vx += ca * 820 * dt; b.vy += sa * 820 * dt; } }
+      if (w.pads) for (const z of w.pads) { const ca = Math.cos(z.ang), sa = Math.sin(z.ang), dx = b.x - z.x, dy = b.y - z.y; if (Math.abs(dx * ca + dy * sa) < z.hw && Math.abs(-dx * sa + dy * ca) < z.hh) { b.vx += ca * 3400 * dt; b.vy += sa * 3400 * dt; } }
       if (w.zones) for (const z of w.zones) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { const sp0 = Math.hypot(b.vx, b.vy) || 1; b.vx += b.vx / sp0 * 640 * dt; b.vy += b.vy / sp0 * 640 * dt; } }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
@@ -915,7 +915,7 @@ function applyField(w, field) {
     const D = Math.PI / 180, P = Math.PI, Hh = Math.PI / 2;
     w.pads = [R(26, 10, 180, 80, 0), R(794, 10, 180, 80, P), R(26, 550, 180, 80, 0), R(794, 550, 180, 80, P),
       R(34, 130, 60, 65, -Hh), R(906, 130, 60, 65, -Hh), R(34, 445, 60, 65, Hh), R(906, 445, 60, 65, Hh)];
-    w.pads.push({ x: 486, y: 54, hw: 78, hh: 24, ang: 162 * D }, { x: 514, y: 586, hw: 78, hh: 24, ang: -18 * D });
+    w.pads.push({ x: 500, y: 92, hw: 80, hh: 24, ang: 60 * D }, { x: 500, y: 548, hw: 80, hh: 24, ang: -120 * D });   // diagonales, centradas, apuntan al centro
   }
   if (field === 'jurasico') w.jura = true;
   if (field === 'playa') {   // sombrillas: solo visuales, tapan lo que haya debajo

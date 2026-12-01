@@ -333,3 +333,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Título: solo el logo CAP CUP (sin textos arriba/abajo). Liga: número de equipos elegible (10 a 22, pares; por defecto 18); tabla compacta con muchos equipos.
 - Nuevo comodín Alevines (rivales a la mitad de tamaño 3 turnos) y nueva reliquia Balón cambiante (el balón cambia de tipo en cada jugada).
 - Nuevos campos: Billar (6 troneras; el balón que cae por una vuelve al centro) y Turbo (10 zonas-flecha que empujan balones y jugadores en la dirección de la flecha).
+- Billar: campo con tapete rojo. Turbo: los 2 boosters centrales ahora son diagonales, centrados y apuntan al centro; todos los boosters empujan mucho más fuerte (x4).
