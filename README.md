@@ -341,3 +341,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Control de balón: 1 copia frena el balón casi en seco y el jugador sale con toda la fuerza; 2 copias en seco y el jugador sale poco; 3 copias en seco y el jugador no se mueve.
 - Panel de efectos de comodines: opacidad 0.2 (1 al pasar el ratón). Veneno: se ve junto a la calavera los turnos que quedan. Playa: sombrillas algo más grandes. Espacio: el balón se ve en el centro.
 - Nuevo campo Eléctrico: bordes electrificados (chispazo y el jugador sale disparado hacia atrás); el balón se carga al tocar un borde, pierde carga con la distancia, lanza lejos a los jugadores que toca según su carga y sin carga al pararse.
+- Nuevo comodín Cuadrados (rara, 3 turnos): los jugadores rivales se vuelven cuadrados y golpean al balón con lados y esquinas (colisión cuadrado-balón real).

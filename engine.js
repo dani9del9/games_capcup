@@ -644,8 +644,20 @@ function stepWorld(w, dt) {
       const b = B[j];
       if ((a.air > 0 && b.kind === 'cap') || (b.air > 0 && a.kind === 'cap')) continue;
       const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
-      if (d2 >= rr * rr || d2 < 1e-6) continue;
-      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, im1 = a.rockFix ? 0 : (a.rockK == null ? 1 : a.rockK) / a.m, im2 = b.rockFix ? 0 : (b.rockK == null ? 1 : b.rockK) / b.m, ov = rr - d;
+      let nx, ny, ov;
+      const sqc = (a.sq && b.kind === 'ball') ? a : (b.sq && a.kind === 'ball') ? b : null;   // jugador cuadrado contra balón: choque cuadrado-círculo
+      if (sqc) {
+        const O = sqc === a ? b : a, h = sqc.h, qx = Math.max(sqc.x - h, Math.min(sqc.x + h, O.x)), qy = Math.max(sqc.y - h, Math.min(sqc.y + h, O.y));
+        let ex = O.x - qx, ey = O.y - qy; const dd = Math.hypot(ex, ey);
+        if (dd >= O.r) continue;
+        if (dd < 1e-6) { const px = h - Math.abs(O.x - sqc.x), py = h - Math.abs(O.y - sqc.y); if (px < py) { ex = Math.sign(O.x - sqc.x) || 1; ey = 0; ov = px + O.r; } else { ex = 0; ey = Math.sign(O.y - sqc.y) || 1; ov = py + O.r; } }
+        else { ex /= dd; ey /= dd; ov = O.r - dd; }
+        nx = sqc === a ? ex : -ex; ny = sqc === a ? ey : -ey;
+      } else {
+        if (d2 >= rr * rr || d2 < 1e-6) continue;
+        const d = Math.sqrt(d2); nx = dx / d; ny = dy / d; ov = rr - d;
+      }
+      const im1 = a.rockFix ? 0 : (a.rockK == null ? 1 : a.rockK) / a.m, im2 = b.rockFix ? 0 : (b.rockK == null ? 1 : b.rockK) / b.m;
       if (im1 + im2 === 0) continue;
       a.x -= nx * ov * im1 / (im1 + im2); a.y -= ny * ov * im1 / (im1 + im2);
       b.x += nx * ov * im2 / (im1 + im2); b.y += ny * ov * im2 / (im1 + im2);

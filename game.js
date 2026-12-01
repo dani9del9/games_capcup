@@ -101,7 +101,7 @@ function shadowEllipse(ctx, x, y, r, k = 1) {
   g.addColorStop(0, `rgba(0,0,0,${0.5 * k})`); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x + r * 0.28, y + r * 0.42, r * 1.25, r * 1.1, 0, 0, Math.PI * 2); ctx.fill();
 }
-function crownPath(ctx, x, y, r, teeth = 18, amp = 0.045) {
+function crownPath0(ctx, x, y, r, teeth = 18, amp = 0.045) {
   ctx.beginPath();
   const n = teeth * 4;
   for (let i = 0; i <= n; i++) {
@@ -112,6 +112,7 @@ function crownPath(ctx, x, y, r, teeth = 18, amp = 0.045) {
 }
 /* jugador: borde de corona metálica + inserto con la bandera + brillo */
 function drawCap(ctx, x, y, r, kit, opt = {}) {
+  const crownPath = opt.sq ? ((c, x2, y2, r2) => { const h = r2 * 0.9, k = r2 * 0.22; c.beginPath(); c.roundRect(x2 - h, y2 - h, h * 2, h * 2, k); }) : crownPath0;
   if (opt.shadow !== false) shadowEllipse(ctx, x, y, r);
   const depth = Math.max(3, r * 0.2);
   const side = shade(kit.c1, -0.55);
@@ -965,6 +966,11 @@ function runCard0(side, idx, tg, announced) {
     if (lv >= 2) M.extra[side] += lv - 1;
     w.bodies.forEach(b => { if (b.kind === 'cap') fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.2 }); });
     fx.shake = 0.5; banner('🔄 CAMBIO DE ÁREAS', 'Los jugadores intercambian sus posiciones; las porterías no se mueven', 1800);
+  }
+  else if (k === 'cuadrados') {
+    const sq = w.bodies.filter(b => b.kind === 'cap' && b.team === opp && !b.sq); sq.forEach(b => { b.sq = true; b.h = b.r * 0.9; fx.pops.push({ x: b.x, y: b.y - 30, txt: '⬛', t: 0, col: '#ffd23f', big: 1 }); });
+    fx.shake = 0.2; banner('⬛ CUADRADOS', 'Los rivales se vuelven cuadrados durante 3 turnos', 1600); logEv('⬛', 'Cuadrados: rivales cuadrados 3 turnos');
+    addBuff('⬛ Cuadrados', 3, () => M.w.bodies.forEach(b => { if (b.sq) { b.sq = false; b.h = 0; } }));
   }
   else if (k === 'alevines') {
     const sm = w.bodies.filter(b => b.kind === 'cap' && b.team === opp && !b.small); sm.forEach(b => { b.small = true; b.rS = b.r; b.r *= 0.5; b.mS = b.m; b.m *= 0.5; b.wtS = b.wt; b.wt *= 0.5; fx.pops.push({ x: b.x, y: b.y - 30, txt: '🧒', t: 0, col: '#9be8ff', big: 1 }); });
@@ -1964,7 +1970,7 @@ function draw(dt) {
       ['#ff3b3b', '#ffb02e', '#f5ff3d', '#3dff7a', '#3dd2ff', '#7a5cff', '#ff4fd8', '#ff3b3b'].forEach((c, k, a) => cg.addColorStop(k / (a.length - 1), c));
       cx.save(); cx.globalAlpha = al; cx.beginPath(); cx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2); cx.lineWidth = 4; cx.strokeStyle = cg; cx.stroke(); cx.restore();
     }
-    drawCap(cx, b.x, b.y, b.r, M.kits[b.team], { num: b.num });
+    drawCap(cx, b.x, b.y, b.r, M.kits[b.team], { num: b.num, sq: b.sq });
     if (b.mot || b.goat) {
       const t = performance.now() / 1000; cx.save(); cx.fillStyle = '#fff3a0'; cx.shadowColor = '#ffd84a'; cx.shadowBlur = 8;
       for (let k = 0; k < 5; k++) { const ph = (t * 0.8 + k / 5) % 1, a = k * 2.4 + b.id, sx = b.x + Math.cos(a) * b.r * 0.9, sy = b.y + Math.sin(a) * b.r * 0.5 - ph * b.r * 1.6, s = (1 - ph) * 4.5; cx.globalAlpha = 1 - ph; cx.beginPath(); cx.moveTo(sx, sy - s); cx.lineTo(sx + s * 0.3, sy - s * 0.3); cx.lineTo(sx + s, sy); cx.lineTo(sx + s * 0.3, sy + s * 0.3); cx.lineTo(sx, sy + s); cx.lineTo(sx - s * 0.3, sy + s * 0.3); cx.lineTo(sx - s, sy); cx.lineTo(sx - s * 0.3, sy - s * 0.3); cx.closePath(); cx.fill(); }
