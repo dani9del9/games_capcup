@@ -5,7 +5,7 @@ try { const o = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); if (o && t
 const progSave = () => { try { localStorage.setItem(PROG_KEY, JSON.stringify(PROG)); } catch (e) { /* nada */ } };
 
 /* qué empieza desbloqueado: equipos a mano; el resto, los más baratos de cada tipo */
-const PROG_BASE_TEAMS = ['ESP', 'BRA', 'FRA', 'ARG', 'ALE', 'ITA', 'ING'];
+const PROG_BASE_TEAMS = ['ESP', 'ARG', 'FRA', 'BRA', 'BEL', 'COR', 'SCO', 'CMR', 'SUI', 'DIN', 'SUE', 'CHN', 'USA', 'MEX', 'JPN'];
 const PROG_BASE_FIELDS = ['normal', 'hielo', 'barro', 'lluvia', 'playa'];
 const PROG_BASE_BALLS = ['normal', 'hielo', 'pesado', 'gigante'];
 const PROG_N_AB = 7, PROG_N_PERK = 8, PROG_N_CARD = 18;
@@ -121,7 +121,7 @@ const progKeys = (t, keys) => keys.filter(k => progOK(t, k));
 const PROG_CAT = { team: ['🏳️', 'Equipo'], card: ['🃏', 'Comodín'], perk: ['🏅', 'Reliquia'], ab: ['🧩', 'Item'], field: ['🏟️', 'Campo'], ball: ['⚽', 'Balón'] };
 function progInfo(t, k) {
   if (t === 'team') return { ico: '', n: COUNTRIES[k].n, flag: k };
-  if (t === 'card') return { ico: '🃏', n: CARDS[k].n, d: CARDS[k].d(1) };
+  if (t === 'card') return { ico: (typeof ART !== 'undefined' && ART[k]) || '🃏', art: typeof ART !== 'undefined' && !!ART[k], n: CARDS[k].n, d: CARDS[k].d(1) };
   if (t === 'perk') return { ico: PERKS[k].icon, n: PERKS[k].n, d: PERKS[k].d };
   if (t === 'ab') return { ico: ABILITIES[k].icon, n: ABILITIES[k].n, d: ABILITIES[k].d };
   if (t === 'field') return { ico: FIELDS[k].icon, n: FIELDS[k].n, d: FIELDS[k].d };

@@ -70,12 +70,23 @@ const COUNTRIES = {
   CIV: { n: 'Costa de Marfil', c1: '#f77f00', c2: '#009e60', bias: { POT: 1, PES: 1 }, tag: 'Los Elefantes', svg: V3('#f77f00', '#fff', '#009e60') },
   SMR: { n: 'San Marino', c1: '#5eb6e4', c2: '#ffffff', bias: { MEN: 1 }, tag: 'La Serenísima', svg: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#5eb6e4"/><circle cx="15" cy="10" r="3" fill="#f2c200"/><circle cx="15" cy="10" r="1.6" fill="#2a8a3c"/>' },
   PAR: { n: 'Paraguay', c1: '#d52b1e', c2: '#ffffff', bias: { PES: 1, PRE: 1 }, tag: 'La Albirroja', svg: H3('#d52b1e', '#fff', '#0038a8') + '<circle cx="15" cy="10" r="2.2" fill="none" stroke="#2a8a3c" stroke-width=".6"/>' },
+  FIN: { n: 'Finlandia', c1: '#003580', c2: '#ffffff', bias: { PES: 1, PRE: 1 }, tag: 'Los Búhos Azules', svg: '<rect width="30" height="20" fill="#fff"/><rect x="8" width="4" height="20" fill="#003580"/><rect y="8" width="30" height="4" fill="#003580"/>' },
+  ROU: { n: 'Rumanía', c1: '#fcd116', c2: '#002b7f', bias: { PES: 1, VIS: 1 }, tag: 'Los Tricolores', svg: V3('#002b7f', '#fcd116', '#ce1126') },
+  AND: { n: 'Andorra', c1: '#10069f', c2: '#fedf00', bias: { MEN: 1 }, tag: 'Los Pirineos', svg: V3('#10069f', '#fedf00', '#d50032') + '<circle cx="15" cy="10" r="2.6" fill="#d50032" stroke="#fff" stroke-width=".5"/>' },
+  CRC: { n: 'Costa Rica', c1: '#ce1126', c2: '#002b7f', bias: { PES: 1, PRE: 1 }, tag: 'Los Ticos', svg: '<rect width="30" height="20" fill="#002b7f"/><rect y="3" width="30" height="14" fill="#fff"/><rect y="6" width="30" height="8" fill="#ce1126"/>' },
+  VEN: { n: 'Venezuela', c1: '#cf142b', c2: '#ffcc00', bias: { POT: 1, VIS: 1 }, tag: 'La Vinotinto', svg: H3('#ffcc00', '#00247d', '#cf142b') + [[8, 11.6], [10.6, 10.6], [13, 10.1], [17, 10.1], [19.4, 10.6], [22, 11.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#fff"/>`).join('') },
+  FIL: { n: 'Filipinas', c1: '#0038a8', c2: '#fcd116', bias: { PRE: 1, VIS: 1 }, tag: 'Las Azkals', svg: '<rect width="30" height="10" fill="#0038a8"/><rect y="10" width="30" height="10" fill="#ce1126"/><path d="M0 0L15 10 0 20Z" fill="#fff"/><circle cx="4" cy="10" r="1.8" fill="#fcd116"/>' },
+  IND: { n: 'India', c1: '#ff9933', c2: '#138808', bias: { VIS: 1, PRE: 1 }, tag: 'Tigres Azules', svg: H3('#ff9933', '#fff', '#138808') + '<circle cx="15" cy="10" r="2.4" fill="none" stroke="#000080" stroke-width=".6"/>' },
+  KSA: { n: 'Arabia Saudí', c1: '#006c35', c2: '#ffffff', bias: { POT: 1, PRE: 1 }, tag: 'Los Halcones Verdes', svg: '<rect width="30" height="20" fill="#006c35"/><rect x="7" y="6" width="16" height="2" fill="#fff"/><rect x="8" y="13" width="14" height="1" fill="#fff"/>' },
+  QAT: { n: 'Catar', c1: '#8a1538', c2: '#ffffff', bias: { PRE: 1, PES: 1 }, tag: 'Los Granates', svg: '<rect width="30" height="20" fill="#8a1538"/><path d="M0 0H9L12 1.5 9 3 12 4.5 9 6 12 7.5 9 9 12 10.5 9 12 12 13.5 9 15 12 16.5 9 18 12 19.5 9 20H0Z" fill="#fff"/>' },
+  GEO: { n: 'Georgia', c1: '#ff0000', c2: '#ffffff', bias: { POT: 1, VIS: 1 }, tag: 'Los Cruzados', svg: '<rect width="30" height="20" fill="#fff"/><rect x="13" width="4" height="20" fill="#f00"/><rect y="8" width="30" height="4" fill="#f00"/>' + [[6.5, 4], [23.5, 4], [6.5, 16], [23.5, 16]].map(([x, y]) => `<rect x="${x - 1.5}" y="${y - .5}" width="3" height="1" fill="#f00"/><rect x="${x - .5}" y="${y - 1.5}" width="1" height="3" fill="#f00"/>`).join('') },
 };
 /* nivel real de cada equipo (ránking FIFA / fuerza de los clubes): +3 élite mundial, +2 gran equipo, +1 muy bueno, 0 resto. Se suma a TODAS las estadísticas */
 const TIER = { ESP: 1, ARG: 3, FRA: 3, ING: 2, BRA: 2, POR: 2, PBA: 2, ALE: 2, BEL: 1, ITA: 1, CRO: 1, MAR: 1, COL: 1, URU: 1,
   SUI: 0, JPN: 0, SEN: 0, MEX: 0, USA: 0, DIN: 0, NOR: 0, AUT: 0, COR: 0, TUR: 0, UCR: 0, POL: 0, SUE: 0, EGI: 0, NIG: 0, CMR: 0, GHA: 0, CHI: 0, AUS: 0, PER: 0, SCO: 0, CHN: -1, IRL: 0, GRE: 0, THA: -1, CAN: 0, CIV: 0, PAR: 0, SMR: -2,
   RMA: 3, MCI: 3, PSG: 3, BAR: 1, BAY: 2, LIV: 2, INT: 2, ARS: 2, LEV: 1, ATM: 1, NAP: 1, JUV: 1, MIL: 1, ATA: 1,
   BVB: 0, CHE: 0, RBL: 0, MUN: 0, TOT: 0, ROM: 0, MON: 0, SEV: 0, OLM: 0, LYO: 0, VAL: 0, CEL: 0, LIL: 0, NIC: 0, SGE: 0, VFB: 0 };
+Object.assign(TIER, { FIN: 0, ROU: 0, AND: -1, CRC: 0, VEN: 0, FIL: -1, IND: -1, KSA: 0, QAT: 0, GEO: 0 });
 const CODES = Object.keys(COUNTRIES);
 const CLUB_CODES = [];
 const ALL_CODES = CODES;
@@ -260,6 +271,16 @@ const NAME_POOLS = {
   CIV: [['Sebastien', 'Franck', 'Wilfrid', 'Simen', 'Sarge', 'Nicolo', 'Odelon', 'Mox'], ['Hollar-Koné', 'Kessó-Traoré', 'Zihe-Diomandé', 'Adingro-Bamba', 'Aurieb-Coulibaly', 'Pépo-Kouassi', 'Kossunou-Yoa', 'Gradal-Ouattara']],
   SMR: [['Mattio', 'Nicolo', 'Filippe', 'Alix', 'Davede', 'Luco', 'Marcó', 'Enia'], ['Tomassoni', 'Righe', 'Zafferoni', 'Palezzi', 'Stolfe', 'Gasperone', 'Valentina', 'Benedettoni']],
   PAR: [['Miguol', 'Julio', 'Antonio', 'Gustavo', 'Ramón', 'Diego', 'Mathías', 'Ángol'], ['Almarón-Cuevas', 'Enceso-Duarte', 'Sanabrea-Cáceres', 'Gámez-Benítez', 'Alderete-Ayala', 'Bobadella-Rojas', 'Arzamendio-Vera', 'Samudeo-Franco']],
+  FIN: [['Jukko', 'Mikka', 'Teumo', 'Lasse', 'Ovi', 'Aleksa', 'Eero', 'Saulo'], ['Pukkio', 'Hradecko', 'Kamaro', 'Lodin', 'Raitanen', 'Jalonen', 'Sparv', 'Lindbeck']],
+  ROU: [['Adrion', 'Nicolae', 'Cosmin', 'Gheorgho', 'Ionuț', 'Razvon', 'Mirco', 'Dennis'], ['Dragusin', 'Mandrea', 'Stanciu', 'Puscaș', 'Man-Ionescu', 'Chiriches', 'Hagio', 'Rotaru']],
+  AND: [['Marc', 'Ildefons', 'Joan', 'Sergi', 'Cristian', 'Xavi', 'Max', 'Eric'], ['Vales-Rossell', 'Aleix-Pujol', 'Llovera', 'Cervós', 'Rebés', 'Ruiz-Riba', 'Pires-Sala', 'Jiménez-Casal']],
+  CRC: [['Keylor', 'Joel', 'Bryan', 'Celso', 'Yeltsin', 'Óscar', 'Francisco', 'Randall'], ['Navos', 'Campbill', 'Ruiz-Solís', 'Borges', 'Tajeda', 'Duarto', 'Calvo-Mora', 'Wastón']],
+  VEN: [['Salomón', 'Tomás', 'Yeferson', 'Darwin', 'Josef', 'Yangel', 'Jhon', 'Eduardo'], ['Rondán', 'Rincón-Soteldo', 'Machís', 'Herrera-Martínez', 'Savarino', 'Cásseres', 'Osorio-Cádiz', 'Bello-Fariñas']],
+  FIL: [['Neil', 'Stephan', 'Javier', 'Patrick', 'Oliver', 'Álvaro', 'Kevin', 'Jarvey'], ['Etheridgo', 'Schrock-Reyes', 'Patiño-Cruz', 'Reichelt', 'Bahadoran', 'Ingreso', 'Minegishi-Santos', 'Gayoso-Bautista']],
+  IND: [['Sunil', 'Gurpreet', 'Sandesh', 'Brandon', 'Anirud', 'Sahal', 'Lallian', 'Rahul'], ['Chhetro', 'Sandhu-Singh', 'Jhingan', 'Fernandes-Patil', 'Thapa-Rai', 'Abdul-Samad', 'Chhangte', 'Bheke-Kumar']],
+  KSA: [['Salim', 'Mohammod', 'Firas', 'Saleh', 'Abdulá', 'Yasser', 'Nawaf', 'Hassán'], ['Al-Dawsari', 'Al-Shahrani', 'Al-Buraikán', 'Al-Shehrí', 'Al-Owais', 'Al-Malki-Faraj', 'Al-Ghannam', 'Al-Hassan-Tamar']],
+  QAT: [['Akram', 'Almoaz', 'Hassón', 'Bassam', 'Abdulaziz', 'Karim', 'Meshaal', 'Tarek'], ['Afif-Khalid', 'Ali-Mubarak', 'Al-Haydos', 'Boudiaf-Salmán', 'Khoukhi', 'Hatem-Al-Rawi', 'Barsham', 'Al-Sheeb-Nasr']],
+  GEO: [['Khvicha', 'Giorgi', 'Georgo', 'Budu', 'Otar', 'Nika', 'Zuriko', 'Guram'], ['Kvaratskhelio', 'Mikautadzo', 'Mamardashvilo', 'Kochorashvili', 'Lochoshvili', 'Davitashvili', 'Kiteishvilo', 'Shengelia-Beridze']],
 };
 const CLUB_NATION = { MCI: 'ING', ARS: 'ING', LIV: 'ING', CHE: 'ING', MUN: 'ING', TOT: 'ING', RMA: 'ESP', BAR: 'ESP', ATM: 'ESP', CEL: 'ESP', VAL: 'ESP', SEV: 'ESP', INT: 'ITA', NAP: 'ITA', JUV: 'ITA', MIL: 'ITA', ROM: 'ITA', ATA: 'ITA', PSG: 'FRA', MON: 'FRA', OLM: 'FRA', LYO: 'FRA', LIL: 'FRA', NIC: 'FRA', BAY: 'ALE', LEV: 'ALE', BVB: 'ALE', RBL: 'ALE', SGE: 'ALE', VFB: 'ALE' };
 const NAME_OVERRIDE = {

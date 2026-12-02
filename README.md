@@ -353,3 +353,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Tutorial: nueva pantalla 'Desbloqueos y retos' y comodín Cuadrados añadido a la lista de comodines.
 - Si un partido desbloquea algo, la animación de desbloqueo sale primero y el resultado (ruleta, botones) aparece al cerrarla.
 - Pantalla de título: el logo CAP CUP va integrado detrás de las chapas (ahorra altura en móvil; en pantallas bajas se oculta el texto descriptivo).
+- Comodines con su dibujo (no el icono del joker) en desbloqueos; equipos iniciales: ESP, ARG, FRA, BRA, BEL, COR, SCO, CMR, SUI, DIN, SUE, CHN, USA, MEX, JPN (resto se desbloquea); nuevas selecciones: Finlandia, Rumanía, Andorra, Costa Rica, Venezuela, Filipinas, India, Arabia Saudí, Catar, Georgia (Paraguay ya existía).

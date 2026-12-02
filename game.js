@@ -71,7 +71,7 @@ const AWAY = {
   PBA:['#21468b','#ff7a00'],BEL:['#111111','#fdda24'],JPN:['#ffffff','#1c3a8a'],MEX:['#ffffff','#0a7a3d'],CRO:['#101a4a','#e31b23'],SUE:['#006aa7','#ffcd00'],COL:['#0a2a7a','#ffd100'],USA:['#ffffff','#bf0a30'],
   URU:['#ffffff','#7ec8ff'],MAR:['#006233','#ffffff'],COR:['#1b2a5e','#c60c30'],SUI:['#ffffff','#d52b1e'],DIN:['#0e1a3a','#c8102e'],TUR:['#ffffff','#e30a17'],NOR:['#00205b','#ba0c2f'],SEN:['#ffffff','#00853f'],
   POL:['#dc143c','#ffffff'],EGI:['#ffffff','#c8102e'],NIG:['#ffffff','#008751'],CHI:['#0039a6','#ffffff'],AUT:['#0a2a5e','#ed2939'],GHA:['#fcd116','#006b3f'],SCO:['#ffd24a','#0a4aa0'],UCR:['#0057b7','#ffd700'],
-  CAN:['#ffffff','#d52b1e'],CIV:['#ffffff','#f77f00'],SMR:['#1b3a8a','#5eb6e4'],PAR:['#0038a8','#ffffff'],
+  CAN:['#ffffff','#d52b1e'],CIV:['#ffffff','#f77f00'],SMR:['#1b3a8a','#5eb6e4'],PAR:['#0038a8','#ffffff'],FIN:['#ffffff','#003580'],ROU:['#002b7f','#fcd116'],AND:['#fedf00','#10069f'],CRC:['#ffffff','#ce1126'],VEN:['#7a0c1c','#ffcc00'],FIL:['#ffffff','#0038a8'],IND:['#138808','#ff9933'],KSA:['#ffffff','#006c35'],QAT:['#ffffff','#8a1538'],GEO:['#ffffff','#e00000'],
   CMR:['#fcd116','#00a35a'],PER:['#ffffff','#d91023'],AUS:['#00843d','#ffcd00'],CHN:['#ffde00','#de2910'],IRL:['#ffffff','#169b62'],GRE:['#ffffff','#0d5eaf'],THA:['#e3262e','#2b3a8c'],
   GLO:['#ffffff','#bb8ecf'],
   MCI:['#1c1c28','#6cabdd'],ARS:['#f4e04d','#ef0107'],LIV:['#111111','#00b2a9'],RMA:['#2a1a5e','#febe10'],BAR:['#f2c500','#a50044'],ATM:['#101a3a','#cb3524'],INT:['#ffffff','#0068a8'],NAP:['#ffffff','#12a0d7'],
@@ -3044,7 +3044,7 @@ document.addEventListener('mousemove', e => {
   const le = e.target.closest && e.target.closest('[data-lt]');
   if (le && typeof progHint === 'function') { const [lt, lk] = le.dataset.lt.split('|'); window._utip = 1; return showTip(`<div class="tip-h"><b>🔒 Bloqueado</b></div><div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${progHint(lt, lk)}</div>`, e.clientX, e.clientY); }
   const ue = e.target.closest && e.target.closest('[data-ut]');
-  if (ue && typeof progInfo === 'function') { window._utip = 1; const f = progInfo(ue.dataset.ut, ue.dataset.uk); return showTip(`<div class="tip-h"><b>${f.ico} ${f.n}</b></div><div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${f.d || ''}</div>`, e.clientX, e.clientY); }
+  if (ue && typeof progInfo === 'function') { window._utip = 1; const f = progInfo(ue.dataset.ut, ue.dataset.uk); return showTip(`<div class="tip-h"><b>${f.art ? `<span style="display:inline-block;width:30px;height:30px;vertical-align:middle">${f.ico}</span>` : f.ico} ${f.n}</b></div><div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${f.d || ''}</div>`, e.clientX, e.clientY); }
   if (window._utip) { window._utip = 0; hideTip(); }
   if (G.screen === 'pick') {
     const cv2 = e.target.closest && e.target.closest('.pcaps canvas.capv');
