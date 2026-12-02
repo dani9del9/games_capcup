@@ -2610,6 +2610,7 @@ function renderUnlocks() {
   const side = `<aside class="ul-side">
     ${ring}
     <div class="ul-pts2">⭐ <b>${PROG.pts}</b> puntos</div>
+    <button class="btn mini ghost ul-reset" data-a="ulreset">🗑️ Borrar progreso</button>
     <div class="ul-nx">${nx ? 'Próximo desbloqueo a los <b>' + nx.cost + '</b> pts <em>(faltan ' + (nx.cost - PROG.pts) + ')</em>' : '¡Todo lo de puntos conseguido!'}</div>
     <div class="ul-cats">${cats.map(t => { const ks = allKeys[t], have = ks.filter(k => progOK(t, k)).length; return `<button class="ul-cat ${tab === 'col' && cat === t ? 'on' : ''}" data-a="ulcat" data-v="${t}"><span class="ci">${icons[t]}</span><span class="cn">${names[t]}</span><b>${have}/${ks.length}</b><i style="width:${Math.round(have / ks.length * 100)}%"></i></button>`; }).join('')}</div>
   </aside>`;
@@ -2627,7 +2628,7 @@ function renderUnlocks() {
     body = `<div class="ul-filter">${['all', ...cats].map(t => `<button class="chip ${cat === t ? 'on' : ''}" data-a="ulcat" data-v="${t}">${t === 'all' ? 'Todo' : icons[t] + ' ' + names[t]}</button>`).join('')}</div>` +
       show.map(t => { const ks = allKeys[t].slice().sort((a, b) => (!progOK(t, a) - !progOK(t, b)) || progCost(t, a) - progCost(t, b));
         return `<h3 class="col-h">${icons[t]} ${names[t]}</h3><div class="col-grid">${ks.map(k => { const f = progInfo(t, k);
-          return progOK(t, k) ? `<div class="col-t on" ${t === 'team' ? '' : `data-ut="${t}" data-uk="${k}"`}><div class="ct-i">${f.flag ? flagSVG(f.flag, 'sm') : f.ico}</div><b>${f.n}</b></div>` : `<div class="col-t off"><div class="ct-q">?</div><small>${progLockTxt(t, k)}</small></div>`; }).join('')}</div>`; }).join('');
+          return progOK(t, k) ? `<div class="col-t on" ${t === 'team' ? '' : `data-ut="${t}" data-uk="${k}"`}><div class="ct-i">${f.flag ? flagSVG(f.flag, 'sm') : f.ico}</div><b>${f.n}</b></div>` : `<div class="col-t off" data-lt="${t}|${k}"><div class="ct-q">?</div><small>${progLockTxt(t, k)}</small></div>`; }).join('')}</div>`; }).join('');
   } else {
     body = `<div class="pt-list">${[['⚽', 'Jugar un partido de torneo o liga', '+5'], ['🤝', 'Jugar un amistoso o penaltis', '+3'], ['🏆', 'Ganar un partido', '+8 (amistoso +4)'], ['🤜', 'Empatar', '+3'], ['🥅', 'Cada gol marcado (máx. 6)', '+1'], ['🧤', 'Portería a cero', '+3'], ['🆕', 'Probar un modo por primera vez', '+15'], ['👕', 'Estrenar un equipo', '+4'], ['🥇', 'Ganar un torneo', '+40'], ['📊', 'Terminar una liga (campeón +60)', '+15']].map(r => `<div class="pt-r"><span class="pi">${r[0]}</span><span class="pn">${r[1]}</span><b>${r[2]}</b></div>`).join('')}</div>`;
   }
@@ -3039,6 +3040,8 @@ function capTip(e) {
   showTip(tipHTML({ name: hit.name, num: hit.num, role: ROLES.find(r => r.k === hit.role).n + (hit.team === 0 ? '' : ' (rival)'), stars: hit.stars, abs: hit.abs, st: hit.st, ib: hit.ib, actB: hit.actB, psn: hit.psn, captain: hit.captain, vmax: hit.vmax, m: hit.m, r: hit.r, dev: (hit.poison ? POISON_DEV : hit.dev) * 180 / Math.PI }), e.clientX, e.clientY);
 }
 document.addEventListener('mousemove', e => {
+  const le = e.target.closest && e.target.closest('[data-lt]');
+  if (le && typeof progHint === 'function') { const [lt, lk] = le.dataset.lt.split('|'); window._utip = 1; return showTip(`<div class="tip-h"><b>🔒 Bloqueado</b></div><div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${progHint(lt, lk)}</div>`, e.clientX, e.clientY); }
   const ue = e.target.closest && e.target.closest('[data-ut]');
   if (ue && typeof progInfo === 'function') { window._utip = 1; const f = progInfo(ue.dataset.ut, ue.dataset.uk); return showTip(`<div class="tip-h"><b>${f.ico} ${f.n}</b></div><div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${f.d || ''}</div>`, e.clientX, e.clientY); }
   if (window._utip) { window._utip = 0; hideTip(); }
@@ -3198,6 +3201,7 @@ const ACTIONS = {
   unlocks() { G.screen = 'unlocks'; G.ulTab = G.ulTab || 'prog'; render(); sfx.click(); },
   ultab(el) { G.ulTab = el.dataset.v; render(); sfx.click(); },
   ulcat(el) { G.ulCat = el.dataset.v; G.ulTab = 'col'; render(); sfx.click(); },
+  ulreset() { if (!confirm('¿Borrar TODO el progreso de desbloqueos (puntos, retos y objetos) y empezar de 0?')) return; progReset(); toast('🗑️ Progreso borrado'); render(); sfx.click(); },
   unlockok() { const o = document.getElementById('unlock'); if (o) o.remove(); if (PROG_PEND.length) progFlush(); sfx.click(); },
   go(el) { newRun(el.dataset.c); },
   play() { startMatch(); },

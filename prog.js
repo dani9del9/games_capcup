@@ -108,6 +108,10 @@ const PROG_IDX = {}; PROG_LADDER.forEach(e => { PROG_IDX[e.t + ':' + e.k] = e; }
 const PROG_PTS = PROG_LADDER.filter(e => !e.ch);
 const progN = () => PROG_PTS.filter(e => e.cost <= PROG.pts).length;
 const progDone = e => e.ch ? !!PROG.ch[e.ch] : e.cost <= PROG.pts;
+const progHint = (t, k) => { const e = PROG_IDX[t + ':' + k]; if (!e) return '';
+  if (e.ch) { const c = PROG_CH.find(x => x.id === e.ch); if (!c) return ''; const v = Math.min(c.goal, c.get(PROG.st)); return '🎯 Se consigue completando un reto:<br><b>' + c.n + '</b><br><em>Progreso: ' + v + ' / ' + c.goal + '</em>'; }
+  return '⭐ Se desbloquea con puntos:<br><b>' + e.cost + ' puntos</b><br><em>Tienes ' + PROG.pts + ' · te faltan ' + Math.max(0, e.cost - PROG.pts) + '</em><br>Gana puntos jugando partidos, ganando y probando modos.'; };
+function progReset() { Object.keys(PROG).forEach(k => delete PROG[k]); Object.assign(PROG, { mode: 'normal', pts: 0, seen: 0, modes: {}, teams: {}, ch: {}, st: {} }); PROG_PEND = []; PROG_LAST = 0; PROG_CHDONE = []; progSave(); }
 const progLockTxt = (t, k) => { const e = PROG_IDX[t + ':' + k]; return e && e.ch ? '🔒 RETO' : '🔒 ' + progCost(t, k) + ' pts'; };
 const progAll = () => PROG.mode === 'all';
 /* ¿puede usarlo el jugador? (la CPU rival no pasa por aquí) */

@@ -349,3 +349,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Panel de desbloqueos rediseñado: anillo de % + categorías (incluye campos y balones) a la izquierda; pestañas RETOS / COLECCIÓN (filtrable por categoría) / CÓMO GANAR PUNTOS a la derecha.
 - Desbloqueos: al pasar el ratón por comodines, items, reliquias, balones y campos desbloqueados sale un modal con lo que hacen; +21 retos nuevos (39 en total, cada uno con su recompensa).
 - Retos: ahora 74, más fáciles (partidos, goles totales, comodines, porterías a cero, victorias, etc.); eliminados los muy difíciles (5/8 goles en un partido, 5 torneos).
+- Desbloqueos: los elementos con ? muestran en hover la pista (reto o puntos necesarios); botón 🗑️ Borrar progreso para empezar de 0.
+- Tutorial: nueva pantalla 'Desbloqueos y retos' y comodín Cuadrados añadido a la lista de comodines.

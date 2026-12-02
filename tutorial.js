@@ -338,7 +338,7 @@ const TSTEPS = [
 
   { t: 'Comodines (nuevos)', ic: '🎴', cls: 'cards', body: () => `
     <p class="t-lead">Más comodines para <b>fastidiar al rival</b> o dar golpes de efecto:</p>
-    <div class="t-cards">${tcard('presion', 1, 'Mentalidad rival a 1')}${tcard('plantilla', 1, 'Cambia cuántos juegan')}${tcard('ladron', 1, 'Robas un comodín')}${tcard('apagon', 1, 'Sin comodines 2 turnos')}${tcard('puertacerrada', 1, 'Tu portería cerrada 2 turnos')}${tcard('ceguera', 1, 'Rival sin flecha 3 turnos')}${tcard('desmotivacion', 1, 'Rival −1 en todo')}${tcard('intoxicados', 1, 'Rival sin puntería')}${tcard('corona', 1, 'GOAT al azar')}${tcard('pase', 1, 'Goles de pase doble')}</div>
+    <div class="t-cards">${tcard('presion', 1, 'Mentalidad rival a 1')}${tcard('plantilla', 1, 'Cambia cuántos juegan')}${tcard('ladron', 1, 'Robas un comodín')}${tcard('apagon', 1, 'Sin comodines 2 turnos')}${tcard('puertacerrada', 1, 'Tu portería cerrada 2 turnos')}${tcard('ceguera', 1, 'Rival sin flecha 3 turnos')}${tcard('desmotivacion', 1, 'Rival −1 en todo')}${tcard('intoxicados', 1, 'Rival sin puntería')}${tcard('corona', 1, 'GOAT al azar')}${tcard('pase', 1, 'Goles de pase doble')}${tcard('cuadrados', 1, 'Rivales cuadrados 3 turnos')}</div>
     ${ex('<b>Gol de oro</b>: el próximo gol vale triple. <b>Gol de plata</b>: el próximo gol vale doble. <b>Votación GOAT</b>: un jugador AL AZAR juega con todo a 12: 70% de tu equipo, 30% del rival. <b>Superestrella</b>: sus próximos goles valen doble. <b>Barrera</b>: una barrera roja rompible delante de tu portería, dura hasta que el rival la rompa. <b>Cambio de balón</b>: todos los balones pasan a otro tipo aleatorio. <b>Pase de la muerte</b>: durante 3 turnos, quien recibe un pase dispara a portería a máxima potencia. <b>Invisibles</b>: el rival no ve al equipo durante sus próximas jugadas. <b>Fuera de juego</b>: se anula el próximo gol del rival. <b>Penalti injusto</b>: penalti a favor sin gastar tiro. <b>Seguro por lesión</b>: un jugador tuyo se lesiona y juegas con uno menos, pero el premio del partido se multiplica por 3. <b>Marrullero</b>: los goles que marcas empujando a un rival (un jugador tuyo choca con uno rival antes del gol) valen doble. <b>Césped alto</b>: en tu área el balón se frena muchísimo; solo lo cruzan los tiros muy fuertes. <b>Teatrero</b>: durante unas jugadas del rival, cualquier roce a tus jugadores antes de tocar el balón es falta a tu favor. <b>Soborno</b>: en tu turno controlas un jugador rival (el portero no); los niveles altos dan tiros extra. La CPU también usa todos los comodines. Si el rival usa un comodín, sale un aviso grande con su bandera en el centro. Los comodines se conservan al cambiar de equipo, igual que las reliquias.')}` },
 
   { t: 'Reliquias', ic: '🏅', cls: 'cards', body: () => `
@@ -391,6 +391,15 @@ const TSTEPS = [
       <div><h4>📊 Liga</h4><p><b>10 equipos</b>, todos contra todos (9 jornadas). Se puede empatar. Hay clasificación y goleadores, y tienda entre jornadas.</p></div>
       <div><h4>🤝 Amistoso</h4><p>Elige los dos equipos mirando sus estadísticas. Puedes jugar contra la CPU o <b>2 jugadores</b>, con tandas de penaltis y repeticiones 📹.</p></div>
       <div><h4>📋 Resumen y mentalidad</h4><p>A la izquierda ves el <b>RESUMEN</b> del partido con goles, tarjetas, subidas de mentalidad y minutos (como si durara 90').</p></div>
+    </div>` },
+
+  { t: 'Desbloqueos y retos', ic: '🔓', cls: 'wide', body: () => `
+    <p class="t-lead">Al empezar eliges <b>Jugar normal</b> (casi todo bloqueado) o <b>Todo desbloqueado</b>. En modo normal vas desbloqueando cosas poco a poco:</p>
+    <div class="t-modes">
+      <div><h4>⭐ Puntos</h4><p>Ganas puntos al jugar partidos, ganar, marcar goles, dejar la portería a cero, estrenar equipos y probar modos nuevos. Con los puntos se desbloquean <b>equipos, comodines, items, reliquias, campos y balones</b>.</p></div>
+      <div><h4>🎯 Retos</h4><p>Hay muchos retos (ganar partidos, marcar goles, usar comodines, ganar un torneo…). Cada uno desbloquea algo, pero <b>no sabrás qué hasta completarlo</b>.</p></div>
+      <div><h4>❓ Bloqueado</h4><p>Lo bloqueado sale con <b>?</b>. Pasa el ratón por encima para ver la pista: el reto o los puntos que necesitas. En lo desbloqueado, el ratón te explica qué hace.</p></div>
+      <div><h4>🔓 Panel de desbloqueos</h4><p>Desde el título, <b>DESBLOQUEOS Y RETOS</b> muestra tu % de progreso, los retos y toda la colección. Ahí también está el botón <b>🗑️ Borrar progreso</b> para empezar de 0. El rival CPU puede usar todo, aunque tú lo tengas bloqueado.</p></div>
     </div>` },
 
   { t: 'Controles y consejos', ic: '🎮', cls: 'wide', body: () => `
