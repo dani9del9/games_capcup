@@ -390,6 +390,8 @@ const TSTEPS = [
       <div><h4>🏆 Torneo</h4>Antes de empezar eliges los <b>turnos por equipo</b> y si hay <b>fase de grupos</b> (grupos de 4: pasan los 2 primeros y se juega desde Octavos). Después: <b>Octavos, Cuartos, Semis y Final</b>; al ganar la final eres <b>CAMPEÓN</b> 🏆 y se acaba el torneo. Si pierdes, se acaba, pero en el cuadro puedes pulsar <b>⏩ SIMULAR</b> para ver cómo habrían acabado el resto de partidos y los goleadores. Mira el <b>🏆 CUADRO</b> con los otros partidos y los goleadores (los resultados salen al acabar tu partido). El rival también tiene comodines y los ves arriba a la derecha.</p></div>
       <div><h4>📊 Liga</h4><p><b>10 equipos</b>, todos contra todos (9 jornadas). Se puede empatar. Hay clasificación y goleadores, y tienda entre jornadas.</p></div>
       <div><h4>🤝 Amistoso</h4><p>Elige los dos equipos mirando sus estadísticas. Puedes jugar contra la CPU o <b>2 jugadores</b>, con tandas de penaltis y repeticiones 📹.</p></div>
+      <div><h4>👑 Rey de la pista</h4><p>Eliges un equipo y van llegando rivales sin parar. Tienes que ganarlos todos: en cuanto <b>pierdes un partido</b>, se acaba. Se guarda tu <b>récord</b> de victorias seguidas.</p></div>
+      <div><h4>🔒 Modo secreto</h4><p>Hay un modo oculto. Se activa al completar el <b>100% de los retos</b>.</p></div>
       <div><h4>📋 Resumen y mentalidad</h4><p>A la izquierda ves el <b>RESUMEN</b> del partido con goles, tarjetas, subidas de mentalidad y minutos (como si durara 90').</p></div>
     </div>` },
 

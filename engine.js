@@ -338,7 +338,7 @@ function formSlots(id) {
   return [[0.075, 0.5]].concat(s);
 }
 const ROUND_NAMES = ['Dieciseisavos de final', 'Octavos de final', 'Cuartos de final', 'Semifinal', 'Final'];
-const roundName = r => (typeof G !== 'undefined' && G && G.league) ? `Jornada ${r + 1}` : (typeof G !== 'undefined' && G && G.tour) ? tourRoundName(r) : (r < 5 ? ROUND_NAMES[r] : `Leyendas ${r - 4}`);
+const roundName = r => (typeof G !== 'undefined' && G && G.king) ? `👑 Rival ${r + 1}` : (typeof G !== 'undefined' && G && G.league) ? `Jornada ${r + 1}` : (typeof G !== 'undefined' && G && G.tour) ? tourRoundName(r) : (r < 5 ? ROUND_NAMES[r] : `Leyendas ${r - 4}`);
 
 /* ---------- utilidades ---------- */
 const rnd = n => Math.floor(Math.random() * n);

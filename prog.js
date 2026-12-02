@@ -74,10 +74,13 @@ const PROG_CH = [
   { id: 'diff2', n: 'Gana un partido por 2 o más goles de diferencia', goal: 1, get: s => s.diff >= 2 ? 1 : 0 },
   { id: 'diff3', n: 'Gana un partido por 3 o más goles de diferencia', goal: 1, get: s => s.diff >= 3 ? 1 : 0 },
   { id: 'diff4', n: 'Gana un partido por 4 o más goles de diferencia', goal: 1, get: s => s.diff >= 4 ? 1 : 0 },
+  { id: 'king3', n: 'Rey de la pista: gana 3 partidos seguidos', goal: 3, get: s => s.kb || 0 },
+  { id: 'king6', n: 'Rey de la pista: gana 6 partidos seguidos', goal: 6, get: s => s.kb || 0 },
+  { id: 'king10', n: 'Rey de la pista: gana 10 partidos seguidos', goal: 10, get: s => s.kb || 0 },
   { id: 'hard1', n: 'Gana un amistoso en la dificultad máxima', goal: 1, get: s => s.dh || 0 },
-  { id: 'modes2', n: 'Juega 2 modos distintos: torneo, liga, amistoso o penaltis', goal: 2, get: () => Object.keys(PROG.modes).length },
-  { id: 'modes3', n: 'Juega 3 modos distintos: torneo, liga, amistoso o penaltis', goal: 3, get: () => Object.keys(PROG.modes).length },
-  { id: 'modes4', n: 'Juega los 4 modos: torneo, liga, amistoso y penaltis', goal: 4, get: () => Object.keys(PROG.modes).length },
+  { id: 'modes2', n: 'Juega 2 modos distintos: torneo, liga, amistoso o penaltis', goal: 2, get: () => ['torneo', 'liga', 'amistoso', 'pens'].filter(m => PROG.modes[m]).length },
+  { id: 'modes3', n: 'Juega 3 modos distintos: torneo, liga, amistoso o penaltis', goal: 3, get: () => ['torneo', 'liga', 'amistoso', 'pens'].filter(m => PROG.modes[m]).length },
+  { id: 'modes4', n: 'Juega los 4 modos: torneo, liga, amistoso y penaltis', goal: 4, get: () => ['torneo', 'liga', 'amistoso', 'pens'].filter(m => PROG.modes[m]).length },
   { id: 'teams3', n: 'Juega con 3 equipos distintos', goal: 3, get: () => Object.keys(PROG.teams).length },
   { id: 'teams5', n: 'Juega con 5 equipos distintos', goal: 5, get: () => Object.keys(PROG.teams).length },
   { id: 'teams8', n: 'Juega con 8 equipos distintos', goal: 8, get: () => Object.keys(PROG.teams).length },
@@ -120,6 +123,7 @@ const progCost = (t, k) => (PROG_IDX[t + ':' + k] || { cost: 0 }).cost || 0;
 const progKeys = (t, keys) => keys.filter(k => progOK(t, k));
 const PROG_CAT = { team: ['🏳️', 'Equipo'], card: ['🃏', 'Comodín'], perk: ['🏅', 'Reliquia'], ab: ['🧩', 'Item'], field: ['🏟️', 'Campo'], ball: ['⚽', 'Balón'] };
 function progInfo(t, k) {
+  if (t === 'mode') return { ico: '🛠', n: 'MODO SECRETO: Crear mi equipo', d: 'Ya puedes crear tu propio equipo.' };
   if (t === 'team') return { ico: '', n: COUNTRIES[k].n, flag: k };
   if (t === 'card') return { ico: (typeof ART !== 'undefined' && ART[k]) || '🃏', art: typeof ART !== 'undefined' && !!ART[k], n: CARDS[k].n, d: CARDS[k].d(1) };
   if (t === 'perk') return { ico: PERKS[k].icon, n: PERKS[k].n, d: PERKS[k].d };
@@ -139,13 +143,16 @@ function progAdd(n) {
   PROG.seen = after; progSave(); return n;
 }
 let PROG_CHDONE = [];
+const progSecret = () => progAll() || (PROG_CH.length > 0 && PROG_CH.every(c => PROG.ch[c.id]));
 function progCheck() {
   PROG_CH.forEach(c => { if (!PROG.ch[c.id] && c.get(PROG.st) >= c.goal) { PROG.ch[c.id] = 1; PROG_CHDONE.push(c.n); if (c.reward) PROG_PEND.push(c.reward); } });
+  if (!PROG.sec && PROG_CH.every(c => PROG.ch[c.id])) { PROG.sec = 1; PROG_PEND.push({ t: 'mode', k: 'mkteam' }); }
   progSave();
 }
 function progMatchEnd(o) {
   if (!o.kind || progAll() || PROG.mode == null) return 0;
-  const run = o.kind === 'torneo' || o.kind === 'liga', s = PROG.st;
+  const run = o.kind === 'torneo' || o.kind === 'liga' || o.kind === 'rey', s = PROG.st;
+  if (o.kind === 'rey' && o.win) s.kb = Math.max(s.kb || 0, o.streak || 0);
   let n = run ? 5 : 3;
   n += o.win ? (run ? 8 : 4) : o.draw ? 3 : 0;
   n += Math.min(6, o.goals || 0);
