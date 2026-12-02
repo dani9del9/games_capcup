@@ -1057,3 +1057,8 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 .pt-list{display:flex;flex-direction:column;gap:8px;max-width:640px}
 .pt-r{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:clamp(14px,2.4vh,19px)}.pt-r .pi{font-size:1.4em}.pt-r .pn{flex:1}.pt-r b{color:#ffd23f}
 @media (max-width:760px){.ul2{grid-template-columns:1fr;overflow:auto}.ul-side{flex-direction:row;flex-wrap:wrap;justify-content:center}}
+/* título integrado DETRÁS de las chapas (ahorra altura en móvil) */
+.screen.title .t-box{gap:calc(1.2 * var(--vh))}
+.screen.title .t-box .logo{position:relative;z-index:0;font-size:clamp(44px,calc(14 * var(--vh)),150px);margin-bottom:calc(-8 * var(--vh))}
+.screen.title #hero{position:relative;z-index:1;height:min(calc(24 * var(--vh)),calc(min(calc(90 * var(--vw)),820px) * 0.2917))}
+@media (max-height:520px){.screen.title .t-box>p{display:none}.screen.title .t-box{gap:calc(.8 * var(--vh))}.screen.title .t-box .logo{margin-bottom:calc(-8.5 * var(--vh))}}
