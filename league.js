@@ -302,7 +302,7 @@ function roulettePrize(k) {
     return `🃏 ¡Comodín GRATIS: <b>${CARDS[key].n}</b>! Te espera en la tienda (cuesta $0).`;
   }
   if (k === 'perk') {
-    const left = Object.keys(PERKS).filter(x => !G.perks.includes(x)), key = pick(left.length ? left : Object.keys(PERKS));
+    const left = Object.keys(PERKS).filter(x => progOK('perk', x) && !G.perks.includes(x)), key = pick(left.length ? left : Object.keys(PERKS));
     (G.freeItems = G.freeItems || []).push({ kind: 'perk', key });
     return `🏅 ¡Reliquia GRATIS: <b>${PERKS[key].icon} ${PERKS[key].n}</b>! Te espera en la tienda (cuesta $0).`;
   }
@@ -369,13 +369,13 @@ function mrPrize(k, b, amt) {
   const lv = b >= 5 ? 3 : b >= 3 ? 2 : 1;
   if (k === 'money') return { money: amt, txt: `💰 ¡<b>+$${amt}</b>!` };
   if (k === 'none') return { txt: '😶 Casilla en blanco. ¡Otra vez será!' };
-  if (k === 'card') { const key = mrW(CARD_KEYS, x => CARDS[x].price, b); return { item: { kind: 'item', key, lv, free: true }, txt: `🃏 ¡Premio <b>comodín</b>!` }; }
+  if (k === 'card') { const key = mrW(progKeys('card', CARD_KEYS), x => CARDS[x].price, b); return { item: { kind: 'item', key, lv, free: true }, txt: `🃏 ¡Premio <b>comodín</b>!` }; }
   if (k === 'perk') {
-    const pool = Object.keys(PERKS).filter(x => !G.perks.includes(x) && !(x === 'bolsillo' && (G.slotBonus || 0) >= 2));
+    const pool = Object.keys(PERKS).filter(x => progOK('perk', x) && !G.perks.includes(x) && !(x === 'bolsillo' && (G.slotBonus || 0) >= 2));
     if (!pool.length) return { money: 2 * b, txt: `💰 ¡<b>+$${2 * b}</b>!` };
     const key = mrW(pool, x => PERKS[x].price, b); return { item: { kind: 'perk', key, free: true }, txt: '🏅 ¡Premio <b>reliquia</b>!' };
   }
-  if (k === 'ab') { const key = mrW(Object.keys(ABILITIES), x => ABILITIES[x].price, b); return { item: { kind: 'ab', key, free: true }, txt: '🧩 ¡Premio <b>habilidad</b>!' }; }
+  if (k === 'ab') { const key = mrW(progKeys('ab', Object.keys(ABILITIES)), x => ABILITIES[x].price, b); return { item: { kind: 'ab', key, free: true }, txt: '🧩 ¡Premio <b>habilidad</b>!' }; }
   if (b >= 4 && Math.random() < (b - 3) * 0.14) return { item: { kind: 'star', key: 'STAR', free: true }, txt: '⭐ ¡Premio <b>estrella</b>!' };
   const key = pick(STAT_KEYS); return { item: { kind: 'stat', key, free: true }, txt: '💪 ¡Premio <b>mejora</b>!' };
 }

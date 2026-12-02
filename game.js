@@ -543,7 +543,7 @@ function playFriendly() {
   const m0 = mods(0), m1 = mods(1);
   if (has(0, 'roja') && defs1.filter((d, i) => d && i > 0).length >= 2) defs1[1 + rnd(4)] = null;
   if (has(1, 'roja') && defs0.filter((d, i) => d && i > 0).length >= 2) defs0[1 + rnd(4)] = null;
-  const hand = s => ((P && P.cards[s]) || []).map(c => ({ k: c.k, lv: 1, used: false })).concat(FR.cards ? randHand() : []);
+  const hand = s => ((P && P.cards[s]) || []).map(c => ({ k: c.k, lv: 1, used: false })).concat(FR.cards ? randHand(s === 1 && FR.mode === 'cpu') : []);
   FR.pre = null;
   beginMatch({
     codes: [FR.c0, FR.c1], defs: [defs0, defs1], human: [true, j2], field: FR.field, ballType: FR.ballType, nBalls: FR.nBalls,
@@ -551,7 +551,7 @@ function playFriendly() {
     hands: [hand(0), hand(1)],
   });
 }
-const randHand = () => wPick(CARD_KEYS, k => CARDS[k].price, 3).map(k => ({ k, lv: 1, used: false }));
+const randHand = (free) => wPick(free ? CARD_KEYS : progKeys('card', CARD_KEYS), k => CARDS[k].price, 3).map(k => ({ k, lv: 1, used: false }));
 
 /* ---------- TANDA DE PENALTIS ---------- */
 function startShootout() {
@@ -1574,7 +1574,7 @@ function goalScored() {
   fx.shake = 0.5;
   for (let i = 0; i < 70 + 30 * Math.min(4, combo); i++) fx.conf.push({ x: g.x < 0 ? 20 : FIELD.W - 20, y: FIELD.H / 2 + (Math.random() - 0.5) * 120, vx: (Math.random() - 0.5) * 900 + (g.x < 0 ? 400 : -400), vy: (Math.random() - 0.5) * 900, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: pick(['#c6ff3d', '#35e0ff', '#ffd166', '#ff4d6d', '#fff']), life: 1.6 + Math.random() });
   sfx.goal(); goalBalloons(s);
-  goalFx(own ? '¡GOL EN PROPIA!' : val > 1 ? '¡GOLAZO ×' + val + '!' : (combo >= 1 ? '¡GOL COMBO ×' + combo + '!' : '¡GOOOL!'), tn(M.codes[s]) + (cash ? '  ·  +$' + cash : ''), s === 0 || M.S.j2 || own, own);
+  goalFx(own ? '¡GOL EN PROPIA!' : val > 1 ? '¡GOLAZO ×' + val + '!' : '¡GOOOL!', tn(M.codes[s]) + (cash ? '  ·  +$' + cash : ''), s === 0 || M.S.j2 || own, own);
   hudScore();
   const mySeq = M.seq;
   setTimeout(() => {
@@ -1696,6 +1696,10 @@ function endMatch(pens) {
   }
   const goals = M.goals[0];
   let reward = 0, bd = null;
+  try {   // puntos de progresión
+    const kind = M.lab || M.S.so || M.S.j2 ? null : M.run ? (G.league ? 'liga' : 'torneo') : M.S.pens ? 'pens' : 'amistoso', fresh = M.run ? G.code : M.codes[0];
+    if (kind) { progTeamFirst(fresh); progMatchEnd({ win: M.score[0] > M.score[1], draw: M.score[0] === M.score[1], goals: kind === 'pens' ? M.score[0] : goals, conceded: M.score[1], kind, used: (M.hands && M.hands[0] || []).filter(c => c.used).length, field: M.w.field, hard: FR.diff >= LEVEL_NAMES.length - 1 }); }
+  } catch (e) { /* nada */ }
   if (M.run && (G.league || inGroup())) {
     const draw = M.score[0] === M.score[1]; win = M.score[0] > M.score[1];
     bd = matchMoney(win, draw, false); reward = bd.total;
@@ -1716,7 +1720,11 @@ function endMatch(pens) {
   if (M.run && !runAlive()) clearRun();
   else if (M.run && !G.league && !G.tour && !win) clearRun();
   M.result = { win, draw: !!M.draw, reward, bd, pens: !!M.regScore, reg: M.regScore, goals, cash: M.cash, bonus: M.bonus[0], les: !!(M.lesion && M.lesion[0]) };
-  setTimeout(showResult, 2400);
+  try {   // campeón de torneo / fin de liga: bonus
+    if (M.run && G.tour && G.tour.champion && !G.league && !G.tour.pAwarded) { G.tour.pAwarded = 1; progTitle(); }
+    if (M.run && G.league && G.league.done && !G.league.pAwarded) { G.league.pAwarded = 1; progLeagueEnd(lgSorted()[0] === G.code); }
+  } catch (e) { /* nada */ }
+  setTimeout(showResult, 2400); setTimeout(progFlush, 3800);
 }
 
 /* ===================== BUCLE ===================== */
@@ -2577,8 +2585,58 @@ function drawHero() {
   drawBall(ctx, { x: 480, y: 215, r: 30, ang: 0.6 });
 }
 
+function modeAskHTML() {
+  return `<div class="ma-box"><h2>¿CÓMO QUIERES JUGAR?</h2>
+    <div class="row"><button class="btn huge" data-a="pmode" data-v="normal">🎮 JUGAR NORMAL<small>Casi todo empieza bloqueado (?). Gana puntos jugando para desbloquear equipos, comodines, items, reliquias, campos y balones.</small></button>
+    <button class="btn huge gold" data-a="pmode" data-v="all">🔓 TODO DESBLOQUEADO<small>Todos los equipos y objetos disponibles desde el principio.</small></button></div></div>`;
+}
+const progTotals = () => { const tot = PROG_LADDER.length, have = PROG_LADDER.filter(progDone).length; return { tot, have, pct: Math.round(have / tot * 100) }; };
+function progPill() {
+  if (progAll()) return `<div class="prog-pill all">🔓 Todo desbloqueado <button class="btn mini ghost" data-a="pmode" data-v="normal">Cambiar a modo normal</button></div>`;
+  const nx = progNext(), n = progN(), prev = n ? PROG_PTS[n - 1].cost : 0, T = progTotals();
+  const pct = nx ? Math.round((PROG.pts - prev) / (nx.cost - prev) * 100) : 100;
+  return `<div class="prog-pill"><div class="pp-top">⭐ <b>${PROG.pts}</b> puntos · 🔓 ${T.have}/${T.tot} desbloqueados (<b>${T.pct}%</b>)</div>
+    <div class="pp-bar"><i style="width:${pct}%"></i></div>
+    <div class="pp-sub">${nx ? 'Próximo desbloqueo por puntos en <b>' + (nx.cost - PROG.pts) + '</b> pts' : '¡Todos los desbloqueos por puntos conseguidos!'}</div>
+    <div class="row"><button class="btn small" data-a="unlocks">🔓 DESBLOQUEOS Y RETOS</button><button class="btn mini ghost" data-a="pmode" data-v="all">Modo todo desbloqueado</button></div></div>`;
+}
+function renderUnlocks() {
+  const cats = ['team', 'card', 'ab', 'perk', 'field', 'ball'];
+  const names = { team: 'Equipos', card: 'Comodines', ab: 'Items', perk: 'Reliquias', field: 'Campos', ball: 'Balones' }, icons = { team: '🏳️', card: '🃏', ab: '🧩', perk: '🏅', field: '🏟️', ball: '⚽' };
+  const allKeys = { team: Object.keys(COUNTRIES).filter(c => !COUNTRIES[c].custom), card: CARD_KEYS, ab: Object.keys(ABILITIES), perk: Object.keys(PERKS), field: ['normal', ...FIELD_KEYS], ball: ['normal', ...BALL_KEYS] };
+  const T = progTotals(), tab = G.ulTab && G.ulTab !== 'prog' ? G.ulTab : 'ret', cat = G.ulCat || 'all', nx = progNext();
+  const chDone = PROG_CH.filter(c => PROG.ch[c.id]).length, R = 54, C = 2 * Math.PI * R;
+  const ring = `<div class="ul-ring"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${R}" class="rg-bg"/><circle cx="65" cy="65" r="${R}" class="rg-fg" stroke-dasharray="${(C * T.pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 65 65)"/></svg><div class="rg-t"><b>${T.pct}%</b><small>${T.have}/${T.tot}</small></div></div>`;
+  const side = `<aside class="ul-side">
+    ${ring}
+    <div class="ul-pts2">⭐ <b>${PROG.pts}</b> puntos</div>
+    <div class="ul-nx">${nx ? 'Próximo desbloqueo a los <b>' + nx.cost + '</b> pts <em>(faltan ' + (nx.cost - PROG.pts) + ')</em>' : '¡Todo lo de puntos conseguido!'}</div>
+    <div class="ul-cats">${cats.map(t => { const ks = allKeys[t], have = ks.filter(k => progOK(t, k)).length; return `<button class="ul-cat ${tab === 'col' && cat === t ? 'on' : ''}" data-a="ulcat" data-v="${t}"><span class="ci">${icons[t]}</span><span class="cn">${names[t]}</span><b>${have}/${ks.length}</b><i style="width:${Math.round(have / ks.length * 100)}%"></i></button>`; }).join('')}</div>
+  </aside>`;
+  const tabs = `<div class="ul-tabs"><button class="chip ${tab === 'ret' ? 'on' : ''}" data-a="ultab" data-v="ret">🎯 RETOS <small>${chDone}/${PROG_CH.length}</small></button><button class="chip ${tab === 'col' ? 'on' : ''}" data-a="ultab" data-v="col">📦 COLECCIÓN</button><button class="chip ${tab === 'pts' ? 'on' : ''}" data-a="ultab" data-v="pts">⭐ CÓMO GANAR PUNTOS</button></div>`;
+  let body = '';
+  if (tab === 'ret') {
+    const rows = PROG_CH.slice().sort((a, b) => (!!PROG.ch[a.id] - !!PROG.ch[b.id]) || (b.get(PROG.st) / b.goal - a.get(PROG.st) / a.goal));
+    body = `<div class="ul-hint">Cada reto desbloquea algo, pero no sabrás qué hasta completarlo.</div><div class="rt-grid">${rows.map(c => {
+      const v = Math.min(c.goal, c.get(PROG.st)), done = !!PROG.ch[c.id], f = done && c.reward ? progInfo(c.reward.t, c.reward.k) : null;
+      return `<div class="rt ${done ? 'done' : ''}"><div class="rt-main"><div class="rt-n">${c.n}</div><div class="rt-bar"><i style="width:${Math.round(v / c.goal * 100)}%"></i></div><div class="rt-v">${done ? '¡Completado!' : v + ' / ' + c.goal}</div></div>
+        <div class="rt-rw ${done ? 'on' : ''}" ${done && c.reward && c.reward.t !== 'team' ? `data-ut="${c.reward.t}" data-uk="${c.reward.k}"` : ''}>${done ? `<div class="rw-i">${f.flag ? flagSVG(f.flag, 'sm') : f.ico}</div><small>${f.n}</small>` : `<div class="rw-q">?</div><small>🔒</small>`}</div></div>`;
+    }).join('')}</div>`;
+  } else if (tab === 'col') {
+    const show = cat === 'all' ? cats : [cat];
+    body = `<div class="ul-filter">${['all', ...cats].map(t => `<button class="chip ${cat === t ? 'on' : ''}" data-a="ulcat" data-v="${t}">${t === 'all' ? 'Todo' : icons[t] + ' ' + names[t]}</button>`).join('')}</div>` +
+      show.map(t => { const ks = allKeys[t].slice().sort((a, b) => (!progOK(t, a) - !progOK(t, b)) || progCost(t, a) - progCost(t, b));
+        return `<h3 class="col-h">${icons[t]} ${names[t]}</h3><div class="col-grid">${ks.map(k => { const f = progInfo(t, k);
+          return progOK(t, k) ? `<div class="col-t on" ${t === 'team' ? '' : `data-ut="${t}" data-uk="${k}"`}><div class="ct-i">${f.flag ? flagSVG(f.flag, 'sm') : f.ico}</div><b>${f.n}</b></div>` : `<div class="col-t off"><div class="ct-q">?</div><small>${progLockTxt(t, k)}</small></div>`; }).join('')}</div>`; }).join('');
+  } else {
+    body = `<div class="pt-list">${[['⚽', 'Jugar un partido de torneo o liga', '+5'], ['🤝', 'Jugar un amistoso o penaltis', '+3'], ['🏆', 'Ganar un partido', '+8 (amistoso +4)'], ['🤜', 'Empatar', '+3'], ['🥅', 'Cada gol marcado (máx. 6)', '+1'], ['🧤', 'Portería a cero', '+3'], ['🆕', 'Probar un modo por primera vez', '+15'], ['👕', 'Estrenar un equipo', '+4'], ['🥇', 'Ganar un torneo', '+40'], ['📊', 'Terminar una liga (campeón +60)', '+15']].map(r => `<div class="pt-r"><span class="pi">${r[0]}</span><span class="pn">${r[1]}</span><b>${r[2]}</b></div>`).join('')}</div>`;
+  }
+  return `<div class="screen unlocksc"><div class="p-head"><button class="btn ghost mini" data-a="title">← Menú</button><h2>🔓 DESBLOQUEOS</h2><span></span></div>
+    <div class="ul2">${side}<section class="ul-main">${tabs}<div class="ul-body">${body}</div></section></div></div>`;
+}
 function renderTitle() {
   const best = getBest(), saved = loadRun();
+  setTimeout(() => { if (PROG.mode == null && G.screen === 'title' && !document.getElementById('modeask')) document.body.appendChild(Object.assign(document.createElement('div'), { id: 'modeask', className: 'overlay', innerHTML: modeAskHTML() })); }, 50);
   return `<div class="screen title">
     <div class="glow g1"></div><div class="glow g2"></div>
     <div class="t-box">
@@ -2593,6 +2651,7 @@ function renderTitle() {
         <button class="btn ghost" data-a="help">📖 TUTORIAL</button>
         <button class="btn ghost" data-a="mute">${muted ? '🔇' : '🔊'}</button>
       </div>
+      ${progPill()}
       <div class="row title-extra"><button class="btn big pink tx" data-a="mkteam">🛠 CREAR MI EQUIPO</button>
         <button class="btn big pur tx" data-a="lab">🧪 LAB DE JUGADORES</button></div>
       <div class="row langs nolang">${[['es', 'Español'], ['en', 'English'], ['gl', 'Galego']].map(([c, n]) => `<button class="btn mini lang${LANG === c ? ' on' : ''}" data-a="lang" data-l="${c}">${n}</button>`).join('')}</div>
@@ -2621,13 +2680,13 @@ function sortCodes(codes) {
 const sortNote = c => PICK_SORT === 'lvl' ? 'Nv ' + tInfo(c).lvl : PICK_SORT === 'form' ? tInfo(c).form : PICK_SORT === 'best' ? '⭐ ' + tInfo(c).best.name.split(' ').slice(-1)[0] + ' ' + tInfo(c).ovr : '';
 function renderPick() {
   const lg = 'SEL', L = LEAGUES.find(l => l.k === lg);
-  const sel = L.codes.includes(G.pickSel) ? G.pickSel : L.codes[0];
+  const sel = L.codes.includes(G.pickSel) && progOK('team', G.pickSel) ? G.pickSel : L.codes[0];
   const { C, bias } = teamInfo(sel);
   return `<div class="screen pick">
     <div class="p-head"><button class="btn ghost mini" data-a="title">← Menú</button><h2>${G.liga ? '🏆 LIGA · ' : ''}ELIGE TU EQUIPO</h2><span></span></div>
     <div class="sortrow"><span>ORDENAR POR</span>${Object.keys(SORTS).map(k => `<button class="chip ${PICK_SORT === k ? 'on' : ''}" data-a="psort" data-k="${k}">${SORTS[k]}</button>`).join('')}</div>
     <div class="p-main">
-      <div class="flags ${L.codes.length < 6 ? 'few' : L.codes.length > 12 ? 'many' : ''}">${sortCodes(L.codes).map(c => `<button class="fcard ${c === sel ? 'on' : ''}" data-a="psel" data-c="${c}">${flagSVG(c)}<b>${COUNTRIES[c].n}</b><small class="fnote">${sortNote(c)}</small></button>`).join('')}</div>
+      <div class="flags ${L.codes.length < 6 ? 'few' : L.codes.length > 12 ? 'many' : ''}">${(s => s.filter(c => progOK('team', c)).concat(s.filter(c => !progOK('team', c)).sort((x, y) => progCost('team', x) - progCost('team', y))))(sortCodes(L.codes)).map(c => !progOK('team', c) ? `<button class="fcard locked" data-a="plock" data-t="team" data-k="${c}"><span class="qmark">?</span><b>???</b><small class="fnote">${progLockTxt('team', c)}</small></button>` : `<button class="fcard ${c === sel ? 'on' : ''}" data-a="psel" data-c="${c}">${flagSVG(c)}<b>${COUNTRIES[c].n}</b><small class="fnote">${sortNote(c)}</small></button>`).join('')}</div>
       <div class="pdetail">
         <div class="pinfo">
         <div class="pflagrow"><div class="bigflag">${flagSVG(sel)}</div><div class="pkits"><div>${capPreview(2, { code: sel, c1: C.c1, c2: C.c2 }, 30)}<small>LOCAL</small></div><div>${capPreview(2, { code: sel, c1: (AWAY[sel] || [C.c2, C.c1])[0], c2: (AWAY[sel] || [C.c2, C.c1])[1] }, 30)}<small>VISITANTE</small></div></div></div>
@@ -2678,7 +2737,7 @@ function frPicker() {
   const list = L.codes.map(c => ({ c, ...teamAvg(c) })).sort((a, b) => b.ovr - a.ovr);
   return `<div class="overlay frpick" id="frpick"><div class="frp-box">
     <div class="frp-head"><h2>ELIGE EL EQUIPO ${side === 0 ? '1 · LOCAL' : '2 · VISITANTE'}</h2><button class="btn ghost mini" data-a="frclose">✕ Cerrar</button></div>
-    <div class="frp-grid">${list.map(t => `<button class="frp-card ${t.c === cur ? 'on' : ''}" data-a="frchoose" data-side="${side}" data-c="${t.c}">
+    <div class="frp-grid">${list.map(t => !progOK('team', t.c) ? `<button class="frp-card locked" data-a="plock" data-t="team" data-k="${t.c}"><div class="frp-h"><span class="qmark">?</span><b>???</b><em>${progLockTxt('team', t.c)}</em></div></button>` : `<button class="frp-card ${t.c === cur ? 'on' : ''}" data-a="frchoose" data-side="${side}" data-c="${t.c}">
       <div class="frp-h">${flagSVG(t.c)}<b>${COUNTRIES[t.c].n}</b><em class="sv sv${svc(t.ovr / 10)}">${t.ovr}</em></div>
       <div class="ft-bars">${statBars(t.o)}</div></button>`).join('')}</div>
   </div></div>`;
@@ -2696,8 +2755,8 @@ function renderFriendly() {
       </div>
       ${teamSel(1)}
     </div>
-    ${FR.kind === 'pens' ? '<div class="mut fr-desc">🥅 5 penaltis cada uno, alternando. Para la flecha en la zona verde para marcar; si falla, lo para el portero. Si hay empate, muerte súbita.</div>' : `    <div class="fr-sec"><span>CAMPO</span><div class="chips big">${['normal', ...FIELD_KEYS].map(k => `<button class="chip ${FR.field === k ? 'on' : ''}" data-a="frset" data-k="field" data-v="${k}" title="${FIELDS[k].d}">${FIELDS[k].icon} ${FIELDS[k].n}</button>`).join('')}</div></div>
-    <div class="fr-sec"><span>BALÓN</span><div class="chips big">${['normal', ...BALL_KEYS].map(k => `<button class="chip ${FR.ballType === k ? 'on' : ''}" data-a="frset" data-k="ballType" data-v="${k}" title="${BALLS[k].d}">${BALLS[k].icon} ${BALLS[k].n}</button>`).join('')}</div></div>
+    ${FR.kind === 'pens' ? '<div class="mut fr-desc">🥅 5 penaltis cada uno, alternando. Para la flecha en la zona verde para marcar; si falla, lo para el portero. Si hay empate, muerte súbita.</div>' : `    <div class="fr-sec"><span>CAMPO</span><div class="chips big">${['normal', ...FIELD_KEYS].map(k => !progOK('field', k) ? `<button class="chip locked" data-a="plock" data-t="field" data-k="${k}">? ${progLockTxt('field', k)}</button>` : `<button class="chip ${FR.field === k ? 'on' : ''}" data-a="frset" data-k="field" data-v="${k}" title="${FIELDS[k].d}">${FIELDS[k].icon} ${FIELDS[k].n}</button>`).join('')}</div></div>
+    <div class="fr-sec"><span>BALÓN</span><div class="chips big">${['normal', ...BALL_KEYS].map(k => !progOK('ball', k) ? `<button class="chip locked" data-a="plock" data-t="ball" data-k="${k}">? ${progLockTxt('ball', k)}</button>` : `<button class="chip ${FR.ballType === k ? 'on' : ''}" data-a="frset" data-k="ballType" data-v="${k}" title="${BALLS[k].d}">${BALLS[k].icon} ${BALLS[k].n}</button>`).join('')}</div></div>
     <div class="fr-row2">
       <div class="fr-sec"><span>Nº DE BALONES</span><div class="chips">${[1, 2, 3, 4].map(n => chip('nBalls', n, n, FR.nBalls)).join('')}</div></div>
       <div class="fr-sec"><span>TURNOS POR EQUIPO</span><div class="chips">${[3, 5, 8, 10, 15].map(n => chip('turns', n, n, FR.turns)).join('')}</div></div>
@@ -2716,13 +2775,14 @@ function formSVG(id) {
 }
 function renderVersus() {
   const E = COUNTRIES[G.enemy], P = COUNTRIES[G.code];
+  const lgPos = code => { if (!G.league || !G.league.table || !G.league.teams.includes(code)) return ''; const o = lgSorted(), T = G.league.table[code]; return `<div class="lg-pos">🏆 <b>${o.indexOf(code) + 1}º</b> de ${o.length} · ${T.pts} pts</div>`; };
   const ab = G.enemyDefs.reduce((a, c) => a + c.abs.length, 0);
   return `<div class="screen versus">
     <div class="v-round">${G.tour && !G.league ? tierName(G.tier) + ' · ' : ''}${roundName(G.round)}</div>
     <div class="v-main">
-      <div class="v-team l">${flagSVG(G.code, 'xl')}<h3>${P.n}</h3><div class="ovr">Media <b>${rating(G.caps)}</b></div></div>
+      <div class="v-team l">${flagSVG(G.code, 'xl')}<h3>${P.n}</h3>${lgPos(G.code)}<div class="ovr">Media <b>${rating(G.caps)}</b></div></div>
       <div class="v-vs">VS</div>
-      <div class="v-team r">${flagSVG(G.enemy, 'xl')}<h3>${E.n}</h3><div class="ovr">Media <b>${rating(G.enemyDefs)}</b></div><div class="mut">${ab ? `${ab} ${ab > 1 ? 'habilidades' : 'habilidad'} en la plantilla` : 'Sin habilidades'}</div></div>
+      <div class="v-team r">${flagSVG(G.enemy, 'xl')}<h3>${E.n}</h3>${lgPos(G.enemy)}<div class="ovr">Media <b>${rating(G.enemyDefs)}</b></div><div class="mut">${ab ? `${ab} ${ab > 1 ? 'habilidades' : 'habilidad'} en la plantilla` : 'Sin habilidades'}</div></div>
     </div>
     <div class="v-muts">
       <div class="v-mut ${G.field !== 'normal' ? 'crazy' : ''}"><span>${FIELDS[G.field].icon}</span><b>${FIELDS[G.field].n}</b><em>${FIELDS[G.field].d}</em></div>
@@ -2749,9 +2809,9 @@ function itemPrice(it) { if (it.free) return 0; return disc(itemDef(it).price * 
 function genShop(rc = CONFIG.rerollCost) {
   const owned = new Set(G.perks);
   const items = [];
-  wPick(Object.keys(PERKS).filter(k => !owned.has(k) && !(k === 'bolsillo' && (G.slotBonus || 0) >= 2) && !(G.fshop != null && FR_NOPERK.includes(k))), k => PERKS[k].price, 1).forEach(k => items.push({ kind: 'perk', key: k }));
-  wPick(Object.keys(ABILITIES), k => ABILITIES[k].price, 1).forEach(k => items.push({ kind: 'ab', key: k }));
-  wPick(CARD_KEYS, k => CARDS[k].price, 2).forEach(k => items.push({ kind: 'item', key: k }));
+  wPick(Object.keys(PERKS).filter(k => progOK('perk', k) && !owned.has(k) && !(k === 'bolsillo' && (G.slotBonus || 0) >= 2) && !(G.fshop != null && FR_NOPERK.includes(k))), k => PERKS[k].price, 1).forEach(k => items.push({ kind: 'perk', key: k }));
+  wPick(progKeys('ab', Object.keys(ABILITIES)), k => ABILITIES[k].price, 1).forEach(k => items.push({ kind: 'ab', key: k }));
+  wPick(progKeys('card', CARD_KEYS), k => CARDS[k].price, 2).forEach(k => items.push({ kind: 'item', key: k }));
   shuffle(STAT_KEYS).slice(0, 1).forEach(k => items.push({ kind: 'stat', key: k }));
   if (Math.random() < 0.22) items.push({ kind: 'star', key: 'STAR' });   // la estrella ya no sale en todas las tiendas
   /* premios gratis de la ruleta (y los que aún no cogiste de la tienda anterior) */
@@ -2942,7 +3002,7 @@ function render() {
   const ui = $('#ui');
   document.body.className = G.screen + (G.lab ? ' lab-on' : '');
   const s = G.screen;
-  ui.innerHTML = s === 'title' ? renderTitle() : s === 'pick' ? renderPick() : s === 'friendly' ? renderFriendly() : s === 'versus' ? renderVersus() : s === 'shop' ? renderShop() : s === 'league' ? renderLeague() : s === 'tour' ? renderTour() : s === 'lgsetup' ? renderLgSetup() : s === 'match' ? renderMatch() : s === 'myteam' && typeof renderMyTeam === 'function' ? renderMyTeam() : '';
+  ui.innerHTML = s === 'title' ? renderTitle() : s === 'pick' ? renderPick() : s === 'friendly' ? renderFriendly() : s === 'versus' ? renderVersus() : s === 'shop' ? renderShop() : s === 'league' ? renderLeague() : s === 'tour' ? renderTour() : s === 'lgsetup' ? renderLgSetup() : s === 'unlocks' ? renderUnlocks() : s === 'match' ? renderMatch() : s === 'myteam' && typeof renderMyTeam === 'function' ? renderMyTeam() : '';
   if (s === 'match') { hudScore(); hudCap(); hudPerks(); hudHand(); hudLog(); }
   G.flash = null;
   if (s !== 'title' && s !== 'match' && !G.ro && !ui.querySelector('.p-head')) {
@@ -2979,6 +3039,9 @@ function capTip(e) {
   showTip(tipHTML({ name: hit.name, num: hit.num, role: ROLES.find(r => r.k === hit.role).n + (hit.team === 0 ? '' : ' (rival)'), stars: hit.stars, abs: hit.abs, st: hit.st, ib: hit.ib, actB: hit.actB, psn: hit.psn, captain: hit.captain, vmax: hit.vmax, m: hit.m, r: hit.r, dev: (hit.poison ? POISON_DEV : hit.dev) * 180 / Math.PI }), e.clientX, e.clientY);
 }
 document.addEventListener('mousemove', e => {
+  const ue = e.target.closest && e.target.closest('[data-ut]');
+  if (ue && typeof progInfo === 'function') { window._utip = 1; const f = progInfo(ue.dataset.ut, ue.dataset.uk); return showTip(`<div class="tip-h"><b>${f.ico} ${f.n}</b></div><div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${f.d || ''}</div>`, e.clientX, e.clientY); }
+  if (window._utip) { window._utip = 0; hideTip(); }
   if (G.screen === 'pick') {
     const cv2 = e.target.closest && e.target.closest('.pcaps canvas.capv');
     if (!cv2) return hideTip();
@@ -3130,6 +3193,12 @@ const ACTIONS = {
   trand(el) { TOUR_RAND = el.dataset.v === '1'; render(); sfx.click(); },
   psort(el) { PICK_SORT = el.dataset.k; render(); sfx.click(); },
   psel(el) { G.pickSel = el.dataset.c; render(); sfx.click(); },
+  plock(el) { toast(PROG_IDX[el.dataset.t + ':' + el.dataset.k] && PROG_IDX[el.dataset.t + ':' + el.dataset.k].ch ? '🔒 Bloqueado: se desbloquea completando un reto (mira DESBLOQUEOS)' : '🔒 Bloqueado: consigue ' + progCost(el.dataset.t, el.dataset.k) + ' puntos (llevas ' + PROG.pts + ')'); },
+  pmode(el) { PROG.mode = el.dataset.v === 'all' ? 'all' : 'normal'; progSave(); const m = document.getElementById('modeask'); if (m) m.remove(); render(); sfx.click(); },
+  unlocks() { G.screen = 'unlocks'; G.ulTab = G.ulTab || 'prog'; render(); sfx.click(); },
+  ultab(el) { G.ulTab = el.dataset.v; render(); sfx.click(); },
+  ulcat(el) { G.ulCat = el.dataset.v; G.ulTab = 'col'; render(); sfx.click(); },
+  unlockok() { const o = document.getElementById('unlock'); if (o) o.remove(); if (PROG_PEND.length) progFlush(); sfx.click(); },
   go(el) { newRun(el.dataset.c); },
   play() { startMatch(); },
   rival() { G.roMatch = G.screen === 'match'; G.roBak = { caps: G.caps, code: G.code, tab: G.shopTab }; G.caps = G.enemyDefs; G.code = G.enemy; G.ro = true; G.shopTab = 'team'; G.screen = 'shop'; render(); },
