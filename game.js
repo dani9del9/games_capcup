@@ -2643,27 +2643,29 @@ function renderUnlocks() {
 function renderTitle() {
   const best = getBest(), saved = loadRun();
   setTimeout(() => { if (PROG.mode == null && G.screen === 'title' && !document.getElementById('modeask')) document.body.appendChild(Object.assign(document.createElement('div'), { id: 'modeask', className: 'overlay', innerHTML: modeAskHTML() })); }, 50);
+  const kb = getKing();
   return `<div class="screen title">
     <div class="glow g1"></div><div class="glow g2"></div>
-    <div class="t-box">
-      <h1 class="logo"><span class="lg1">CAP</span><span class="lg2">CUP</span></h1>
-      <canvas id="hero" width="960" height="280"></canvas>
-      <p>Torneo roguelike: mejora a el equipo partido a partido, una derrota y fuera. O juega un amistoso contra la CPU o contra un amigo, eligiendo campo, balón y equipos.</p>
-      <div class="row">
-        ${saved ? `<button class="btn big pur" data-a="continuar">▶ CONTINUAR</button>` : ''}
-        <button class="btn big" data-a="pick">⚔️ TORNEO</button>
-        <button class="btn big alt" data-a="friendly">🤝 AMISTOSO</button>
-        <button class="btn big pur" data-a="king">👑 REY DE LA PISTA</button>
-        <button class="btn big gold" data-a="liga">🏆 LIGA</button>
-        <button class="btn ghost" data-a="help">📖 TUTORIAL</button>
-        <button class="btn ghost" data-a="mute">${muted ? '🔇' : '🔊'}</button>
+    <div class="t-grid">
+      <div class="t-col l">
+        ${saved ? `<button class="tb pur" data-a="continuar"><i>▶</i><b>CONTINUAR</b></button>` : ''}
+        <button class="tb lime" data-a="pick"><i>⚔️</i><b>TORNEO</b></button>
+        <button class="tb gold" data-a="liga"><i>🏆</i><b>LIGA</b></button>
+        <button class="tb pur" data-a="king"><i>👑</i><b>REY DE LA PISTA</b></button>
       </div>
-      ${progPill()}
-      <div class="row title-extra">${progSecret() ? '<button class="btn big pink tx" data-a="mkteam">🛠 CREAR MI EQUIPO</button>' : '<button class="btn big pink tx" disabled title="Modo secreto: se activa al completar el 100% de los retos">🔒 MODO SECRETO</button>'}
-        <button class="btn big pur tx" data-a="lab">🧪 LAB DE JUGADORES</button></div>
-      <div class="row langs nolang">${[['es', 'Español'], ['en', 'English'], ['gl', 'Galego']].map(([c, n]) => `<button class="btn mini lang${LANG === c ? ' on' : ''}" data-a="lang" data-l="${c}">${n}</button>`).join('')}</div>
-      ${getKing() ? `<div class="best">👑 Récord Rey de la pista: <b>${getKing()}</b> victoria${getKing() > 1 ? 's' : ''} seguida${getKing() > 1 ? 's' : ''}</div>` : ''}
-      ${best ? `<div class="best">Mejor racha: <b>${best}</b> partido${best > 1 ? 's' : ''} ganado${best > 1 ? 's' : ''}</div>` : ''}
+      <div class="t-box">
+        <h1 class="logo"><span class="lg1">CAP</span><span class="lg2">CUP</span></h1>
+        <canvas id="hero" width="960" height="280"></canvas>
+        ${progPill()}
+        ${kb || best ? `<div class="best">${kb ? `👑 Récord: <b>${kb}</b>` : ''}${kb && best ? ' · ' : ''}${best ? `Mejor racha: <b>${best}</b>` : ''}</div>` : ''}
+        <div class="row langs nolang">${[['es', 'Español'], ['en', 'English'], ['gl', 'Galego']].map(([c, n]) => `<button class="btn mini lang${LANG === c ? ' on' : ''}" data-a="lang" data-l="${c}">${n}</button>`).join('')}</div>
+      </div>
+      <div class="t-col r">
+        <button class="tb cyan" data-a="friendly"><i>🤝</i><b>AMISTOSO</b></button>
+        ${progSecret() ? '<button class="tb pink" data-a="mkteam"><i>🛠</i><b>CREAR MI EQUIPO</b></button>' : '<button class="tb pink off" data-a="mkteam" data-tipx="Consigue el 100% de los logros para desbloquear"><i>❓</i><b>???</b></button>'}
+        <button class="tb pur2" data-a="lab"><i>🧪</i><b>LAB DE JUGADORES</b></button>
+        <div class="tb-mini"><button class="tb gray" data-a="help"><i>📖</i><b>TUTORIAL</b></button><button class="tb gray sq" data-a="mute"><i>${muted ? '🔇' : '🔊'}</i></button></div>
+      </div>
     </div>
   </div>`;
 }
@@ -3047,6 +3049,8 @@ function capTip(e) {
   showTip(tipHTML({ name: hit.name, num: hit.num, role: ROLES.find(r => r.k === hit.role).n + (hit.team === 0 ? '' : ' (rival)'), stars: hit.stars, abs: hit.abs, st: hit.st, ib: hit.ib, actB: hit.actB, psn: hit.psn, captain: hit.captain, vmax: hit.vmax, m: hit.m, r: hit.r, dev: (hit.poison ? POISON_DEV : hit.dev) * 180 / Math.PI }), e.clientX, e.clientY);
 }
 document.addEventListener('mousemove', e => {
+  const tx = e.target.closest && e.target.closest('[data-tipx]');
+  if (tx) { window._utip = 1; return showTip(`<div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${tx.dataset.tipx}</div>`, e.clientX, e.clientY); }
   const le = e.target.closest && e.target.closest('[data-lt]');
   if (le && typeof progHint === 'function') { const [lt, lk] = le.dataset.lt.split('|'); window._utip = 1; return showTip(`<div class="tip-h"><b>🔒 Bloqueado</b></div><div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${progHint(lt, lk)}</div>`, e.clientX, e.clientY); }
   const ue = e.target.closest && e.target.closest('[data-ut]');

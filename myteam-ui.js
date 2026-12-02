@@ -56,7 +56,7 @@ function myRefresh() { const pv = document.getElementById('myprev'); if (pv) pv.
 function myChanged() { applyMyTeam(); saveMyTeam(); myRefresh(); }
 function myRepaint() { const c = document.getElementById('myplayer'); if (c) { const y = c.scrollTop; c.innerHTML = myPlayerHTML(); c.scrollTop = y; } }
 Object.assign(ACTIONS, {
-  mkteam() { if (typeof progSecret === 'function' && !progSecret()) return toast('🔒 Modo secreto: completa el 100% de los retos'); G = { screen: 'myteam', mysel: 0, back: G && G.screen === 'pick' ? 'pick' : 'title' }; render(); sfx.click(); },
+  mkteam() { if (typeof progSecret === 'function' && !progSecret()) return toast('🔒 Consigue el 100% de los logros para desbloquear'); G = { screen: 'myteam', mysel: 0, back: G && G.screen === 'pick' ? 'pick' : 'title' }; render(); sfx.click(); },
   mydone() { const b = G && G.back; if (b === 'pick') { G = { screen: 'pick', pickSel: 'MIO', pickLeague: 'SEL' }; render(); } else ACTIONS.title(); sfx.click(); },
   myreset() { if (!confirm('¿Restablecer tu equipo a los valores iniciales?')) return; MYTEAM = sanitizeMyTeam(null); myChanged(); render(); },
   mypick(el) { G.mysel = +el.dataset.i; document.querySelectorAll('.my-cap').forEach((b, i) => b.classList.toggle('on', i === G.mysel)); myRepaint(); sfx.click(); },

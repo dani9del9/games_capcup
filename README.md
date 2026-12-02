@@ -355,3 +355,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Pantalla de título: el logo CAP CUP va integrado detrás de las chapas (ahorra altura en móvil; en pantallas bajas se oculta el texto descriptivo).
 - Comodines con su dibujo (no el icono del joker) en desbloqueos; equipos iniciales: ESP, ARG, FRA, BRA, BEL, COR, SCO, CMR, SUI, DIN, SUE, CHN, USA, MEX, JPN (resto se desbloquea); nuevas selecciones: Finlandia, Rumanía, Andorra, Costa Rica, Venezuela, Filipinas, India, Arabia Saudí, Catar, Georgia (Paraguay ya existía).
 - Nuevo modo 👑 Rey de la pista (rivales sin fin, pierdes una vez y se acaba; récord guardado) con 3 retos propios; Crear mi equipo pasa a MODO SECRETO (se activa al completar el 100% de los retos, o en modo todo desbloqueado); tutorial actualizado.
+- Bandera de Venezuela: arco de 8 estrellas bien formadas.
+- Portada rediseñada: botones en columnas a los lados del logo, sin texto explicativo; Crear mi equipo bloqueado como ??? con aviso al pasar el ratón.
