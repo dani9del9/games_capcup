@@ -357,3 +357,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Nuevo modo 👑 Rey de la pista (rivales sin fin, pierdes una vez y se acaba; récord guardado) con 3 retos propios; Crear mi equipo pasa a MODO SECRETO (se activa al completar el 100% de los retos, o en modo todo desbloqueado); tutorial actualizado.
 - Bandera de Venezuela: arco de 8 estrellas bien formadas.
 - Portada rediseñada: botones en columnas a los lados del logo, sin texto explicativo; Crear mi equipo bloqueado como ??? con aviso al pasar el ratón.
+- Selector de equipo del amistoso: banderas compactas con modal de estadísticas al pasar el ratón; quitada 'Mejor racha' de la portada; corregido choque de clase .tb (barras de estadísticas).
+- Amistoso: pantalla rehecha en una sola vista con botón ⚽ A JUGAR siempre visible; campo y balón en select con icono y opción 🎲 Aleatorio (se sortea entre los desbloqueados en cada partido).

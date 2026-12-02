@@ -521,6 +521,8 @@ function startMatch() {
   });
 }
 function startFriendly() {
+  const okF = ['normal', ...FIELD_KEYS].filter(k => progOK('field', k)), okB = ['normal', ...BALL_KEYS].filter(k => progOK('ball', k));
+  FR.rf = FR.field === 'rand' ? pick(okF) : FR.field; FR.rb = FR.ballType === 'rand' ? pick(okB) : FR.ballType;
   const j2 = FR.mode === 'j2';
   const sides = (FR.money[0] > 0 ? [0] : []).concat(j2 && FR.money[1] > 0 ? [1] : []);
   FR.pre = sides.length ? { caps: [playerTeam(FR.c0), j2 ? playerTeam(FR.c1) : null], perks: [[], []], cards: [[], []], sides, i: 0 } : null;
@@ -530,7 +532,7 @@ function startFriendly() {
 function friendlyShop(side) {
   const P = FR.pre;
   G = { screen: 'shop', mode: 'friendly', fshop: side, debug: false, money: FR.money[side], code: FR['c' + side], enemy: FR['c' + (1 - side)], enemyDefs: [], caps: P.caps[side], perks: P.perks[side], cards: P.cards[side],
-    round: 0, stats: { goals: 0, wins: 0 }, form: FR['f' + side], field: FR.field, ballType: FR.ballType, nBalls: FR.nBalls, shop: null, pending: null, shopTab: 'team', turns: FR.turns };
+    round: 0, stats: { goals: 0, wins: 0 }, form: FR['f' + side], field: FR.rf || 'normal', ballType: FR.rb || 'normal', nBalls: FR.nBalls, shop: null, pending: null, shopTab: 'team', turns: FR.turns };
   genShop(); render();
 }
 function playFriendly() {
@@ -550,7 +552,7 @@ function playFriendly() {
   const hand = s => ((P && P.cards[s]) || []).map(c => ({ k: c.k, lv: 1, used: false })).concat(FR.cards ? randHand(s === 1 && FR.mode === 'cpu') : []);
   FR.pre = null;
   beginMatch({
-    codes: [FR.c0, FR.c1], defs: [defs0, defs1], human: [true, j2], field: FR.field, ballType: FR.ballType, nBalls: FR.nBalls,
+    codes: [FR.c0, FR.c1], defs: [defs0, defs1], human: [true, j2], field: FR.rf || 'normal', ballType: FR.rb || 'normal', nBalls: FR.nBalls,
     turns: [FR.turns + (has(0, 'entrenador') ? 2 : 0), FR.turns + (has(1, 'entrenador') ? 2 : 0)], mods: [m0, m1], gwL: FIELD.gw * (has(1, 'arco') ? 1.25 : 1), gwR: FIELD.gw * (has(0, 'arco') ? 1.25 : 1), round: lvl, run: false, j2, fp,
     hands: [hand(0), hand(1)],
   });
@@ -2648,23 +2650,23 @@ function renderTitle() {
     <div class="glow g1"></div><div class="glow g2"></div>
     <div class="t-grid">
       <div class="t-col l">
-        ${saved ? `<button class="tb pur" data-a="continuar"><i>▶</i><b>CONTINUAR</b></button>` : ''}
-        <button class="tb lime" data-a="pick"><i>⚔️</i><b>TORNEO</b></button>
-        <button class="tb gold" data-a="liga"><i>🏆</i><b>LIGA</b></button>
-        <button class="tb pur" data-a="king"><i>👑</i><b>REY DE LA PISTA</b></button>
+        ${saved ? `<button class="tbn pur" data-a="continuar"><i>▶</i><b>CONTINUAR</b></button>` : ''}
+        <button class="tbn lime" data-a="pick"><i>⚔️</i><b>TORNEO</b></button>
+        <button class="tbn gold" data-a="liga"><i>🏆</i><b>LIGA</b></button>
+        <button class="tbn pur" data-a="king"><i>👑</i><b>REY DE LA PISTA</b></button>
       </div>
       <div class="t-box">
         <h1 class="logo"><span class="lg1">CAP</span><span class="lg2">CUP</span></h1>
         <canvas id="hero" width="960" height="280"></canvas>
         ${progPill()}
-        ${kb || best ? `<div class="best">${kb ? `👑 Récord: <b>${kb}</b>` : ''}${kb && best ? ' · ' : ''}${best ? `Mejor racha: <b>${best}</b>` : ''}</div>` : ''}
+        ${kb ? `<div class="best">👑 Récord: <b>${kb}</b></div>` : ''}
         <div class="row langs nolang">${[['es', 'Español'], ['en', 'English'], ['gl', 'Galego']].map(([c, n]) => `<button class="btn mini lang${LANG === c ? ' on' : ''}" data-a="lang" data-l="${c}">${n}</button>`).join('')}</div>
       </div>
       <div class="t-col r">
-        <button class="tb cyan" data-a="friendly"><i>🤝</i><b>AMISTOSO</b></button>
-        ${progSecret() ? '<button class="tb pink" data-a="mkteam"><i>🛠</i><b>CREAR MI EQUIPO</b></button>' : '<button class="tb pink off" data-a="mkteam" data-tipx="Consigue el 100% de los logros para desbloquear"><i>❓</i><b>???</b></button>'}
-        <button class="tb pur2" data-a="lab"><i>🧪</i><b>LAB DE JUGADORES</b></button>
-        <div class="tb-mini"><button class="tb gray" data-a="help"><i>📖</i><b>TUTORIAL</b></button><button class="tb gray sq" data-a="mute"><i>${muted ? '🔇' : '🔊'}</i></button></div>
+        <button class="tbn cyan" data-a="friendly"><i>🤝</i><b>AMISTOSO</b></button>
+        ${progSecret() ? '<button class="tbn pink" data-a="mkteam"><i>🛠</i><b>CREAR MI EQUIPO</b></button>' : '<button class="tbn pink off" data-a="mkteam" data-tipx="Consigue el 100% de los logros para desbloquear"><i>❓</i><b>???</b></button>'}
+        <button class="tbn pur2" data-a="lab"><i>🧪</i><b>LAB DE JUGADORES</b></button>
+        <div class="tbn-mini"><button class="tbn gray" data-a="help"><i>📖</i><b>TUTORIAL</b></button><button class="tbn gray sq" data-a="mute"><i>${muted ? '🔇' : '🔊'}</i></button></div>
       </div>
     </div>
   </div>`;
@@ -2747,34 +2749,32 @@ function frPicker() {
   const list = L.codes.map(c => ({ c, ...teamAvg(c) })).sort((a, b) => b.ovr - a.ovr);
   return `<div class="overlay frpick" id="frpick"><div class="frp-box">
     <div class="frp-head"><h2>ELIGE EL EQUIPO ${side === 0 ? '1 · LOCAL' : '2 · VISITANTE'}</h2><button class="btn ghost mini" data-a="frclose">✕ Cerrar</button></div>
-    <div class="frp-grid">${list.map(t => !progOK('team', t.c) ? `<button class="frp-card locked" data-a="plock" data-t="team" data-k="${t.c}"><div class="frp-h"><span class="qmark">?</span><b>???</b><em>${progLockTxt('team', t.c)}</em></div></button>` : `<button class="frp-card ${t.c === cur ? 'on' : ''}" data-a="frchoose" data-side="${side}" data-c="${t.c}">
-      <div class="frp-h">${flagSVG(t.c)}<b>${COUNTRIES[t.c].n}</b><em class="sv sv${svc(t.ovr / 10)}">${t.ovr}</em></div>
-      <div class="ft-bars">${statBars(t.o)}</div></button>`).join('')}</div>
+    <div class="frp-grid">${list.map(t => !progOK('team', t.c) ? `<button class="frp-flag locked" data-a="plock" data-t="team" data-k="${t.c}"><span class="qmark">?</span><b>???</b><small>${progLockTxt('team', t.c)}</small></button>` : `<button class="frp-flag ${t.c === cur ? 'on' : ''}" data-a="frchoose" data-side="${side}" data-c="${t.c}" data-ftt="${t.c}">${flagSVG(t.c)}<b>${COUNTRIES[t.c].n}</b><em class="sv sv${svc(t.ovr / 10)}">${t.ovr}</em></button>`).join('')}</div>
   </div></div>`;
 }
 const chip = (k, v, label, cur) => `<button class="chip ${cur === v ? 'on' : ''}" data-a="frset" data-k="${k}" data-v="${v}">${label}</button>`;
+const frSel = (key, label, keys, map, cur, type) => `<label class="fr-selw"><span>${label}</span><select data-fr="${key}"><option value="rand" ${cur === 'rand' ? 'selected' : ''}>🎲 Aleatorio</option>${['normal', ...keys].map(k => progOK(type, k) ? `<option value="${k}" ${cur === k ? 'selected' : ''}>${map[k].icon} ${map[k].n}</option>` : `<option disabled>🔒 ${progLockTxt(type, k).replace('🔒 ', '')}</option>`).join('')}</select></label>`;
+const frNumSel = (key, label, vals, cur) => `<label class="fr-selw"><span>${label}</span><select data-fr="${key}">${vals.map(n => `<option value="${n}" ${cur === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
 function renderFriendly() {
+  const pens = FR.kind === 'pens';
+  const desc = pens ? '🥅 5 penaltis cada uno, alternando. Para la flecha en la zona verde para marcar; si falla, lo para el portero. Si hay empate, muerte súbita.'
+    : `${FR.field === 'rand' ? '🎲 Campo aleatorio' : FIELDS[FR.field].icon + ' ' + FIELDS[FR.field].d} &nbsp;·&nbsp; ${FR.ballType === 'rand' ? '🎲 Balón aleatorio' : BALLS[FR.ballType].icon + ' ' + BALLS[FR.ballType].d}`;
   return `<div class="screen friendly">
     <div class="p-head"><button class="btn ghost mini" data-a="title">← Menú</button><h2>AMISTOSO</h2><span></span></div>
-    <div class="fr-top">
+    <div class="fr-top fr2">
       ${teamSel(0)}
-      <div class="fr-mid"><div class="v-vs sm">VS</div>
+      <div class="fr-mid fr-mid2"><div class="v-vs sm">VS</div>
         <div class="chips">${chip('mode', 'cpu', '🤖 CPU', FR.mode)}${chip('mode', 'j2', '👥 J2', FR.mode)}</div>
-        <div class="chips"><button class="chip big ${FR.kind === 'pens' ? 'on' : ''}" data-a="frpens">🥅 Tanda de penaltis: ${FR.kind === 'pens' ? 'SÍ' : 'NO'}</button></div>
         ${FR.mode === 'cpu' ? `<div class="chips">${LEVEL_NAMES.map((n, i) => chip('diff', i, n, FR.diff)).join('')}</div>` : '<div class="mut">J1 y J2 juegan por turnos en el mismo ratón</div>'}
+        <div class="chips"><button class="chip big ${pens ? 'on' : ''}" data-a="frpens">🥅 Tanda de penaltis: ${pens ? 'SÍ' : 'NO'}</button></div>
+        ${pens ? '' : `<div class="fr-selgrid">${frSel('field', 'CAMPO', FIELD_KEYS, FIELDS, FR.field, 'field')}${frSel('ballType', 'BALÓN', BALL_KEYS, BALLS, FR.ballType, 'ball')}${frNumSel('nBalls', 'Nº DE BALONES', [1, 2, 3, 4], FR.nBalls)}${frNumSel('turns', 'TURNOS POR EQUIPO', [3, 5, 8, 10, 15], FR.turns)}</div>
+        <div class="chips"><button class="chip ${FR.cards ? 'on' : ''}" data-a="frcards">🎲 3 comodines aleatorios: ${FR.cards ? 'SÍ' : 'NO'}</button></div>
+        <div class="fr-sec mny"><span>💰 DINERO PARA LA TIENDA (0 = sin tienda)</span><div class="fr-money">${(FR.mode === 'j2' ? [0, 1] : [0]).map(s => `<label>${FR.mode === 'j2' ? '<em>J' + (s + 1) + '</em>' : ''}<input type="range" min="0" max="100" step="1" value="${FR.money[s]}" data-frm="${s}"><b id="frm${s}">$${FR.money[s]}</b></label>`).join('')}</div></div>`}
+        <div class="mut fr-desc">${desc}</div>
       </div>
       ${teamSel(1)}
     </div>
-    ${FR.kind === 'pens' ? '<div class="mut fr-desc">🥅 5 penaltis cada uno, alternando. Para la flecha en la zona verde para marcar; si falla, lo para el portero. Si hay empate, muerte súbita.</div>' : `    <div class="fr-sec"><span>CAMPO</span><div class="chips big">${['normal', ...FIELD_KEYS].map(k => !progOK('field', k) ? `<button class="chip locked" data-a="plock" data-t="field" data-k="${k}">? ${progLockTxt('field', k)}</button>` : `<button class="chip ${FR.field === k ? 'on' : ''}" data-a="frset" data-k="field" data-v="${k}" title="${FIELDS[k].d}">${FIELDS[k].icon} ${FIELDS[k].n}</button>`).join('')}</div></div>
-    <div class="fr-sec"><span>BALÓN</span><div class="chips big">${['normal', ...BALL_KEYS].map(k => !progOK('ball', k) ? `<button class="chip locked" data-a="plock" data-t="ball" data-k="${k}">? ${progLockTxt('ball', k)}</button>` : `<button class="chip ${FR.ballType === k ? 'on' : ''}" data-a="frset" data-k="ballType" data-v="${k}" title="${BALLS[k].d}">${BALLS[k].icon} ${BALLS[k].n}</button>`).join('')}</div></div>
-    <div class="fr-row2">
-      <div class="fr-sec"><span>Nº DE BALONES</span><div class="chips">${[1, 2, 3, 4].map(n => chip('nBalls', n, n, FR.nBalls)).join('')}</div></div>
-      <div class="fr-sec"><span>TURNOS POR EQUIPO</span><div class="chips">${[3, 5, 8, 10, 15].map(n => chip('turns', n, n, FR.turns)).join('')}</div></div>
-    </div>
-    <div class="mut fr-desc">${FIELDS[FR.field].icon} ${FIELDS[FR.field].d} &nbsp;·&nbsp; ${BALLS[FR.ballType].icon} ${BALLS[FR.ballType].d}</div>
-    <div class="fr-row2"><div class="fr-sec"><span>COMODINES (MODO VS)</span><div class="chips"><button class="chip big ${FR.cards ? 'on' : ''}" data-a="frcards">🎲 3 comodines aleatorios por equipo: ${FR.cards ? 'SÍ' : 'NO'}</button></div></div>
-    <div class="fr-sec mny"><span>💰 DINERO PARA LA TIENDA (0 = sin tienda)</span><div class="fr-money">${(FR.mode === 'j2' ? [0, 1] : [0]).map(s => `<label>${FR.mode === 'j2' ? '<em>J' + (s + 1) + '</em>' : ''}<input type="range" min="0" max="100" step="1" value="${FR.money[s]}" data-frm="${s}"><b id="frm${s}">$${FR.money[s]}</b></label>`).join('')}</div></div></div>`}
-    <button class="btn big" data-a="frstart2">${FR.kind === 'pens' ? '¡A TIRAR PENALTIS!' : (FR.money[0] > 0 || (FR.mode === 'j2' && FR.money[1] > 0)) ? '🛒 A LA TIENDA ▶' : '¡A JUGAR!'}</button>
+    <div class="fr-play"><button class="btn huge" data-a="frstart2">${pens ? '¡A TIRAR PENALTIS!' : (FR.money[0] > 0 || (FR.mode === 'j2' && FR.money[1] > 0)) ? '🛒 A LA TIENDA ▶' : '⚽ ¡A JUGAR!'}</button></div>
     ${frPicker()}
   </div>`;
 }
@@ -3049,6 +3049,8 @@ function capTip(e) {
   showTip(tipHTML({ name: hit.name, num: hit.num, role: ROLES.find(r => r.k === hit.role).n + (hit.team === 0 ? '' : ' (rival)'), stars: hit.stars, abs: hit.abs, st: hit.st, ib: hit.ib, actB: hit.actB, psn: hit.psn, captain: hit.captain, vmax: hit.vmax, m: hit.m, r: hit.r, dev: (hit.poison ? POISON_DEV : hit.dev) * 180 / Math.PI }), e.clientX, e.clientY);
 }
 document.addEventListener('mousemove', e => {
+  const ft = e.target.closest && e.target.closest('[data-ftt]');
+  if (ft) { window._utip = 1; const c = ft.dataset.ftt, t = teamAvg(c); return showTip(`<div class="tip-h"><b>${flagSVG(c, 'sm')} ${COUNTRIES[c].n}</b><span>MEDIA <b class="sv sv${svc(t.ovr / 10)}">${t.ovr}</b></span></div><div class="ft-bars">${statBars(t.o)}</div>`, e.clientX, e.clientY); }
   const tx = e.target.closest && e.target.closest('[data-tipx]');
   if (tx) { window._utip = 1; return showTip(`<div class="tip-a" style="font-size:15px;line-height:1.4;white-space:normal;max-width:300px">${tx.dataset.tipx}</div>`, e.clientX, e.clientY); }
   const le = e.target.closest && e.target.closest('[data-lt]');
@@ -3290,9 +3292,11 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const s = e.target.dataset && e.target.dataset.frm; if (s == null) return;
   FR.money[+s] = +e.target.value; const b = document.getElementById('frm' + s); if (b) b.textContent = '$' + e.target.value;
-  const st = document.querySelector('[data-a="frstart2"]'); if (st && FR.kind !== 'pens') st.textContent = (FR.money[0] > 0 || (FR.mode === 'j2' && FR.money[1] > 0)) ? '🛒 A LA TIENDA ▶' : '¡A JUGAR!';
+  const st = document.querySelector('[data-a="frstart2"]'); if (st && FR.kind !== 'pens') st.textContent = (FR.money[0] > 0 || (FR.mode === 'j2' && FR.money[1] > 0)) ? '🛒 A LA TIENDA ▶' : '⚽ ¡A JUGAR!';
 });
 document.addEventListener('change', e => {
+  const fk = e.target.dataset && e.target.dataset.fr;
+  if (fk) { const v = e.target.value; FR[fk] = isNaN(+v) ? v : +v; render(); sfx.click(); return; }
   const k = e.target.dataset && e.target.dataset.s; if (!k) return;
   FR[k] = e.target.value;
   if (k === 'lg0') FR.c0 = LEAGUES.find(l => l.k === FR.lg0).codes[0];
