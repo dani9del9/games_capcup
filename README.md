@@ -351,3 +351,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Retos: ahora 74, más fáciles (partidos, goles totales, comodines, porterías a cero, victorias, etc.); eliminados los muy difíciles (5/8 goles en un partido, 5 torneos).
 - Desbloqueos: los elementos con ? muestran en hover la pista (reto o puntos necesarios); botón 🗑️ Borrar progreso para empezar de 0.
 - Tutorial: nueva pantalla 'Desbloqueos y retos' y comodín Cuadrados añadido a la lista de comodines.
+- Si un partido desbloquea algo, la animación de desbloqueo sale primero y el resultado (ruleta, botones) aparece al cerrarla.

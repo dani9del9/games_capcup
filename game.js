@@ -1724,7 +1724,8 @@ function endMatch(pens) {
     if (M.run && G.tour && G.tour.champion && !G.league && !G.tour.pAwarded) { G.tour.pAwarded = 1; progTitle(); }
     if (M.run && G.league && G.league.done && !G.league.pAwarded) { G.league.pAwarded = 1; progLeagueEnd(lgSorted()[0] === G.code); }
   } catch (e) { /* nada */ }
-  setTimeout(showResult, 2400); setTimeout(progFlush, 3800);
+  if (typeof PROG_PEND !== 'undefined' && PROG_PEND.length) { window._resPend = 1; setTimeout(progFlush, 2400); }   // hay desbloqueos: primero la animación y después el resultado (así no se pulsa nada antes)
+  else { setTimeout(showResult, 2400); setTimeout(progFlush, 3800); }
 }
 
 /* ===================== BUCLE ===================== */
@@ -3202,7 +3203,7 @@ const ACTIONS = {
   ultab(el) { G.ulTab = el.dataset.v; render(); sfx.click(); },
   ulcat(el) { G.ulCat = el.dataset.v; G.ulTab = 'col'; render(); sfx.click(); },
   ulreset() { if (!confirm('¿Borrar TODO el progreso de desbloqueos (puntos, retos y objetos) y empezar de 0?')) return; progReset(); toast('🗑️ Progreso borrado'); render(); sfx.click(); },
-  unlockok() { const o = document.getElementById('unlock'); if (o) o.remove(); if (PROG_PEND.length) progFlush(); sfx.click(); },
+  unlockok() { const o = document.getElementById('unlock'); if (o) o.remove(); if (PROG_PEND.length) progFlush(); else if (window._resPend) { window._resPend = 0; showResult(); } sfx.click(); },
   go(el) { newRun(el.dataset.c); },
   play() { startMatch(); },
   rival() { G.roMatch = G.screen === 'match'; G.roBak = { caps: G.caps, code: G.code, tab: G.shopTab }; G.caps = G.enemyDefs; G.code = G.enemy; G.ro = true; G.shopTab = 'team'; G.screen = 'shop'; render(); },
