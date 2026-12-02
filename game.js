@@ -80,6 +80,19 @@ const AWAY = {
   LYO:['#1d3c87','#ffffff'],LIL:['#ffffff','#e01e13'],NIC:['#ffffff','#e3001b'],RBL:['#0b1a3a','#dd0741'],SGE:['#ffffff','#e1000f'],VFB:['#e32219','#ffffff']
 };
 if (typeof applyMyTeam === 'function') applyMyTeam();
+/* mismo equipo en los dos lados (amistoso): el segundo sale con los colores invertidos (bandera y equipación) */
+const invHex = h => { h = String(h).replace('#', ''); if (h.length === 3) h = h.split('').map(x => x + x).join(''); return '#' + [0, 2, 4].map(i => (255 - parseInt(h.substr(i, 2), 16)).toString(16).padStart(2, '0')).join(''); };
+function invTeam(c) {
+  const k = c + '~';
+  if (!COUNTRIES[k]) {
+    const o = COUNTRIES[c];
+    COUNTRIES[k] = Object.assign({}, o, { s: o.s || c, c1: invHex(o.c1), c2: invHex(o.c2), custom: false, svg: `<defs><filter id="finv" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0"/></filter></defs><g filter="url(#finv)">${o.svg}</g>` });
+    try { TEAM_FORM[k] = TEAM_FORM[c]; if (TIER[c] != null) TIER[k] = TIER[c]; if (AWAY[c]) AWAY[k] = AWAY[c].map(invHex); } catch (e) { /* nada */ }
+    try { const im = new Image(); im.onload = () => { FLAGS[k] = im; }; im.src = flagURI(k); } catch (e) { /* nada */ }
+  }
+  return k;
+}
+const sideCodes = () => [FR.c0, FR.c0 === FR.c1 ? invTeam(FR.c1) : FR.c1];
 const kitOf = (code, other) => {
   let c1 = COUNTRIES[code].c1, c2 = COUNTRIES[code].c2;
   const clash = (a, b) => colorDist(a, b) < 120;
@@ -152,6 +165,7 @@ function drawCap(ctx, x, y, r, kit, opt = {}) {
 const BALL_COL = { invisible: ['#f6f0ff', '#b79cff', '#3a2680'], tres_d: ['#ffffff', '#f2f2f2', '#b4b4b4'], venenosa: ['#e3b0ff', '#9a3be8', '#3a0a60'], hielo: ['#f2fcff', '#8fd8f5', '#2c7fb0'], pesado: ['#9aa6b8', '#4a5568', '#1a202c'], loca: ['#ff9bf5', '#a45cff', '#3a1a8a'] };
 const ballHid = b => b.btype === 'invisible' && ((b._ia == null ? 1 : b._ia) < 0.95 || Math.hypot(b.vx || 0, b.vy || 0) > 5);   // balón invisible: sin brillos ni estela mientras se ve poco
 function drawBall(ctx, b, shadow = true) {
+  if (b.fall) { const f = Math.min(1, b.fall.t / 0.5); ctx.save(); ctx.globalAlpha *= 1 - 0.65 * f; drawBall0(ctx, Object.assign({}, b, { r: b.r * (1 - 0.78 * f), btype: b.btype === 'invisible' ? 'normal' : b.btype }), false); ctx.restore(); return; }
   if (b.btype === 'invisible') {
     const now = performance.now(), dt = Math.min(0.1, (now - (b._it || now)) / 1000); b._it = now;
     const mv = Math.hypot(b.vx || 0, b.vy || 0) > 5;
@@ -415,6 +429,7 @@ function toast(msg) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
 
+const selCodes = () => CODES.filter(c => c !== 'MIO' || progSecret());
 const poolOf = code => CODES.filter(c => !COUNTRIES[c].custom);   // el equipo del jugador nunca sale de rival en torneo/liga
 let TOUR_RAND = true;
 const TOUR_OPT = { turns: 8, groups: true };   // opciones del torneo (turnos por equipo y fase de grupos)
@@ -552,7 +567,7 @@ function playFriendly() {
   const hand = s => ((P && P.cards[s]) || []).map(c => ({ k: c.k, lv: 1, used: false })).concat(FR.cards ? randHand(s === 1 && FR.mode === 'cpu') : []);
   FR.pre = null;
   beginMatch({
-    codes: [FR.c0, FR.c1], defs: [defs0, defs1], human: [true, j2], field: FR.rf || 'normal', ballType: FR.rb || 'normal', nBalls: FR.nBalls,
+    codes: sideCodes(), defs: [defs0, defs1], human: [true, j2], field: FR.rf || 'normal', ballType: FR.rb || 'normal', nBalls: FR.nBalls,
     turns: [FR.turns + (has(0, 'entrenador') ? 2 : 0), FR.turns + (has(1, 'entrenador') ? 2 : 0)], mods: [m0, m1], gwL: FIELD.gw * (has(1, 'arco') ? 1.25 : 1), gwR: FIELD.gw * (has(0, 'arco') ? 1.25 : 1), round: lvl, run: false, j2, fp,
     hands: [hand(0), hand(1)],
   });
@@ -564,7 +579,7 @@ function startShootout() {
   const j2 = FR.mode === 'j2', lvl = LEVELS[FR.diff];
   G = { screen: 'match', mode: 'friendly', debug: false, money: 0, code: FR.c0, enemy: FR.c1, caps: [], perks: [], cards: [], round: 0, stats: { goals: 0, wins: 0 } };
   beginMatch({
-    codes: [FR.c0, FR.c1], defs: [playerTeam(FR.c0), j2 ? playerTeam(FR.c1) : enemyTeam(FR.c1, lvl)], human: [true, j2], field: 'normal', ballType: 'normal', nBalls: 1,
+    codes: sideCodes(), defs: [playerTeam(FR.c0), j2 ? playerTeam(FR.c1) : enemyTeam(FR.c1, lvl)], human: [true, j2], field: 'normal', ballType: 'normal', nBalls: 1,
     turns: [0, 0], mods: [{ form: FR.f0 }, { form: FR.f1 }], gwR: FIELD.gw, round: lvl, run: false, j2,
   });
   M.so = { kicks: [[], []], next: M.turn === 1 ? 1 : 0, idx: [0, 0], sc: [0, 0] };   // empieza quien salió en la moneda
@@ -1901,6 +1916,7 @@ function update(dt) {
       else if (e.t === 'barhit') { sfx.wall(); fx.shake = Math.max(fx.shake, 0.18); fx.pops.push({ x: e.x, y: e.y - 40, txt: e.hp > 0 ? '🧱 ¡GOLPE! ' + e.hp : '', t: 0, col: '#ff8a8a', big: 0.9 }); }
       else if (e.t === 'barbreak2') { fx.bars.push({ x: e.x, a: e.y0, b: e.y1, t: 0, left: e.x < FIELD.W / 2 }); sfx.barbreak(); fx.shake = Math.max(fx.shake, 0.4); fx.pops.push({ x: e.x, y: (e.y0 + e.y1) / 2, txt: '💥 ¡BARRERA ROTA!', t: 0, col: '#ff6b87', big: 1.3 }); logEv('💥', 'Barrera rota'); }
       else if (e.t === 'pocket') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.2 }); }
+      else if (e.t === 'pocketland') { fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.8 }); }
       else if (e.t === 'zap') { sfx.zap(); (fx.bolts = fx.bolts || []).push({ x: e.x, y: e.y, t: 0 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.1 }); fx.shake = Math.max(fx.shake || 0, 0.12); }
       else if (e.t === 'bump') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.4 }); fx.bump = fx.bump || {}; fx.bump[e.x + ',' + e.y] = 0.25; }
       else if (e.t === 'post') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
@@ -2157,6 +2173,21 @@ function drawBarriers(w) {
     cx.fillText('🧱' + br.hp, br.x + (br.x < FIELD.W / 2 ? 22 : -22), (br.y0 + br.y1) / 2);
     cx.restore();
   }
+}
+const _fcols = {};
+/* colores dominantes de una bandera (hasta 3), muestreando su imagen */
+function flagCols(code) {
+  if (!code) return null;
+  if (_fcols[code]) return _fcols[code];
+  const im = FLAGS[code]; if (!im) return null;
+  try {
+    const c = document.createElement('canvas'); c.width = 24; c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 16);
+    const d = x.getImageData(0, 0, 24, 16).data, bins = {};
+    for (let p = 0; p < d.length; p += 4) { if (d[p + 3] < 200) continue; const k = (d[p] >> 6) + ',' + (d[p + 1] >> 6) + ',' + (d[p + 2] >> 6); const o = bins[k] || (bins[k] = { n: 0, r: 0, g: 0, b: 0 }); o.n++; o.r += d[p]; o.g += d[p + 1]; o.b += d[p + 2]; }
+    const arr = Object.values(bins).sort((a, b) => b.n - a.n).filter(o => o.n >= 12).slice(0, 3).map(o => 'rgb(' + Math.round(o.r / o.n) + ',' + Math.round(o.g / o.n) + ',' + Math.round(o.b / o.n) + ')');
+    if (arr.length) return _fcols[code] = arr;
+  } catch (e) {}
+  return null;
 }
 function drawUmbrellas(w) {
   if (!w.umb) return;
@@ -2692,13 +2723,13 @@ function sortCodes(codes) {
 const sortNote = c => PICK_SORT === 'lvl' ? 'Nv ' + tInfo(c).lvl : PICK_SORT === 'form' ? tInfo(c).form : PICK_SORT === 'best' ? '⭐ ' + tInfo(c).best.name.split(' ').slice(-1)[0] + ' ' + tInfo(c).ovr : '';
 function renderPick() {
   const lg = 'SEL', L = LEAGUES.find(l => l.k === lg);
-  const sel = L.codes.includes(G.pickSel) && progOK('team', G.pickSel) ? G.pickSel : L.codes[0];
+  const sel = selCodes().includes(G.pickSel) && progOK('team', G.pickSel) ? G.pickSel : selCodes()[0];
   const { C, bias } = teamInfo(sel);
   return `<div class="screen pick">
     <div class="p-head"><button class="btn ghost mini" data-a="title">← Menú</button><h2>${G.liga ? '🏆 LIGA · ' : G.king ? '👑 REY DE LA PISTA · ' : ''}ELIGE TU EQUIPO</h2><span></span></div>
     <div class="sortrow"><span>ORDENAR POR</span>${Object.keys(SORTS).map(k => `<button class="chip ${PICK_SORT === k ? 'on' : ''}" data-a="psort" data-k="${k}">${SORTS[k]}</button>`).join('')}</div>
     <div class="p-main">
-      <div class="flags ${L.codes.length < 6 ? 'few' : L.codes.length > 12 ? 'many' : ''}">${(s => s.filter(c => progOK('team', c)).concat(s.filter(c => !progOK('team', c)).sort((x, y) => progCost('team', x) - progCost('team', y))))(sortCodes(L.codes)).map(c => !progOK('team', c) ? `<button class="fcard locked" data-a="plock" data-t="team" data-k="${c}"><span class="qmark">?</span><b>???</b><small class="fnote">${progLockTxt('team', c)}</small></button>` : `<button class="fcard ${c === sel ? 'on' : ''}" data-a="psel" data-c="${c}">${flagSVG(c)}<b>${COUNTRIES[c].n}</b><small class="fnote">${sortNote(c)}</small></button>`).join('')}</div>
+      <div class="flags ${selCodes().length < 6 ? 'few' : selCodes().length > 12 ? 'many' : ''}">${(s => s.filter(c => progOK('team', c)).concat(s.filter(c => !progOK('team', c)).sort((x, y) => progCost('team', x) - progCost('team', y))))(sortCodes(selCodes())).map(c => !progOK('team', c) ? `<button class="fcard locked" data-a="plock" data-t="team" data-k="${c}"><span class="qmark">?</span><b>???</b><small class="fnote">${progLockTxt('team', c)}</small></button>` : `<button class="fcard ${c === sel ? 'on' : ''}" data-a="psel" data-c="${c}">${flagSVG(c)}<b>${COUNTRIES[c].n}</b><small class="fnote">${sortNote(c)}</small></button>`).join('')}</div>
       <div class="pdetail">
         <div class="pinfo">
         <div class="pflagrow"><div class="bigflag">${flagSVG(sel)}</div><div class="pkits"><div>${capPreview(2, { code: sel, c1: C.c1, c2: C.c2 }, 30)}<small>LOCAL</small></div><div>${capPreview(2, { code: sel, c1: (AWAY[sel] || [C.c2, C.c1])[0], c2: (AWAY[sel] || [C.c2, C.c1])[1] }, 30)}<small>VISITANTE</small></div></div></div>
@@ -2746,7 +2777,7 @@ function frPicker() {
   const side = FR.picking; if (side == null) return '';
   const lg = 'SEL', L = LEAGUES.find(l => l.k === lg);
   const cur = FR['c' + side];
-  const list = L.codes.map(c => ({ c, ...teamAvg(c) })).sort((a, b) => b.ovr - a.ovr);
+  const list = selCodes().map(c => ({ c, ...teamAvg(c) })).sort((a, b) => b.ovr - a.ovr);
   return `<div class="overlay frpick" id="frpick"><div class="frp-box">
     <div class="frp-head"><h2>ELIGE EL EQUIPO ${side === 0 ? '1 · LOCAL' : '2 · VISITANTE'}</h2><button class="btn ghost mini" data-a="frclose">✕ Cerrar</button></div>
     <div class="frp-grid">${list.map(t => !progOK('team', t.c) ? `<button class="frp-flag locked" data-a="plock" data-t="team" data-k="${t.c}"><span class="qmark">?</span><b>???</b><small>${progLockTxt('team', t.c)}</small></button>` : `<button class="frp-flag ${t.c === cur ? 'on' : ''}" data-a="frchoose" data-side="${side}" data-c="${t.c}" data-ftt="${t.c}">${flagSVG(t.c)}<b>${COUNTRIES[t.c].n}</b><em class="sv sv${svc(t.ovr / 10)}">${t.ovr}</em></button>`).join('')}</div>
@@ -3161,7 +3192,7 @@ const ACTIONS = {
   settings() { document.querySelectorAll('.overlay:not(#help)').forEach(o => o.remove()); M = null; G = { screen: 'friendly' }; render(); },
   squad(el) {
     document.querySelectorAll('#squad').forEach(o => o.remove());
-    const Lg = LEAGUES.find(l => l.k === 'SEL'); SQ_LIST = Lg && Lg.codes.includes(el.dataset.c) ? sortCodes(Lg.codes) : [el.dataset.c];
+    const Lg = LEAGUES.find(l => l.k === 'SEL'); SQ_LIST = Lg && selCodes().includes(el.dataset.c) ? sortCodes(selCodes()) : [el.dataset.c];
     $('#ui').insertAdjacentHTML('beforeend', squadHTML(el.dataset.c));
   },
   squadnav(el) {

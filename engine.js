@@ -25,6 +25,11 @@ const FIELD = { W: 1000, H: 640, MX: 112, MY: 100, pocket: 70, gw: 190, post: 6,
 const V3 = (a, b, c) => `<rect width="10" height="20" fill="${a}"/><rect x="10" width="10" height="20" fill="${b}"/><rect x="20" width="10" height="20" fill="${c}"/>`;
 const H3 = (a, b, c) => `<rect width="30" height="7" fill="${a}"/><rect y="7" width="30" height="6" fill="${b}"/><rect y="13" width="30" height="7" fill="${c}"/>`;
 const ST = (x, y, r, f) => `<polygon fill="${f}" points="${[0,1,2,3,4].map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / 5, b = a + Math.PI / 5; return (x + Math.cos(a) * r).toFixed(2) + ',' + (y + Math.sin(a) * r).toFixed(2) + ' ' + (x + Math.cos(b) * r * 0.4).toFixed(2) + ',' + (y + Math.sin(b) * r * 0.4).toFixed(2); }).join(' ')}"/>`;
+const MEX_EMB = '<path d="M11.1 12.2Q10.4 9.4 12.2 7.6M18.9 12.2Q19.6 9.4 17.8 7.6" fill="none" stroke="#3a8a3a" stroke-width=".7" stroke-linecap="round"/>' +
+  '<path d="M11.6 13.4Q15 14.9 18.4 13.4" fill="none" stroke="#2f7fd6" stroke-width=".7" stroke-linecap="round"/>' +
+  '<ellipse cx="15" cy="12.4" rx="1.6" ry=".7" fill="#4aa84a"/><ellipse cx="13.6" cy="11.6" rx=".9" ry=".55" fill="#3a9a3a"/><ellipse cx="16.5" cy="11.7" rx=".8" ry=".5" fill="#3a9a3a"/>' +
+  '<path d="M15 11.5C13.2 11.6 12.2 10.2 12.5 8.9 13.2 9.5 13.9 9.6 14.4 9.4L14.6 8.2C14.4 7.6 14.8 7.1 15.4 7.2 15.9 7.3 16 7.9 15.8 8.3L15.9 9.4C16.4 9.6 17 9.5 17.6 8.9 17.9 10.2 16.8 11.6 15 11.5Z" fill="#9a6a34" stroke="#5b3a14" stroke-width=".25"/>' +
+  '<path d="M15.8 7.6L16.6 7.8 15.9 8.1Z" fill="#f2b705"/><path d="M14.1 11.1Q15 12 16.2 11.4" fill="none" stroke="#d62828" stroke-width=".45"/>';
 const COUNTRIES = {
   ESP: { n: 'España', c1: '#d62828', c2: '#ffc300', bias: { POT: 1, PES: 1, PRE: 2, VIS: 1 }, best: true, tag: 'La mejor plantilla del mundo', svg: '<rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/>' },
   FRA: { n: 'Francia', c1: '#1d46c4', c2: '#ffffff', bias: { POT: 1, PRE: 1, VIS: 1, PES: 1 }, tag: 'Pegada', svg: V3('#0055a4', '#fff', '#ef4135') },
@@ -37,7 +42,7 @@ const COUNTRIES = {
   PBA: { n: 'Países Bajos', c1: '#ff7a00', c2: '#21468b', bias: { PRE: 1, VIS: 1, POT: 1, PES: 1 }, tag: 'Fútbol total', svg: H3('#ae1c28', '#fff', '#21468b') },
   BEL: { n: 'Bélgica', c1: '#d71920', c2: '#111111', bias: { PRE: 1, PES: 1, VIS: 1, POT: 1 }, tag: 'Generación dorada', svg: V3('#111', '#fdda24', '#ef3340') },
   JPN: { n: 'Japón', c1: '#1c3a8a', c2: '#ffffff', bias: { PRE: 2, VIS: 1 }, tag: 'Samuráis', svg: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>' },
-  MEX: { n: 'México', c1: '#0a7a3d', c2: '#ffffff', bias: { VIS: 1, POT: 1, PES: 1 }, tag: 'Tri', svg: V3('#006847', '#fff', '#ce1126') + '<circle cx="15" cy="10" r="2" fill="#8a5a2b"/>' },
+  MEX: { n: 'México', c1: '#0a7a3d', c2: '#ffffff', bias: { VIS: 1, POT: 1, PES: 1 }, tag: 'Tri', svg: V3('#006847', '#fff', '#ce1126') + MEX_EMB },
   CRO: { n: 'Croacia', c1: '#e31b23', c2: '#ffffff', bias: { PES: 1, PRE: 1, VIS: 1, POT: 1 }, tag: 'Cuadrados', svg: H3('#f00', '#fff', '#171796') + '<defs><clipPath id="croClip"><path d="M9.6 6.6H20.4V11.4Q20.4 15.9 15 18.2Q9.6 15.9 9.6 11.4Z"/></clipPath></defs><path d="M9.6 6.6H20.4V11.4Q20.4 15.9 15 18.2Q9.6 15.9 9.6 11.4Z" fill="#fff" stroke="#fff" stroke-width="1"/><g clip-path="url(#croClip)"><rect x="9.6" y="6.6" width="2.16" height="2.3" fill="#e31b23"/><rect x="11.76" y="6.6" width="2.16" height="2.3" fill="#fff"/><rect x="13.92" y="6.6" width="2.16" height="2.3" fill="#e31b23"/><rect x="16.08" y="6.6" width="2.16" height="2.3" fill="#fff"/><rect x="18.24" y="6.6" width="2.16" height="2.3" fill="#e31b23"/><rect x="9.6" y="8.9" width="2.16" height="2.3" fill="#fff"/><rect x="11.76" y="8.9" width="2.16" height="2.3" fill="#e31b23"/><rect x="13.92" y="8.9" width="2.16" height="2.3" fill="#fff"/><rect x="16.08" y="8.9" width="2.16" height="2.3" fill="#e31b23"/><rect x="18.24" y="8.9" width="2.16" height="2.3" fill="#fff"/><rect x="9.6" y="11.2" width="2.16" height="2.3" fill="#e31b23"/><rect x="11.76" y="11.2" width="2.16" height="2.3" fill="#fff"/><rect x="13.92" y="11.2" width="2.16" height="2.3" fill="#e31b23"/><rect x="16.08" y="11.2" width="2.16" height="2.3" fill="#fff"/><rect x="18.24" y="11.2" width="2.16" height="2.3" fill="#e31b23"/><rect x="9.6" y="13.5" width="2.16" height="2.3" fill="#fff"/><rect x="11.76" y="13.5" width="2.16" height="2.3" fill="#e31b23"/><rect x="13.92" y="13.5" width="2.16" height="2.3" fill="#fff"/><rect x="16.08" y="13.5" width="2.16" height="2.3" fill="#e31b23"/><rect x="18.24" y="13.5" width="2.16" height="2.3" fill="#fff"/><rect x="9.6" y="15.8" width="2.16" height="2.3" fill="#e31b23"/><rect x="11.76" y="15.8" width="2.16" height="2.3" fill="#fff"/><rect x="13.92" y="15.8" width="2.16" height="2.3" fill="#e31b23"/><rect x="16.08" y="15.8" width="2.16" height="2.3" fill="#fff"/><rect x="18.24" y="15.8" width="2.16" height="2.3" fill="#e31b23"/></g><path d="M9.6 6.6H20.4V11.4Q20.4 15.9 15 18.2Q9.6 15.9 9.6 11.4Z" fill="none" stroke="#d8dbe6" stroke-width=".4"/><path d="M9.7 3.2H11.66V4.6Q11.66 5.8 10.68 5.8Q9.7 5.8 9.7 4.6Z" fill="#e31b23" stroke="#fff" stroke-width=".25"/><path d="M11.86 3.2H13.82V4.6Q13.82 5.8 12.84 5.8Q11.86 5.8 11.86 4.6Z" fill="#fff" stroke="#fff" stroke-width=".25"/><path d="M14.02 3.2H15.98V4.6Q15.98 5.8 15 5.8Q14.02 5.8 14.02 4.6Z" fill="#2b4fd0" stroke="#fff" stroke-width=".25"/><path d="M16.18 3.2H18.14V4.6Q18.14 5.8 17.16 5.8Q16.18 5.8 16.18 4.6Z" fill="#fff" stroke="#fff" stroke-width=".25"/><path d="M18.34 3.2H20.3V4.6Q20.3 5.8 19.32 5.8Q18.34 5.8 18.34 4.6Z" fill="#e31b23" stroke="#fff" stroke-width=".25"/>' },
   SUE: { n: 'Suecia', c1: '#ffcd00', c2: '#006aa7', bias: { PES: 2, PRE: 1 }, tag: 'Muro nórdico', svg: '<rect width="30" height="20" fill="#006aa7"/><rect x="9" width="4" height="20" fill="#fecc00"/><rect y="8" width="30" height="4" fill="#fecc00"/>' },
   COL: { n: 'Colombia', c1: '#ffd100', c2: '#003893', bias: { POT: 1, VIS: 1, PRE: 1 }, tag: 'Cafeteros', svg: '<rect width="30" height="20" fill="#fcd116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#ce1126"/>' },
@@ -565,7 +570,7 @@ function cloneWorld(w) {
 }
 
 const speedOf = b => Math.hypot(b.vx, b.vy);
-function settled(w) { return w.bodies.every(b => b.vx * b.vx + b.vy * b.vy < 16); }
+function settled(w) { return w.bodies.every(b => !b.fall && b.vx * b.vx + b.vy * b.vy < 16); }
 
 function segCollide(b, x1, y1, x2, y2, e) {
   const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
@@ -620,6 +625,16 @@ function stepWorld(w, dt) {
       }
     }
     if (b.frozen) { b.vx = b.vy = 0; continue; }
+    if (b.fall) {   // cayendo por la tronera: se desliza al centro del agujero y se hace pequeño; luego reaparece en el centro
+      const F = b.fall; F.t += dt; const f = Math.min(1, F.t / 0.5), q = f * f * (3 - 2 * f);
+      b.x = F.sx + (F.hx - F.sx) * q; b.y = F.sy + (F.hy - F.sy) * q; b.vx = b.vy = 0;
+      if (F.t >= 0.5) {
+        b.fall = null; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0); b.spin = 0;
+        let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && !o.fall && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
+        w.events.push({ t: 'pocketland', x: b.x, y: b.y });
+      }
+      continue;
+    }
     const windy = w.windCaps && w.tilt && b.kind === 'cap' && b.wt < 4;   // viento: los jugadores ligeros (peso < 4) se mueven con él, incluso parados
     if (windy) { const sp2 = 34 + (4 - b.wt) * 14, al = Math.hypot(w.tilt.ax, w.tilt.ay) || 1; b.x += w.tilt.ax / al * sp2 * dt; b.y += w.tilt.ay / al * sp2 * dt; }   // deriva constante: más ligero, más rápido
     const moving = b.vx || b.vy;
@@ -636,11 +651,10 @@ function stepWorld(w, dt) {
       if (w.zones) for (const z of w.zones) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { const sp0 = Math.hypot(b.vx, b.vy) || 1; b.vx += b.vx / sp0 * 640 * dt; b.vy += b.vy / sp0 * 640 * dt; } }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
-    if (w.pockets && b.kind === 'ball' && !(b.air > 0)) for (const k of w.pockets) {   // billar: tronera → vuelve al centro
-      if (Math.hypot(b.x - k.x, b.y - k.y) < k.r) {
+    if (w.pockets && b.kind === 'ball' && !(b.air > 0) && !b.fall) for (const k of w.pockets) {   // billar: basta con tocar la tronera → el balón cae (animación) y vuelve al centro
+      if (Math.hypot(b.x - k.x, b.y - k.y) < k.r + b.r * 0.5) {
         w.events.push({ t: 'pocket', x: k.x, y: k.y });
-        b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0); b.vx = b.vy = 0; b.spin = 0;
-        let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
+        b.fall = { t: 0, hx: k.x, hy: k.y, sx: b.x, sy: b.y }; b.vx = b.vy = 0; b.spin = 0;
         break;
       }
     }
@@ -663,7 +677,7 @@ function stepWorld(w, dt) {
     const a = B[i];
     for (let j = i + 1; j < B.length; j++) {
       const b = B[j];
-      if ((a.air > 0 && b.kind === 'cap') || (b.air > 0 && a.kind === 'cap')) continue;
+      if ((a.air > 0 && b.kind === 'cap') || (b.air > 0 && a.kind === 'cap') || a.fall || b.fall) continue;
       const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
       let nx, ny, ov;
       const sqc = (a.sq && b.kind === 'ball') ? a : (b.sq && a.kind === 'ball') ? b : null;   // jugador cuadrado contra balón: choque cuadrado-círculo
@@ -757,7 +771,7 @@ function stepWorld(w, dt) {
   if (w.noGoal) { if (!w.ngOff) w.ngOff = [false, false]; segs = segs.concat(w.lines.filter((_, i) => !w.ngOff[i] || (w.lock && w.lock[physSide(w, i)]))); }
   else if (w.lock && (w.lock[0] || w.lock[1])) segs = segs.concat(w.lock[physSide(w, 0)] ? [w.lines[0]] : [], w.lock[physSide(w, 1)] ? [w.lines[1]] : []);
   for (const b of B) {
-    if (b.frozen) { b.vx = b.vy = 0; continue; }
+    if (b.frozen || b.fall) { b.vx = b.vy = 0; continue; }
     const e = b.kind === 'ball' ? b.bounce : 0.75, pf = b.kind === 'ball' ? b.pf : 1.9;
     for (const s of segs) {
       const v = segCollide(b, s[0], s[1], s[2], s[3], e);
@@ -966,9 +980,9 @@ function applyField(w, field) {
   if (field === 'jurasico') w.jura = true;
   if (field === 'playa') {   // sombrillas: solo visuales, tapan lo que haya debajo
     w.fdec = 1.22; w.umb = [];
-    for (let k = 0; k < 60 && w.umb.length < 4; k++) {
+    for (let k = 0; k < 400 && w.umb.length < 6; k++) {   // 6 sombrillas: 3 de cada equipo
       const z = { x: 140 + Math.random() * 720, y: 90 + Math.random() * 460, r: 37 + Math.random() * 12, c: w.umb.length % 2 };
-      if (w.umb.every(o => Math.hypot(o.x - z.x, o.y - z.y) > o.r + z.r + 30)) w.umb.push(z);
+      if (w.umb.every(o => Math.hypot(o.x - z.x, o.y - z.y) > o.r + z.r + 24)) w.umb.push(z);
     }
   }
   if (field === 'pinball') { w.bumpers = [[300, 320, 26], [700, 320, 26], [500, 150, 26], [500, 490, 26]]; avoidBumpers(w); }

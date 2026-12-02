@@ -359,3 +359,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Portada rediseñada: botones en columnas a los lados del logo, sin texto explicativo; Crear mi equipo bloqueado como ??? con aviso al pasar el ratón.
 - Selector de equipo del amistoso: banderas compactas con modal de estadísticas al pasar el ratón; quitada 'Mejor racha' de la portada; corregido choque de clase .tb (barras de estadísticas).
 - Amistoso: pantalla rehecha en una sola vista con botón ⚽ A JUGAR siempre visible; campo y balón en select con icono y opción 🎲 Aleatorio (se sortea entre los desbloqueados en cada partido).
+- Mi equipo: oculto hasta desbloquear el modo secreto y nunca sale de rival; mismo equipo en los dos lados del amistoso → el segundo con bandera y equipación en colores invertidos; escudo de México rehecho.
+- Billar: el balón cae por la tronera nada más tocarla (animación: se desliza al agujero y se encoge, ~0,5 s) y reaparece en el centro. Playa: 6 sombrillas, 3 de cada equipo con sus dos colores.
