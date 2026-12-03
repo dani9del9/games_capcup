@@ -138,7 +138,9 @@ const ABILITIES = {
   fantasma:    { n: 'Fantasma',     icon: '👻', price: 10, d: 'Su tiro atraviesa jugadores (de cualquier equipo): 1 jugador con 1 copia, 2 con 2 copias y 3 con 3.' },
   ondaexp:     { n: 'Onda expansiva', icon: '💥', price: 9, d: 'Al tirar, empuja a los jugadores cercanos. Radio pequeño con 1 copia, medio con 2 y grande con 3.' },
   aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si es el jugador que tira y choca con un rival, puede congelarlo durante un turno (no de rebote): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
-  especialista:{ n: 'Especialista', icon: '🏅', price: 8, d: 'En los penaltis que lanza, la zona verde es más ancha: +20% con 1 copia, +40% con 2 y +60% con 3.' },
+  pasador:     { n: 'Pasador',      icon: '🤝', price: 9, d: 'El balón que golpea se desvía hacia el compañero más cercano que tenga delante: corrige un 30% del ángulo con 1 copia, 60% con 2 y 100% con 3.' },
+  empujon:     { n: 'Empujón',      icon: '💪', price: 8, d: 'Los rivales a los que golpea salen despedidos más fuerte: +25% con 1 copia, +50% con 2 y +75% con 3.' },
+  marcador:    { n: 'Marcador',     icon: '🕵️', price: 8, d: 'Los rivales que tiran a menos de 130 px de él disparan más flojo: -15% con 1 copia, -30% con 2 y -45% con 3.' },
   globo:       { n: 'Globo',        icon: '🎈', price: 8, d: 'El balón que golpea sale por arriba, como el balón de playa, y no choca con jugadores mientras vuela: salto corto con 1 copia, medio con 2 y largo con 3 (solo si el balón sale con fuerza).' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   arana:       { n: 'Araña',        icon: '🕷️', price: 9, d: 'Durante la jugada del rival se desplaza sola hacia el balón, siempre que esté a menos de 3 veces su tamaño.' },
@@ -400,10 +402,10 @@ function ensureGood(team, code) {
 /* Items de serie de cada selección: fijos por equipo (no cambian entre partidas) y acordes con la posición del jugador */
 const ITEM_POOL = {
   POR: ['piedra', 'iman', 'gigante', 'control', 'hierro', 'ondaexp', 'aliento'],
-  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp'],
-  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'especialista', 'ondaexp'],
-  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma'],
-  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'especialista', 'picadura', 'ondaexp'],
+  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp', 'empujon', 'marcador'],
+  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'ondaexp', 'pasador', 'empujon', 'marcador'],
+  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma', 'pasador'],
+  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'picadura', 'ondaexp', 'pasador', 'empujon'],
 };
 function defaultItems(team, code) {
   let h = 2166136261; const key = 'items|' + code;
@@ -754,6 +756,7 @@ function stepWorld(w, dt) {
         a.vx -= j2 * im1 * nx; a.vy -= j2 * im1 * ny; b.vx += j2 * im2 * nx; b.vy += j2 * im2 * ny;
         a.spin = 0; b.spin = 0; b.curv = 0;
         if (!ballHit && a.kind === 'cap' && b.kind === 'cap' && a.team !== b.team && -vn > 30 && !w.noDev) { capHitFx(w, a, b); capHitFx(w, b, a); }   // aliento helado y picadura
+        if (!ballHit && a.kind === 'cap' && b.kind === 'cap' && a.team !== b.team && -vn > 30) for (const [c, o] of [[a, b], [b, a]]) { const nE = abCount(c.abs, 'empujon'); if (nE && !o.frozen && !o.rockFix) { const f = 1 + [0.25, 0.5, 0.75][Math.min(3, nE) - 1]; o.vx *= f; o.vy *= f; } }   // empujón: el rival sale despedido más fuerte
         const cap = a.kind === 'cap' ? a : b.kind === 'cap' ? b : null;
         if (ballHit && cap) {
           if (cap.abs.includes('arana') && w.playTeam != null && w.playTeam !== cap.team && !cap.spiderDone) { cap.spiderDone = true; cap.vx = cap.vy = 0; }   // araña: al tocar el balón se queda parada
@@ -783,6 +786,12 @@ function stepWorld(w, dt) {
             const an = clamp(gauss(), -2, 2) * (cap.poison ? POISON_DEV : cap.dev), c = Math.cos(an), s = Math.sin(an), vx = ball.vx * c - ball.vy * s;
             ball.vy = ball.vx * s + ball.vy * c; ball.vx = vx;
             if (Math.abs(an) > 0.045) w.events.push({ t: 'dev', x: ball.x, y: ball.y, a: an });
+          }
+          const nPa = abCount(cap.abs, 'pasador');   // pasador: el balón se desvía hacia el compañero más cercano que tenga delante
+          if (nPa && -vn > 60) {
+            const th = Math.atan2(ball.vy, ball.vx), sp = Math.hypot(ball.vx, ball.vy); let tg = null, td = 1e9;
+            for (const o of w.bodies) if (o.kind === 'cap' && o.team === cap.team && o !== cap && o.role !== 'POR' && !o.frozen) { const d = Math.hypot(o.x - ball.x, o.y - ball.y); let df = Math.atan2(o.y - ball.y, o.x - ball.x) - th; df = Math.atan2(Math.sin(df), Math.cos(df)); if (Math.abs(df) < 1.05 && d < td) { td = d; tg = df; } }
+            if (tg != null) { const na = th + tg * [0.3, 0.6, 1][Math.min(3, nPa) - 1]; ball.vx = Math.cos(na) * sp; ball.vy = Math.sin(na) * sp; }
           }
           // control de balón: frena el balón (si no es ella la que tira). 1: casi en seco, el jugador sale disparado · 2: en seco, el jugador sale poco · 3: en seco y no se mueve
           const nCt = abCount(cap.abs, 'control');
@@ -893,7 +902,9 @@ const VISMAX = 850;   // longitud máxima (px) de la línea blanca con visión 1
 const visFrac = (st, mult = 1) => clamp(Math.pow(clamp((st.VIS - 1) / 11, 0, 1), 1.3) * mult, 0, 1.5);   // 0 con visión 1, 1 (=850 px) con visión 12
 /* lanza un jugador: dir en radianes, power 0..1 */
 function launch(cap, ang, power, w) {
-  const v = cap.vmax * clamp(power, 0.05, 1);
+  let mk = 0;   // marcador: los rivales cercanos con este ítem debilitan el tiro (-15% / -30% / -45%)
+  if (w) for (const o of w.bodies) if (o.kind === 'cap' && o.team !== cap.team && !o.frozen && Math.hypot(o.x - cap.x, o.y - cap.y) < 130) mk = Math.max(mk, Math.min(3, abCount(o.abs, 'marcador')));
+  const v = cap.vmax * clamp(power, 0.05, 1) * (1 - [0, 0.15, 0.3, 0.45][mk]);
   cap.vx = Math.cos(ang) * v; cap.vy = Math.sin(ang) * v; cap.shotNow = true; cap.shotAge = 0;
   cap.ghostLeft = abCount(cap.abs, 'fantasma'); cap.ghostSet = cap.ghostLeft ? new Set() : null;   // fantasma: puede atravesar tantos jugadores como copias
   const nW = abCount(cap.abs, 'ondaexp');

@@ -494,7 +494,7 @@ window.addEventListener('pagehide', () => { try { saveMatchSnap(); } catch (e) {
 function loadRun() {
   try {
     // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador; Bulldozer y Corazón desaparecen
-    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"');
+    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"').replace(/"especialista",/g, '').replace(/,"especialista"/g, '').replace(/"especialista"/g, '"control"');
     if (/"HUN"/.test(raw)) return null;   // partida guardada con Hungría (ya no existe)
     const o = JSON.parse(raw); if (o && o.G && Array.isArray(o.G.cards)) o.G.cards = o.G.cards.filter(x => !x || !['onda', 'super', 'gdoble', 'gtriple', 'pase'].includes(x.k)).map(x => Object.assign(x, { lv: 1 }));
     if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas', 'cambiante']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
@@ -1447,7 +1447,7 @@ function startPenalty(team, takerId, opts = {}) {
   });
   M.rec = null;
   if (!opts.shoot) { if (M.shots[team] > 0) M.shots[team]--; M.rot = 1 - team; }
-  const gw = Math.min(0.9, penGreen(taker.st) * (opts.gmul || 1) * (1 + 0.2 * abCount(taker.abs, 'especialista'))), gc = gw / 2 + 0.06 + Math.random() * (1 - gw - 0.12), spd = 2.7 + Math.random() * 0.6;
+  const gw = Math.min(0.9, penGreen(taker.st) * (opts.gmul || 1)), gc = gw / 2 + 0.06 + Math.random() * (1 - gw - 0.12), spd = 2.7 + Math.random() * 0.6;
   M.pen = { team, taker: takerId, ball: ball.id, gk: gk.id, state: 'meter', t: 0, p: 0, green: gw, gc, spd, human: M.human[team], gkHuman: M.human[def] && !M.human[team], gp: 0.5, gt: Math.random() * 2, gspd: 2.8 + Math.random() * 0.7, gkStopped: false, shDone: false, doneT: 0, so: !!opts.shoot, ok: false, tt: 0, stopAt: null, aiP: null };
   if (!M.human[team]) {
     const pSucc = clamp(0.35 + gw * 0.7 + ((M.round || 0) + (M.S.tierR || 0)) * 0.03, 0.3, 0.9);
@@ -3214,7 +3214,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.03-6';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.03-7';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
