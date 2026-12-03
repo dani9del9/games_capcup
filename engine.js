@@ -139,7 +139,7 @@ const ABILITIES = {
   ondaexp:     { n: 'Onda expansiva', icon: '💥', price: 9, d: 'Al tirar, empuja a los jugadores cercanos. Radio pequeño con 1 copia, medio con 2 y grande con 3.' },
   aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si choca con un rival puede congelarlo durante un turno: 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   especialista:{ n: 'Especialista', icon: '🏅', price: 8, d: 'En los penaltis que lanza, la zona verde es más ancha: +20% con 1 copia, +40% con 2 y +60% con 3.' },
-  efecto:      { n: 'Efecto',       icon: '🌀', price: 8, d: 'El balón sale en arco y acaba donde apuntas: arco pequeño con 1 copia, grande con 2 y enorme con 3. Eliges el lado (↺ / ↻ / automático) con el botón de la ficha del jugador o la rueda del ratón.' },
+  globo:       { n: 'Globo',        icon: '🎈', price: 8, d: 'El balón que golpea sale por arriba, como el balón de playa, y no choca con jugadores mientras vuela: salto corto con 1 copia, medio con 2 y largo con 3 (solo si el balón sale con fuerza).' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   arana:       { n: 'Araña',        icon: '🕷️', price: 9, d: 'Durante la jugada del rival se desplaza sola hacia el balón, siempre que esté a menos de 3 veces su tamaño.' },
 };
@@ -401,9 +401,9 @@ function ensureGood(team, code) {
 const ITEM_POOL = {
   POR: ['piedra', 'iman', 'gigante', 'control', 'hierro', 'ondaexp', 'aliento'],
   DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp'],
-  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'efecto', 'especialista', 'ondaexp'],
-  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'efecto', 'fantasma'],
-  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'efecto', 'fantasma', 'especialista', 'picadura', 'ondaexp'],
+  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'especialista', 'ondaexp'],
+  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma'],
+  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'especialista', 'picadura', 'ondaexp'],
 };
 function defaultItems(team, code) {
   let h = 2166136261; const key = 'items|' + code;
@@ -804,14 +804,8 @@ function stepWorld(w, dt) {
             const an = Math.atan2(gy - ball.y, gx - ball.x) + er, sp = Math.min(1500, cap.vmax * 0.85);
             ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; w.events.push({ t: 'demonshot', x: ball.x, y: ball.y });
           }
-          ball.curv = 0;
-          const nEf = abCount(cap.abs, 'efecto');   // efecto: el balón sale con un arco y acaba donde apuntas (arco pequeño / medio / grande con 1 / 2 / 3 copias)
-          if (nEf && -vn > 60) {
-            const pv = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], cr = (ball.x - cap.x) * pv[1] - (ball.y - cap.y) * pv[0];
-            const sg = cap.efDir || (cr <= 0 ? 1 : -1), Phi = [0.6, 1.3, 2.2][Math.min(3, nEf) - 1], sp0 = Math.hypot(ball.vx, ball.vy) || 1;
-            const s = sp0 * sp0 / (2 * ball.dec * (w.xd || 1) * (w.fdec || 1)), h = -sg * Phi / 2, ch = Math.cos(h), sh = Math.sin(h);
-            const nvx = ball.vx * ch - ball.vy * sh; ball.vy = ball.vx * sh + ball.vy * ch; ball.vx = nvx; ball.curv = sg * Phi / Math.max(60, s);
-          }
+          const nGl = abCount(cap.abs, 'globo');   // globo: el balón sale por arriba (como el balón de playa); salto corto / medio / largo
+          if (nGl && Math.hypot(ball.vx, ball.vy) >= 300) { ball.air0 = ball.air = [0.2, 0.4, 0.6][Math.min(3, nGl) - 1]; w.events.push({ t: 'jump', x: ball.x, y: ball.y }); }
           if (ball.btype === 'explosivo' && -vn > 30 && !(ball.boomT > 0)) {   // balón explosivo: cada toque lo carga; al tercero explota
             ball.boomN = (ball.boomN || 0) + 1;
             if (ball.boomN >= 5) { ball.boomT = 0.5; w.events.push({ t: 'fuse', x: ball.x, y: ball.y }); } else w.events.push({ t: 'charge', x: ball.x, y: ball.y, n: ball.boomN });

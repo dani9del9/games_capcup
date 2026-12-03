@@ -494,7 +494,7 @@ window.addEventListener('pagehide', () => { try { saveMatchSnap(); } catch (e) {
 function loadRun() {
   try {
     // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador; Bulldozer y Corazón desaparecen
-    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"');
+    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"');
     if (/"HUN"/.test(raw)) return null;   // partida guardada con Hungría (ya no existe)
     const o = JSON.parse(raw); if (o && o.G && Array.isArray(o.G.cards)) o.G.cards = o.G.cards.filter(x => !x || !['onda', 'super', 'gdoble', 'gtriple', 'pase'].includes(x.k)).map(x => Object.assign(x, { lv: 1 }));
     if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas', 'cambiante']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
@@ -1608,7 +1608,7 @@ function goalScored() {
   fx.shake = 0.5;
   for (let i = 0; i < 70 + 30 * Math.min(4, combo); i++) fx.conf.push({ x: g.x < 0 ? 20 : FIELD.W - 20, y: FIELD.H / 2 + (Math.random() - 0.5) * 120, vx: (Math.random() - 0.5) * 900 + (g.x < 0 ? 400 : -400), vy: (Math.random() - 0.5) * 900, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: pick(['#c6ff3d', '#35e0ff', '#ffd166', '#ff4d6d', '#fff']), life: 1.6 + Math.random() });
   sfx.goal(); goalBalloons(s);
-  goalFx(own ? '¡GOL EN PROPIA!' : val > 1 ? '¡GOLAZO ×' + val + '!' : '¡GOOOL!', tn(M.codes[s]) + (cash ? '  ·  +$' + cash : ''), s === 0 || M.S.j2 || own, own);
+  goalFx(own ? (g.lastTeam === s ? '¡GOL A LA CONTRA!' : '¡GOL EN PROPIA!') : val > 1 ? '¡GOLAZO ×' + val + '!' : '¡GOOOL!', tn(M.codes[s]) + (cash ? '  ·  +$' + cash : ''), s === 0 || M.S.j2 || own, own);
   hudScore();
   const mySeq = M.seq;
   setTimeout(() => {
@@ -2616,7 +2616,6 @@ function hudCap() {
   el.innerHTML = `<div class="cc-head"><b>${c.name}${c.captain ? ' <span class="capt">C</span>' : ''} <span class="gold">${'★'.repeat(c.stars || 1)}</span></b><em>${R.n}</em><span class="shirt">#${c.num}</span></div>
     <div class="cc-abs">${[...new Set(c.abs)].map(k => `<span class="cc-ab" title="${ABILITIES[k].d}"><i>${ABILITIES[k].icon}</i>${ABILITIES[k].n}${abCount(c.abs, k) > 1 ? ' ×' + abCount(c.abs, k) : ''}</span>`).join('')}</div>
     ${STAT_KEYS.map(k => `<div class="cc-row"><span>${STATS[k].icon} ${k}</span><div class="bar"><i style="width:${Math.min(100, st[k] / 12 * 100)}%"></i></div><b class="sv sv${svc(st[k])}">${Math.round(st[k] - ibSum(c.ib, k))}${ibChips(c.ib, k)}${c.actB && c.actB[k] ? `<small class="actb ${c.actB[k] < 0 ? 'neg' : ''}">${c.actB[k] > 0 ? '+' : '−'}${Math.abs(c.actB[k]).toFixed(1)}</small>` : ''}${c.psn && c.psn[k] ? `<small class="actb neg">−${c.psn[k]}</small>` : ''}</b></div>`).join('')}
-    ${abCount(c.abs, 'efecto') ? `<button class="btn mini ef-btn" data-a="efdir">🌀 Efecto: ${c.efDir === -1 ? '↺ izquierda' : c.efDir === 1 ? '↻ derecha' : 'automático'} · rueda del ratón</button>` : ''}
     ${statusHTML()}`;
 }
 function hudPerks() {
@@ -3213,7 +3212,6 @@ function statUp(i, k) {
 }
 
 const ACTIONS = {
-  efdir() { const c = M && M.sel != null ? capById(M.sel) : null; if (!c || !abCount(c.abs, 'efecto')) return; c.efDir = c.efDir === 0 || c.efDir == null ? -1 : c.efDir === -1 ? 1 : 0; sfx.click(); hudCap(); if (M.drag) updateAim(); },
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
     if (b && b.dataset.run === '1' && !b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = '¿Salir? Podrás pulsar CONTINUAR'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = '⌂ MENÚ'; } }, 2800); sfx.click(); return; }
@@ -3386,7 +3384,6 @@ function boot() {
   cv = $('#cv'); cx = cv.getContext('2d');
   preloadFlags();
   window.addEventListener('resize', resize);
-  cv.addEventListener('wheel', e => { if (M && G.screen === 'match' && M.sel != null && canShoot()) { const c = capById(M.sel); if (c && c.team === M.turn && abCount(c.abs, 'efecto')) { e.preventDefault(); ACTIONS.efdir(); } } }, { passive: false });
   window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && M && M.drag && M.drag.pid != null && e.pointerId !== M.drag.pid && G.screen === 'match') cancelAim(); }, true);   // móvil: tocar con otro dedo (en cualquier sitio) cancela el tiro que preparas
   cv.addEventListener('pointerdown', onDown);
   cv.addEventListener('pointermove', onMove);
