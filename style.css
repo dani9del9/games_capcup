@@ -958,7 +958,7 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 /* efectos de comodines activos, bien visibles bajo el marcador */
 .hudfx{position:absolute;left:50%;top:calc(calc(1.4 * var(--vh)) + 84px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;max-width:60vw;z-index:5}
 .hudfx:empty{display:none}
-.hudfx{opacity:.2;pointer-events:auto;transition:opacity .15s}.hudfx:hover{opacity:1}
+.hudfx{opacity:.2;pointer-events:none;transition:opacity .15s}.hudfx.peek{opacity:1}
 .hudfx .fx-h{font:800 clamp(11px,calc(1.7 * var(--vh)),13px) "Segoe UI",Arial;letter-spacing:.14em;color:#c9b6ff;text-shadow:0 1px 3px #000}
 .hudfx .fx-i{font:800 clamp(14px,calc(2.4 * var(--vh)),20px) "Segoe UI",Arial;color:#fff;background:rgba(40,16,70,.88);border:2px solid #b07bff;border-radius:12px;padding:5px 14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 /* comodín Ladrón: elegir qué comodín se roba */

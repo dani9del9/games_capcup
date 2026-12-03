@@ -139,9 +139,8 @@ const ABILITIES = {
   ondaexp:     { n: 'Onda expansiva', icon: '💥', price: 9, d: 'Al tirar, empuja a los jugadores cercanos. Radio pequeño con 1 copia, medio con 2 y grande con 3.' },
   aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si choca con un rival puede congelarlo durante un turno: 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   especialista:{ n: 'Especialista', icon: '🏅', price: 8, d: 'En los penaltis que lanza, la zona verde es más ancha: +20% con 1 copia, +40% con 2 y +60% con 3.' },
-  efecto:      { n: 'Efecto',       icon: '🌀', price: 8, d: 'Da efecto al balón que golpea y lo curva: curva leve con 1 copia, media con 2 y fuerte con 3.' },
+  efecto:      { n: 'Efecto',       icon: '🌀', price: 8, d: 'Da efecto al balón que golpea y lo curva: leve con 1 copia, media con 2 y fuerte con 3. Eliges el sentido (↺ / ↻ / automático) con el botón del jugador o la rueda del ratón.' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
-  multitaco:   { n: 'Botas multitaco', icon: '🥾', price: 7, d: 'Reduce el efecto del campo sobre este jugador (hielo, barro, viento, imanes…): un tercio con 1 copia, dos tercios con 2 y por completo con 3.' },
   arana:       { n: 'Araña',        icon: '🕷️', price: 9, d: 'Durante la jugada del rival se desplaza sola hacia el balón, siempre que esté a menos de 3 veces su tamaño.' },
 };
 /* Salud de hierro: 1 copia = inmune la primera mitad · 2 = todo el partido · 3 = todo el equipo todo el partido */
@@ -194,7 +193,6 @@ const PERKS = {
   guardian:  { n: 'Portero guardián', icon: '🧤', price: 14, d: 'El portero regresa solo a su posición inicial al terminar cada jugada, durante todo el partido.' },
   ventaja:   { n: 'Ventaja de oro',  icon: '🏆', price: 18, d: 'El partido empieza 1-0 a favor.' },
   teatrero:  { n: 'Teatrero', icon: '🎭', price: 9, d: 'Si un jugador rival golpea a uno de los tuyos antes de tocar el balón, se señala falta a tu favor.' },
-  cambiante: { n: 'Balón cambiante', icon: '🔀', price: 9, d: 'El balón cambia de tipo en cada jugada.' },
   brazalete: { n: 'Brazalete de capitán', icon: '🎖️', price: 12, d: 'El capitán tiene siempre mentalidad 12.' },
 };
 const ITEMS = {
@@ -221,7 +219,7 @@ const FIELDS = {
   turbo:   { n: 'Turbo', icon: '🏁', d: 'Zonas con flechas (como en Mario Kart) que empujan a balones y jugadores en la dirección que señalan.' },
   electrico: { n: 'Eléctrico', icon: '⚡', d: 'Los bordes están electrificados: el jugador que los toca sale disparado hacia atrás con un chispazo. El balón se electrifica al tocar un borde y, mientras le quede carga, lanza lejos a los jugadores que toca.' },
   niebla:  { n: 'Niebla', icon: '🌫️', d: 'Visibilidad reducida: solo se distingue lo cercano a los jugadores y al balón.' },
-  tuneles: { n: 'Túneles', icon: '🚇', d: 'Cuatro túneles unidos por parejas: lo que entra en uno (balón o jugador) sale por su pareja con la misma velocidad. Cada partido se unen de forma distinta.' },
+  tuneles: { n: 'Portales', icon: '🚪', d: 'Cuatro portales: los de arriba son azules y los de abajo naranjas. Lo que entra en uno (balón o jugador) sale por el de la esquina opuesta, en diagonal, con la misma velocidad.' },
 };
 const FIELD_KEYS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla', 'playa', 'jurasico', 'ensueno', 'oscuro', 'lluvia', 'billar', 'turbo', 'electrico', 'tuneles'];
 const SUB_FIELDS = ['hielo', 'barro', 'pinball', 'tilt', 'iman', 'espacio', 'niebla'];
@@ -235,7 +233,7 @@ const BALLS = {
   tres_d:   { n: 'De playa',  icon: '🏖️', d: 'Balón de playa de colores: en cada tiro describe una parábola y pasa por encima de los jugadores.' },
   invisible: { n: 'Fantasma', icon: '👻', d: 'Tras el tiro se va volviendo invisible mientras rueda; al pararse reaparece.' },
   venenosa: { n: 'Venenosa',  icon: '☠️', d: 'Cada jugador que toca queda envenenado: pierde toda la puntería (±90° de error) durante todo el partido.' },
-  explosivo: { n: 'Explosivo', icon: '💣', d: 'Cada toque de un jugador lo carga. Al tercer toque seguido sin gol explota: lanza lejos a los jugadores cercanos y vuelve al centro.' },
+  explosivo: { n: 'Explosivo', icon: '💣', d: 'Cada toque de un jugador lo carga. Al quinto toque seguido sin gol explota: lanza lejos a los jugadores cercanos y vuelve al centro.' },
 };
 const BALL_KEYS = ['hielo', 'pesado', 'gigante', 'mini', 'loca', 'tres_d', 'venenosa', 'invisible', 'explosivo'];
 /* nombres ficticios inspirados en nombres reales */
@@ -402,9 +400,9 @@ function ensureGood(team, code) {
 /* Items de serie de cada selección: fijos por equipo (no cambian entre partidas) y acordes con la posición del jugador */
 const ITEM_POOL = {
   POR: ['piedra', 'iman', 'gigante', 'control', 'hierro', 'ondaexp', 'aliento'],
-  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'multitaco', 'ondaexp'],
-  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'efecto', 'especialista', 'multitaco', 'ondaexp'],
-  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'efecto', 'fantasma', 'multitaco'],
+  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp'],
+  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'efecto', 'especialista', 'ondaexp'],
+  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'efecto', 'fantasma'],
   DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'efecto', 'fantasma', 'especialista', 'picadura', 'ondaexp'],
 };
 function defaultItems(team, code) {
@@ -519,7 +517,7 @@ function capBody(def, team, i, mods) {
   const gkMag = mods && mods.gk && def.role === 'POR' ? 3 : 0;
   const hx = team === 0 ? sl[0] * FIELD.W : (1 - sl[0]) * FIELD.W, hy = sl[1] * FIELD.H;
   return { kind: 'cap', gkMag, team, idx: i, x: hx, y: hy, hx, hy, vx: 0, vy: 0, r, m, wt: st.PES, dec, vmax: Math.min(vmax, 1500), spin: 0, abs, st, stars, name: def.name || R.n, num: def.num || SHIRT[def.role], role: def.role, ang: 0, id: team * 5 + i,
-    dev: devFor(st.PRE), frozen: 0, mot: false, irid, actB, captain: !!def.captain, goat, rock: nA('piedra'), ftr: 1 - [0, 1 / 3, 2 / 3, 1][Math.min(3, nA('multitaco'))] };   // ftr: cuánto le afecta el campo (botas multitaco)
+    dev: devFor(st.PRE), frozen: 0, mot: false, irid, actB, captain: !!def.captain, goat, rock: nA('piedra') };
 }
 /* números reales de un jugador para el tooltip */
 function capInfo(def) {
@@ -574,7 +572,7 @@ function resetKickoff(w) {
 const physSide = (w, t) => (w && w.flip) ? 1 - t : t;
 function cloneWorld(w) {
   const bodies = w.bodies.map(b => { const c = Object.assign({}, b); if (c.ghostSet) c.ghostSet = new Set(c.ghostSet); return c; });
-  return Object.assign({}, w, { bodies, ball: bodies[bodies.length - 1], balls: bodies.filter(b => b.kind === 'ball'), goal: null, events: [], zones: w.zones, bumpers: w.bumpers, ngOff: w.ngOff ? w.ngOff.slice() : w.ngOff, lock: w.lock ? w.lock.slice() : w.lock, bar: w.bar ? w.bar.map(b => b && Object.assign({}, b)) : w.bar });
+  return Object.assign({}, w, { bodies, cbar: w.cbar && w.cbar.slice(), ball: bodies[bodies.length - 1], balls: bodies.filter(b => b.kind === 'ball'), goal: null, events: [], zones: w.zones, bumpers: w.bumpers, ngOff: w.ngOff ? w.ngOff.slice() : w.ngOff, lock: w.lock ? w.lock.slice() : w.lock, bar: w.bar ? w.bar.map(b => b && Object.assign({}, b)) : w.bar });
 }
 
 const speedOf = b => Math.hypot(b.vx, b.vy);
@@ -629,8 +627,8 @@ function explodeBall(w, b) {
 function stepWorld(w, dt) {
   const B = w.bodies;
   for (const b of B) {
-    const P = w.kz ? w.kz[b.x < FIELD.W / 2 ? 0 : 1] : w, fm = b.kind === 'cap' && b.ftr != null ? b.ftr : 1;   // fm: botas multitaco (1 = el campo le afecta del todo, 0 = nada)
-    let fd = w.xd * P.fdec * (P !== w ? w.fdec : 1); if (fm < 1) fd = 1 + (fd - 1) * fm;
+    const P = w.kz ? w.kz[b.x < FIELD.W / 2 ? 0 : 1] : w;
+    let fd = w.xd * P.fdec * (P !== w ? w.fdec : 1);
     if (b.kind === 'cap' && b.frozen && hierroOn(w, b)) { b.frozen = 0; if (b.mOrig) b.m = b.mOrig; }
     if (b.kind === 'cap' && !b.frozen && (b.abs.includes('iman') || (b.gkMag && w.playTeam != null && w.playTeam !== b.team))) {
       const n = b.gkMag || abCount(b.abs, 'iman'), R = 130 + 75 * (n - 1), F = 520 + 290 * (n - 1);   // más imanes: más radio y más fuerza
@@ -683,14 +681,14 @@ function stepWorld(w, dt) {
       const vx = b.vx * c - b.vy * s; b.vy = b.vx * s + b.vy * c; b.vx = vx;
     }
     if (moving) {
-      if (P.tilt) { b.vx += P.tilt.ax * dt * fm; b.vy += P.tilt.ay * dt * fm; }
-      if (P !== w && w.tilt) { b.vx += w.tilt.ax * dt * fm; b.vy += w.tilt.ay * dt * fm; }
-      if (P.pull) { const dx = FIELD.W / 2 - b.x, dy = FIELD.H / 2 - b.y, d = Math.hypot(dx, dy) || 1; b.vx += dx / d * P.pull * dt * fm; b.vy += dy / d * P.pull * dt * fm; }
-      if (w.pads && fm > 0) for (const z of w.pads) { const ca = Math.cos(z.ang), sa = Math.sin(z.ang), dx = b.x - z.x, dy = b.y - z.y; if (Math.abs(dx * ca + dy * sa) < z.hw && Math.abs(-dx * sa + dy * ca) < z.hh) { b.vx += ca * 3400 * dt * fm; b.vy += sa * 3400 * dt * fm; } }
+      if (P.tilt) { b.vx += P.tilt.ax * dt; b.vy += P.tilt.ay * dt; }
+      if (P !== w && w.tilt) { b.vx += w.tilt.ax * dt; b.vy += w.tilt.ay * dt; }
+      if (P.pull) { const dx = FIELD.W / 2 - b.x, dy = FIELD.H / 2 - b.y, d = Math.hypot(dx, dy) || 1; b.vx += dx / d * P.pull * dt; b.vy += dy / d * P.pull * dt; }
+      if (w.pads) for (const z of w.pads) { const ca = Math.cos(z.ang), sa = Math.sin(z.ang), dx = b.x - z.x, dy = b.y - z.y; if (Math.abs(dx * ca + dy * sa) < z.hw && Math.abs(-dx * sa + dy * ca) < z.hh) { b.vx += ca * 3400 * dt; b.vy += sa * 3400 * dt; } }
       if (w.zones) for (const z of w.zones) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { const sp0 = Math.hypot(b.vx, b.vy) || 1; b.vx += b.vx / sp0 * 640 * dt; b.vy += b.vy / sp0 * 640 * dt; } }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
-    if (w.tun && !(b.tcd > 0) && !(b.fall) && !(b.air > 0) && fm > 0) for (const t of w.tun) {   // túneles: lo que entra sale por el túnel enlazado con la misma velocidad
+    if (w.tun && !(b.tcd > 0) && !(b.fall) && !(b.air > 0)) for (const t of w.tun) {   // túneles: lo que entra sale por el túnel enlazado con la misma velocidad
       if (Math.hypot(b.x - t.x, b.y - t.y) < t.r * 0.72) {
         const o = w.tun[t.to], sp1 = Math.hypot(b.vx, b.vy), an = sp1 > 1 ? Math.atan2(b.vy, b.vx) : Math.random() * Math.PI * 2, spn = Math.max(sp1, 150);
         b.x = o.x + Math.cos(an) * (o.r + b.r + 8); b.y = o.y + Math.sin(an) * (o.r + b.r + 8); b.vx = Math.cos(an) * spn; b.vy = Math.sin(an) * spn; b.tcd = 0.45;
@@ -707,7 +705,7 @@ function stepWorld(w, dt) {
     }
     const sp = Math.hypot(b.vx, b.vy);
     if (sp > 0) {
-      let kf = 1; if (P.mud) for (const z of P.mud) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { kf = 1 + 4 * fm; break; } }
+      let kf = 1; if (P.mud) for (const z of P.mud) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { kf = 5; break; } }
       let vk = 0;
       if (P.pud && b.kind === 'ball') { for (const z of P.pud) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { kf = 5; vk = 7; b.wet = 1; break; } } if (b.wet > 0) b.wet = Math.max(0, b.wet - dt * 0.06); }   // charco: el balón se moja y frena
       let tg = 0; if (w.tall && b.kind === 'ball') for (const s of [0, 1]) if (w.tall[s]) { const left = physSide(w, s) === 0; if ((left ? b.x < 165 : b.x > FIELD.W - 165) && b.y > 125 && b.y < 515) tg = 2400; }   // césped alto: el balón se frena muchísimo en el área
@@ -806,10 +804,10 @@ function stepWorld(w, dt) {
             ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; w.events.push({ t: 'demonshot', x: ball.x, y: ball.y });
           }
           const nEf = abCount(cap.abs, 'efecto');   // efecto: el balón sale curvado hacia el lado donde lo golpea (leve / media / fuerte)
-          if (nEf && -vn > 60) { const pv = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], cr = (ball.x - cap.x) * pv[1] - (ball.y - cap.y) * pv[0]; ball.spin = (cr <= 0 ? 1 : -1) * [0.16, 0.3, 0.46][Math.min(3, nEf) - 1]; }
+          if (nEf && -vn > 60) { const pv = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], cr = (ball.x - cap.x) * pv[1] - (ball.y - cap.y) * pv[0]; ball.spin = (cap.efDir || (cr <= 0 ? 1 : -1)) * [0.2, 0.36, 0.52][Math.min(3, nEf) - 1]; }
           if (ball.btype === 'explosivo' && -vn > 30 && !(ball.boomT > 0)) {   // balón explosivo: cada toque lo carga; al tercero explota
             ball.boomN = (ball.boomN || 0) + 1;
-            if (ball.boomN >= 3) { ball.boomT = 0.5; w.events.push({ t: 'fuse', x: ball.x, y: ball.y }); } else w.events.push({ t: 'charge', x: ball.x, y: ball.y, n: ball.boomN });
+            if (ball.boomN >= 5) { ball.boomT = 0.5; w.events.push({ t: 'fuse', x: ball.x, y: ball.y }); } else w.events.push({ t: 'charge', x: ball.x, y: ball.y, n: ball.boomN });
           }
           if (w.elec && ball.el > 0.03) {   // balón cargado: lanza al jugador en dirección contraria según la carga que le quede
             const ex = cap.x - ball.x, ey = cap.y - ball.y, el = Math.hypot(ex, ey) || 1, F = 1250 * ball.el;
@@ -825,15 +823,17 @@ function stepWorld(w, dt) {
   if (!w.noGoal) w.ngOff = [false, false];
   if (w.noGoal) { if (!w.ngOff) w.ngOff = [false, false]; segs = segs.concat(w.lines.filter((_, i) => !w.ngOff[i] || (w.lock && w.lock[physSide(w, i)]))); }
   else if (w.lock && (w.lock[0] || w.lock[1])) segs = segs.concat(w.lock[physSide(w, 0)] ? [w.lines[0]] : [], w.lock[physSide(w, 1)] ? [w.lines[1]] : []);
+  if (w.cbar) for (const sd of [0, 1]) if (w.cbar[sd] > 0) { const L = w.lines[physSide(w, sd)]; if (L && !segs.includes(L)) segs = segs.concat([L]); }   // comodín Barrera: la barra del saque se queda en tu portería hasta que se rompa
   for (const b of B) {
     if (b.frozen || b.fall) { b.vx = b.vy = 0; continue; }
     const e = b.kind === 'ball' ? b.bounce : 0.75, pf = b.kind === 'ball' ? b.pf : 1.9;
     for (const s of segs) {
       const v = segCollide(b, s[0], s[1], s[2], s[3], e);
       if (v > 20 && b.kind === 'ball' && w.noGoal) { const li = w.lines.indexOf(s); if (li >= 0 && !w.ngOff[li]) { w.ngOff[li] = true; w.events.push({ t: 'barbreak', li, x: b.x, y: b.y }); } }   // la barra del saque aguanta un solo golpe del balón
+      if (v > 20 && b.kind === 'ball' && w.cbar) { const li = w.lines.indexOf(s); if (li >= 0) for (const sd of [0, 1]) if (w.cbar[sd] > 0 && physSide(w, sd) === li) { w.cbar[sd]--; if (w.cbar[sd] <= 0) w.events.push({ t: 'barbreak', li, x: b.x, y: b.y, card: 1 }); else w.events.push({ t: 'barhit2', li, x: b.x, y: b.y }); } }
       if (w.elec && v > 15) {   // bordes electrificados
         if (b.kind === 'ball') { b.el = 1; w.events.push({ t: 'zap', x: b.x, y: b.y, ball: 1 }); }
-        else if (!(b.ftr === 0)) { const sp0 = Math.hypot(b.vx, b.vy) || 1, Z = Math.min(1150, 520 + 1.1 * v) * (b.ftr == null ? 1 : b.ftr) + Math.min(v, 520) * (1 - (b.ftr == null ? 1 : b.ftr)); b.vx = b.vx / sp0 * Z; b.vy = b.vy / sp0 * Z; w.events.push({ t: 'zap', x: b.x, y: b.y }); }
+        else { const sp0 = Math.hypot(b.vx, b.vy) || 1, Z = Math.min(1150, 520 + 1.1 * v); b.vx = b.vx / sp0 * Z; b.vy = b.vy / sp0 * Z; w.events.push({ t: 'zap', x: b.x, y: b.y }); }
       }
       if (v > 120) {
         if (b.kind === 'ball') { b.chg = (b.chg || 0) + 1; b.vx *= 1.06; b.vy *= 1.06; }
@@ -860,7 +860,7 @@ function stepWorld(w, dt) {
       if (d < rr && d > 1e-6) {
         const nx = dx / d, ny = dy / d; b.x = p[0] + nx * rr; b.y = p[1] + ny * rr;
         const vn = b.vx * nx + b.vy * ny;
-        if (vn < 0) { const f = b.kind === 'ball' ? 2.6 : 1 + 0.8 * (b.ftr == null ? 1 : b.ftr); b.vx -= f * vn * nx; b.vy -= f * vn * ny; if (-vn > 80) w.events.push({ t: 'bump', v: -vn, x: p[0], y: p[1] }); }
+        if (vn < 0) { const f = b.kind === 'ball' ? 2.6 : 1.8; b.vx -= f * vn * nx; b.vy -= f * vn * ny; if (-vn > 80) w.events.push({ t: 'bump', v: -vn, x: p[0], y: p[1] }); }
         else if (Math.hypot(b.vx, b.vy) < 80) { b.vx += nx * 140; b.vy += ny * 140; }
       }
     }
@@ -1053,10 +1053,9 @@ function applyField(w, field) {
     }
   }
   if (field === 'pinball') { w.bumpers = [[300, 320, 26], [700, 320, 26], [500, 150, 26], [500, 490, 26]]; avoidBumpers(w); }
-  if (field === 'tuneles') {   // 4 túneles unidos por parejas; cada partido se enlazan de otra forma (diagonal, horizontal o vertical)
-    const P = [[300, 95], [700, 95], [300, 545], [700, 545]], L = pickOne([[3, 2, 1, 0], [1, 0, 3, 2], [2, 3, 0, 1]]);
-    w.tun = P.map((p, i) => ({ x: p[0], y: p[1], r: 30, to: L[i], c: 0 }));
-    w.tun.forEach((t, i) => { t.c = (i === 0 || i === w.tun[0].to) ? 0 : 1; });   // c: color de la pareja
+  if (field === 'tuneles') {   // 4 portales fijos: arriba azules, abajo naranjas; cada uno lleva al de la esquina opuesta (en diagonal)
+    const P = [[300, 95], [700, 95], [300, 545], [700, 545]], L = [3, 2, 1, 0];   // 0 arriba izq ↔ 3 abajo der · 1 arriba der ↔ 2 abajo izq
+    w.tun = P.map((p, i) => ({ x: p[0], y: p[1], r: 30, to: L[i], c: i < 2 ? 0 : 1 }));   // c: 0 azul · 1 naranja
     avoidList(w, w.tun.map(t => [t.x, t.y, t.r]));
   }
 }

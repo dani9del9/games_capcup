@@ -222,10 +222,10 @@ function drawBall0(ctx, b, shadow) {
     ctx.beginPath(); ctx.ellipse(x, y + r * 0.2, r * 0.13, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(255,140,190,.55)'; ctx.beginPath(); ctx.arc(x - r * 0.5, y + r * 0.02, r * 0.1, 0, Math.PI * 2); ctx.arc(x + r * 0.5, y + r * 0.02, r * 0.1, 0, Math.PI * 2); ctx.fill();
   } else if (bt === 'explosivo') {
-    // bomba: tres luces que se encienden con cada toque; con la mecha encendida parpadea en rojo
+    // bomba: cinco luces que se encienden con cada toque; con la mecha encendida parpadea en rojo
     const n = b.boomN || 0, fz = b.boomT > 0, tt = performance.now() / 1000, bl = fz ? 0.5 + 0.5 * Math.sin(tt * 28) : 0;
     if (fz) { ctx.fillStyle = 'rgba(255,60,30,' + (0.25 + 0.5 * bl).toFixed(2) + ')'; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
-    for (let k = 0; k < 3; k++) { ctx.fillStyle = fz ? (bl > 0.5 ? '#ff4a2a' : '#ffd23f') : k < n ? '#ff8a2a' : '#4a505c'; ctx.beginPath(); ctx.arc(x + (k - 1) * r * 0.5, y + r * 0.12, r * 0.17, 0, Math.PI * 2); ctx.fill(); }
+    for (let k = 0; k < 5; k++) { ctx.fillStyle = fz ? (bl > 0.5 ? '#ff4a2a' : '#ffd23f') : k < n ? '#ff8a2a' : '#4a505c'; ctx.beginPath(); ctx.arc(x + (k - 2) * r * 0.36, y + r * 0.12, r * 0.12, 0, Math.PI * 2); ctx.fill(); }
     ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = Math.max(1, r * 0.08); ctx.beginPath(); ctx.arc(x, y, r * 0.78, 0.4, 2.6); ctx.stroke();
   } else if (bt === 'venenosa') {
     ctx.fillStyle = '#1b0630'; ctx.font = '900 ' + Math.round(r * 1.25) + 'px "Segoe UI Emoji",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☠', x, y + 1);
@@ -474,7 +474,7 @@ function saveMatchSnap() {
   try {
     if (!M || !G || !M.run || M.S.so || M.so || M.over || M.pen || M.phase !== 'aim' || G.mode !== 'run' || G.debug || G.lab || G.inMatch || G.fromRoul || G.screen !== 'match') return;
     const o = { v: 1, t: Date.now(), round: G.round, enemy: G.enemy, S: M.S, score: M.score, turn: M.turn, rot: M.rot, shots: M.shots, extra: M.extra, goals: M.goals, sudden: M.sudden, free: M.free, skip: M.skip,
-      hands: M.hands, cash: M.cash, bonus: M.bonus, open: M.open, ngLeft: M.ngLeft, noGoal: M.w.noGoal, ngOff: M.w.ngOff, bodies: M.w.bodies.map(b => [b.id, b.x, b.y]) };
+      hands: M.hands, cash: M.cash, bonus: M.bonus, open: M.open, ngLeft: M.ngLeft, noGoal: M.w.noGoal, ngOff: M.w.ngOff, cbar: M.w.cbar, bodies: M.w.bodies.map(b => [b.id, b.x, b.y]) };
     localStorage.setItem(MATCH_KEY, JSON.stringify(o));
   } catch (e) { /* sin almacenamiento o lleno: no pasa nada */ }
 }
@@ -486,7 +486,7 @@ function resumeMatch(o) {
   beginMatch(S);
   Object.assign(M, { score: o.score, turn: o.turn, rot: o.rot, shots: o.shots, extra: o.extra, goals: o.goals, sudden: o.sudden, free: o.free, skip: o.skip, hands: o.hands, cash: o.cash, bonus: o.bonus, ngLeft: o.ngLeft });
   if (o.open) M.open = o.open;
-  M.w.noGoal = !!o.noGoal; if (o.ngOff) M.w.ngOff = o.ngOff;
+  M.w.noGoal = !!o.noGoal; if (o.ngOff) M.w.ngOff = o.ngOff; if (o.cbar) M.w.cbar = o.cbar;
   o.bodies.forEach(([id, x, y]) => { const b = M.w.bodies.find(q => q.id === id); if (b) { b.x = x; b.y = y; b.vx = b.vy = 0; if (b.hx == null) { b.hx = x; b.hy = y; } } });
   hudScore(); hudCap(); hudHand();
 }
@@ -494,11 +494,11 @@ window.addEventListener('pagehide', () => { try { saveMatchSnap(); } catch (e) {
 function loadRun() {
   try {
     // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador; Bulldozer y Corazón desaparecen
-    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"');
+    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"');
     if (/"HUN"/.test(raw)) return null;   // partida guardada con Hungría (ya no existe)
     const o = JSON.parse(raw); if (o && o.G && Array.isArray(o.G.cards)) o.G.cards = o.G.cards.filter(x => !x || !['onda', 'super', 'gdoble', 'gtriple', 'pase'].includes(x.k)).map(x => Object.assign(x, { lv: 1 }));
-    if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
-    if (o && o.G && o.G.shop && o.G.shop.items && o.G.shop.items.some(i => ['gdoble', 'gtriple', 'pase', 'multiporteros', 'freestyler', 'mecenas'].includes(i.key))) o.G.shop = null;
+    if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas', 'cambiante']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
+    if (o && o.G && o.G.shop && o.G.shop.items && o.G.shop.items.some(i => ['gdoble', 'gtriple', 'pase', 'multiporteros', 'freestyler', 'mecenas', 'cambiante'].includes(i.key))) o.G.shop = null;
     return o && o.v === 1 && o.G && o.G.caps ? o : null; } catch (e) { return null; }
 }
 function newRun(code, opts = {}) {
@@ -783,7 +783,7 @@ function cardLeft(c, side) {   // false = sin efecto pendiente · true = pendien
   if (k === 'congelar') { const l = M.w.bodies.filter(b => b.kind === 'cap' && b.team === o && b.frozen > 0).map(b => b.frozen); return l.length ? Math.max(...l) : false; }
   if (k === 'apagon') return n(M.cardBan, o);
   if (k === 'ginv') return !!(M.ng && M.ng.inv);
-  if (k === 'puertacerrada') return !!(M.w.bar && M.w.bar[side]);
+  if (k === 'puertacerrada') return !!(M.w.cbar && M.w.cbar[side] > 0);
   if (k === 'blindada') return !!(M.w.lock && M.w.lock[side]) && (M.lockPlays && M.lockPlays[side] > 0 ? M.lockPlays[side] : true);
   if (k === 'superestrella') return !!(M.star && M.star.team === side && M.star.left > 0);
   if (k === 'penalti') return !!M.penAward;
@@ -899,7 +899,7 @@ function runCard0(side, idx, tg, announced) {
   else if (k === 'doble') { M.extra[side] += lv === 3 ? 2 : 1; if (lv >= 2) M.immune[side] = true; }
   else if (k === 'triple') { M.extra[side] += lv === 3 ? 3 : 2; if (lv >= 2) M.immune[side] = true; }
   else if (k === 'blindada') { w.lock[side] = true; M.lockPlays[side] = lv; }
-  else if (k === 'puertacerrada') { w.bar = w.bar || [null, null]; const hp = [3, 4, 5][lv - 1]; w.bar[side] = { hp, max: hp, hit: 0 }; barGeom(w, side, w.bar[side]); fx.shake = 0.2; banner('🧱 BARRERA', 'Barrera roja delante de tu portería: dura hasta que el rival la rompa', 1700); logEv('🧱', 'Barrera roja: aguanta ' + hp + ' golpes'); }
+  else if (k === 'puertacerrada') { w.cbar = w.cbar || [0, 0]; w.cbar[side] = lv; fx.shake = 0.2; banner('🧱 BARRERA', 'Barrera roja en tu portería hasta que se rompa', 1700); logEv('🧱', 'Barrera roja en la portería: aguanta ' + lv + (lv > 1 ? ' toques' : ' toque')); }
   else if (k === 'silbato') M.skip[opp] += lv === 3 ? 2 : 1;
   else if (k === 'invertir') M.invert[opp] += lv;
   else if (k === 'var') { clearField(w); M.S.field = 'normal'; pitchKey = ''; if (lv >= 2) M.score[opp] = Math.max(0, M.score[opp] - (lv - 1)); }
@@ -1074,6 +1074,7 @@ function onMove(e) {
   }
   capTip(e);
   const p = pointerField(e); M.ptr = p;
+  { const fe = document.getElementById('hud-fx'); if (fe) { const r = fe.getBoundingClientRect(); fe.classList.toggle('peek', !M.drag && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && !(canShoot() && M.w.bodies.some(b => b.kind === 'cap' && b.team === M.turn && Math.hypot(b.x - p.x, b.y - p.y) < b.r + 12))); } }
   if (M.drag) updateAim();
   else {
     let h = null;
@@ -1303,7 +1304,6 @@ function nextTurn() {
   if (pt != null && M.cardBan && M.cardBan[pt] > 0) { M.cardBan[pt]--; if (!M.cardBan[pt]) { logEv('🔌', 'Vuelven los comodines de ' + tn(M.codes[pt])); hudHand(); } }
   for (const s of [0, 1]) if (pt === 1 - s && M.lockPlays[s] > 0) { M.lockPlays[s]--; if (!M.lockPlays[s]) M.w.lock[s] = false; }
   tickBuffs();
-  if ((pk(0, 'cambiante') || pk(1, 'cambiante')) && !M.so && !M.over) M.w.balls.forEach(b => { const t = pick(['normal', ...BALL_KEYS].filter(x => x !== (b.btype || 'normal'))); morphBall(b, t); fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.2 }); fx.pops.push({ x: b.x, y: b.y - 34, txt: '🔀 ' + BALLS[t].icon + ' ' + BALLS[t].n, t: 0, col: '#ffd166', big: 0.9 }); });   // reliquia Balón cambiante
   if (pt != null) M.w.bodies.forEach(b => { if (b.kind === 'cap' && b.poison && b.team === pt && b.poisonT != null && --b.poisonT <= 0) { b.poison = false; b.poisonT = null; fx.pops.push({ x: b.x, y: b.y - 44, txt: '✔ RECUPERADO', t: 0, col: '#9dff8a', big: 1 }); } });   // el veneno dura 2 turnos
   if (M.sent && M.sent.length) M.sent = M.sent.filter(x => { if (pt !== x.team) return true; if (--x.left > 0) return true; returnSent(x); return false; });
   if (pt === 1) M.w.bodies.forEach(b => { if (b.frozen) { b.frozen--; if (!b.frozen) { b.m = b.mOrig; fx.pops.push({ x: b.x, y: b.y - 40, txt: '¡DESCONGELADA!', t: 0, col: '#ffd166', big: 0.9 }); } } });
@@ -1923,7 +1923,7 @@ function update(dt) {
       else if (e.t === 'shock') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.8 }); fx.rings.push({ x: e.x, y: e.y, t: -0.08, v: 1.2 }); fx.shake = Math.max(fx.shake || 0, 0.15); }
       else if (e.t === 'freeze') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 44, txt: '❄ ¡CONGELADA!', t: 0, col: '#bff2ff', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.1 }); hudCap(); hudHand(); }
       else if (e.t === 'ghost') { fx.pops.push({ x: e.x, y: e.y - 34, txt: '👻', t: 0, col: '#e6dcff', big: 0.9 }); }
-      else if (e.t === 'charge') { sfx.post(); fx.pops.push({ x: e.x, y: e.y - 30, txt: '💣 ' + e.n + '/3', t: 0, col: '#ffb27a', big: 0.9 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.9 }); }
+      else if (e.t === 'charge') { sfx.post(); fx.pops.push({ x: e.x, y: e.y - 30, txt: '💣 ' + e.n + '/5', t: 0, col: '#ffb27a', big: 0.9 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.9 }); }
       else if (e.t === 'fuse') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 36, txt: '💣 ¡MECHA ENCENDIDA!', t: 0, col: '#ff6a4a', big: 1.2 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.2 }); }
       else if (e.t === 'bomb') { sfx.stomp(1); fx.shake = 0.8; for (let i = 0; i < 3; i++) fx.rings.push({ x: e.x, y: e.y, t: -i * 0.07, v: 2 + i * 0.7 }); for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, v = 100 + Math.random() * 300; fx.dust.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.5, r: 4 + Math.random() * 6 }); } fx.pops.push({ x: e.x, y: e.y - 40, txt: '💥 ¡BOOM!', t: 0, col: '#ffd166', big: 1.5 }); }
       else if (e.t === 'tunnel') { sfx.zap(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.9 }); fx.rings.push({ x: e.x2, y: e.y2, t: 0.05, v: 1.1 }); }
@@ -2155,7 +2155,7 @@ function doStomp() {
     if (b.frozen || b.rockFix) return;
     let dx = b.x - sp.x, dy = b.y - sp.y, d = Math.hypot(dx, dy);
     if (d > R + b.r) return; if (d < 1) { const a = Math.random() * 6.28; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
-    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 760 : 560) * (0.35 + 0.65 * f) * (b.kind === 'cap' && b.ftr != null ? b.ftr : 1);
+    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 760 : 560) * (0.35 + 0.65 * f);
     b.vx += dx / d * dv; b.vy += dy / d * dv;
   });
   (M.prints = M.prints || []).push({ x: sp.x, y: sp.y, rot: sp.rot }); if (M.prints.length > 4) M.prints.shift();
@@ -2310,11 +2310,12 @@ function drawField(w) {
   const t = performance.now() / 1000;
   { const on = !!(w.noGoal && w.ngOff && !(w.ngOff[0] && w.ngOff[1])); if (document.body.classList.contains('ng-on') !== on) document.body.classList.toggle('ng-on', on); }
   if (w.tall) for (const s of [0, 1]) if (w.tall[s]) { const left = physSide(w, s) === 0; cx.save(); cx.fillStyle = 'rgba(30,110,40,.38)'; cx.fillRect(left ? 0 : FIELD.W - 165, 125, 165, 390); cx.restore(); }
-  if (w.noGoal || w.lock[0] || w.lock[1]) {
+  if (w.noGoal || w.lock[0] || w.lock[1] || (w.cbar && (w.cbar[0] > 0 || w.cbar[1] > 0))) {
     const g = w.geo;
     [[0, g.lt, g.lb], [FIELD.W, g.rt, g.rb]].forEach(([x, a, b], gi) => {
-      if (!w.noGoal && !w.lock[gi]) return;
-      if (w.noGoal && w.ngOff && w.ngOff[gi] && !w.lock[gi]) return;
+      const cbOn = !!(w.cbar && w.cbar[physSide(w, gi)] > 0);
+      if (!w.noGoal && !w.lock[gi] && !cbOn) return;
+      if (!cbOn && w.noGoal && w.ngOff && w.ngOff[gi] && !w.lock[gi]) return;
       cx.save(); cx.lineCap = 'round'; cx.lineWidth = w.noGoal ? 10 : 7; cx.strokeStyle = `rgba(255,77,109,${0.7 + 0.3 * Math.sin(t * 6)})`; cx.shadowColor = '#ff4d6d'; cx.shadowBlur = 20;
       cx.beginPath(); cx.moveTo(x, a); cx.lineTo(x, b); cx.stroke(); cx.restore();
     });
@@ -2353,7 +2354,7 @@ function drawFieldFx(w, t) {
     if (fx.bolts) { fx.bolts = fx.bolts.filter(z => (z.t += 0.05) < 1); fx.bolts.forEach(z => { cx.strokeStyle = 'rgba(255,255,255,' + (1 - z.t).toFixed(2) + ')'; cx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, l = 26 + Math.random() * 26; boltPath(cx, z.x, z.y, z.x + Math.cos(a) * l, z.y + Math.sin(a) * l, 4, 14); } }); }
     cx.restore();
   }
-  if (w.tun) {   // túneles: parejas enlazadas (color cian / naranja); línea tenue entre los dos extremos
+  if (w.tun) {   // portales: arriba azules, abajo naranjas; línea tenue entre cada pareja diagonal
     w.tun.forEach((tn, i) => { if (tn.to < i) return; const o = w.tun[tn.to]; cx.save(); cx.setLineDash([8, 12]); cx.lineDashOffset = -t * 20; cx.lineWidth = 2; cx.strokeStyle = tn.c ? 'rgba(255,160,70,.2)' : 'rgba(90,210,255,.2)'; cx.beginPath(); cx.moveTo(tn.x, tn.y); cx.lineTo(o.x, o.y); cx.stroke(); cx.restore(); });
     w.tun.forEach(tn => {
       const c0 = tn.c ? '#ffb04a' : '#5ad8ff', c1 = tn.c ? '#ff7a1a' : '#2a8cff', dir = tn.c ? -1 : 1;
@@ -2573,7 +2574,7 @@ function fxList() {
     if (M.rush && M.rush[t]) st.push('🔥 ' + nm + 'arreón final (últimos ' + M.rush[t] + ' turnos ×2)');
     if (t === 0 && M.ng) st.push(M.ng.inv ? '🔄 GOL INVERTIDO: el próximo gol cuenta para el otro equipo' + (M.ng.mul > 1 ? ' (×' + M.ng.mul + ')' : '') : '🎲 PRÓXIMO GOL ×' + M.ng.mul);
     if (M.gold[t] && M.gold[t].left > 0) st.push((M.gold[t].mul >= 3 ? '🌟 ' + nm + 'GOL DE ORO: el próximo gol vale ×3' : '🥈 ' + nm + 'GOL DE PLATA: el próximo gol vale ×2'));
-    if (M.w.bar && M.w.bar[t]) st.push('🧱 ' + nm + 'barrera roja (aguanta ' + M.w.bar[t].hp + ' golpe' + (M.w.bar[t].hp > 1 ? 's' : '') + ')');
+    if (M.w.cbar && M.w.cbar[t] > 0) st.push('🧱 ' + nm + 'barrera roja (aguanta ' + M.w.cbar[t] + ' toque' + (M.w.cbar[t] > 1 ? 's' : '') + ')');
     if (M.gw[t] < FIELD.gw - 1) st.push('🥅 ' + nm + 'mini portería');
   }
   (M.sent || []).forEach(x => st.push('🟨 ' + (x.team === 0 ? '' : 'Rival: ') + x.b.name + ' expulsado ×' + x.left));
@@ -2615,6 +2616,7 @@ function hudCap() {
   el.innerHTML = `<div class="cc-head"><b>${c.name}${c.captain ? ' <span class="capt">C</span>' : ''} <span class="gold">${'★'.repeat(c.stars || 1)}</span></b><em>${R.n}</em><span class="shirt">#${c.num}</span></div>
     <div class="cc-abs">${[...new Set(c.abs)].map(k => `<span class="cc-ab" title="${ABILITIES[k].d}"><i>${ABILITIES[k].icon}</i>${ABILITIES[k].n}${abCount(c.abs, k) > 1 ? ' ×' + abCount(c.abs, k) : ''}</span>`).join('')}</div>
     ${STAT_KEYS.map(k => `<div class="cc-row"><span>${STATS[k].icon} ${k}</span><div class="bar"><i style="width:${Math.min(100, st[k] / 12 * 100)}%"></i></div><b class="sv sv${svc(st[k])}">${Math.round(st[k] - ibSum(c.ib, k))}${ibChips(c.ib, k)}${c.actB && c.actB[k] ? `<small class="actb ${c.actB[k] < 0 ? 'neg' : ''}">${c.actB[k] > 0 ? '+' : '−'}${Math.abs(c.actB[k]).toFixed(1)}</small>` : ''}${c.psn && c.psn[k] ? `<small class="actb neg">−${c.psn[k]}</small>` : ''}</b></div>`).join('')}
+    ${abCount(c.abs, 'efecto') ? `<button class="btn mini ef-btn" data-a="efdir">🌀 Efecto: ${c.efDir === -1 ? '↺ izquierda' : c.efDir === 1 ? '↻ derecha' : 'automático'} · rueda del ratón</button>` : ''}
     ${statusHTML()}`;
 }
 function hudPerks() {
@@ -3211,6 +3213,7 @@ function statUp(i, k) {
 }
 
 const ACTIONS = {
+  efdir() { const c = M && M.sel != null ? capById(M.sel) : null; if (!c || !abCount(c.abs, 'efecto')) return; c.efDir = c.efDir === 0 || c.efDir == null ? -1 : c.efDir === -1 ? 1 : 0; sfx.click(); hudCap(); if (M.drag) updateAim(); },
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
     if (b && b.dataset.run === '1' && !b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = '¿Salir? Podrás pulsar CONTINUAR'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = '⌂ MENÚ'; } }, 2800); sfx.click(); return; }
@@ -3383,6 +3386,7 @@ function boot() {
   cv = $('#cv'); cx = cv.getContext('2d');
   preloadFlags();
   window.addEventListener('resize', resize);
+  cv.addEventListener('wheel', e => { if (M && G.screen === 'match' && M.sel != null && canShoot()) { const c = capById(M.sel); if (c && c.team === M.turn && abCount(c.abs, 'efecto')) { e.preventDefault(); ACTIONS.efdir(); } } }, { passive: false });
   cv.addEventListener('pointerdown', onDown);
   cv.addEventListener('pointermove', onMove);
   cv.addEventListener('contextmenu', e => { e.preventDefault(); cancelAim(); });
