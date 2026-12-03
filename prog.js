@@ -187,8 +187,13 @@ function progFlush() {
   const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'unlock';
   ov.innerHTML = `<div class="ul-box"><div class="ul-spark"></div><h2>🔓 ¡DESBLOQUEADO${list.length > 1 ? 'S' : ''}!</h2>
     <div class="ul-gain">${chd.length ? '🎯 Reto completado: <b>' + chd.join(' · ') + '</b><br>' : ''}${gain ? '⭐ +' + gain + ' puntos · total <b>' + PROG.pts + '</b>' : ''}</div>
-    <div class="ul-grid">${list.map((e, i) => { const f = progInfo(e.t, e.k); return `<div class="ul-tile" style="--d:${0.25 + i * 0.35}s"><div class="ul-q">?</div><div class="ul-rev"><div class="ul-ico">${f.flag ? flagSVG(f.flag) : f.ico}</div><b>${f.n}</b><small>${PROG_CAT[e.t][0]} ${PROG_CAT[e.t][1]}</small></div></div>`; }).join('')}</div>
-    <button class="btn big" data-a="unlockok">¡GENIAL!</button></div>`;
+    <div class="ul-grid">${list.map((e, i) => { const f = progInfo(e.t, e.k); return `<div class="ul-tile" data-tip="${encodeURIComponent((f.d || ''))}" data-tn="${encodeURIComponent(f.n)}" data-ti="${encodeURIComponent(PROG_CAT[e.t][0] + ' ' + PROG_CAT[e.t][1])}" style="--d:${0.25 + i * 0.35}s"><div class="ul-q">?</div><div class="ul-rev"><div class="ul-ico">${f.flag ? flagSVG(f.flag) : f.ico}</div><b>${f.n}</b><small>${PROG_CAT[e.t][0]} ${PROG_CAT[e.t][1]}</small></div></div>`; }).join('')}</div>
+    <button class="btn big" data-a="unlockok">¡GENIAL!</button></div><div id="ul-tip" class="hidden"></div>`;
   document.body.appendChild(ov);
+  { const tp = ov.querySelector('#ul-tip'); ov.querySelectorAll('.ul-tile').forEach(t => {
+    t.addEventListener('mouseenter', () => { const d = decodeURIComponent(t.dataset.tip); tp.innerHTML = '<small>' + decodeURIComponent(t.dataset.ti) + '</small><b>' + decodeURIComponent(t.dataset.tn) + '</b>' + (d ? '<span>' + d + '</span>' : ''); tp.classList.remove('hidden'); });
+    t.addEventListener('mousemove', e => { const w = tp.offsetWidth, h = tp.offsetHeight; tp.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, e.clientX - w / 2)) + 'px'; tp.style.top = Math.max(8, e.clientY - h - 16 < 8 ? e.clientY + 22 : e.clientY - h - 16) + 'px'; });
+    t.addEventListener('mouseleave', () => tp.classList.add('hidden'));
+  }); }
   try { sfx.win(); setTimeout(() => sfx.combo(4), 400); } catch (e) { /* nada */ }
 }

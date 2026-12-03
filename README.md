@@ -367,4 +367,9 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Botas multitaco y reliquia Balón cambiante eliminadas (partidas guardadas ajustadas); comodín Barrera = barrera del saque en tu portería hasta romperse (1/2/3 toques); lista de efectos ya no bloquea a los jugadores; Efecto se controla con el ratón (rueda o botón: ↺ / ↻ / automático).
 - Item Efecto eliminado y sustituido por Globo 🎈: el balón que golpea sale por arriba como el balón de playa (salto 0,2 / 0,4 / 0,6 s con 1/2/3 ítems, solo si el balón sale con fuerza suficiente); partidas guardadas ajustadas.
 - Celebración: si el último en tocar el balón es del equipo que marca, el gol de un tiro rival se muestra como «GOL A LA CONTRA» y no «GOL EN PROPIA».
-- Tooltip con la versión (APP_VERSION en game.js, ahora 2026.12.03-1) al pasar el ratón por el título de la portada.
+- Tooltip con la versión (APP_VERSION en game.js, ahora 2026.12.03-6) al pasar el ratón por el título de la portada.
+- Portería blindada dura los siguientes 1/2/3 goles (no turnos); Campo inclinado = viento con nivel 1/2/3 (60/30/10%, más alto empuja más); los jugadores de más de 3 de peso no se mueven con el viento.
+- Botones de la pantalla de resultado: se ensanchan según el texto (SIGUIENTE PARTIDO ya no se sale del botón).
+- Apagón: el rival no puede usar comodines el resto del partido; efectos eléctricos del balón rediseñados (halo suave, dos arcos finos que giran y un anillo al zap, sin rayos aleatorios ni temblor).
+- Pantalla de desbloqueos: más aire entre elementos y tooltip al pasar el ratón por cada desbloqueado con la explicación de la carta.
+- Aliento helado: solo congela el jugador que tira al chocar con un rival, no cuando lo golpean de rebote.

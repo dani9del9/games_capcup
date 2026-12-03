@@ -137,7 +137,7 @@ const ABILITIES = {
   goat:        { n: 'GOAT',         icon: '🐐', price: 14, d: 'Un 10% de probabilidad de jugar el partido con todo a 12. Con 2 copias, 30%; con 3, 50% y el balón siempre va a portería.' },
   fantasma:    { n: 'Fantasma',     icon: '👻', price: 10, d: 'Su tiro atraviesa jugadores (de cualquier equipo): 1 jugador con 1 copia, 2 con 2 copias y 3 con 3.' },
   ondaexp:     { n: 'Onda expansiva', icon: '💥', price: 9, d: 'Al tirar, empuja a los jugadores cercanos. Radio pequeño con 1 copia, medio con 2 y grande con 3.' },
-  aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si choca con un rival puede congelarlo durante un turno: 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
+  aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si es el jugador que tira y choca con un rival, puede congelarlo durante un turno (no de rebote): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   especialista:{ n: 'Especialista', icon: '🏅', price: 8, d: 'En los penaltis que lanza, la zona verde es más ancha: +20% con 1 copia, +40% con 2 y +60% con 3.' },
   globo:       { n: 'Globo',        icon: '🎈', price: 8, d: 'El balón que golpea sale por arriba, como el balón de playa, y no choca con jugadores mientras vuela: salto corto con 1 copia, medio con 2 y largo con 3 (solo si el balón sale con fuerza).' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
@@ -207,7 +207,7 @@ const FIELDS = {
   hielo:   { n: 'Campo de hielo', icon: '🧊', d: 'Superficie helada: jugadores y balón deslizan mucho más.' },
   barro:   { n: 'Campo de barro', icon: '🟤', d: 'Todo frena antes y los charcos detienen casi por completo.' },
   pinball: { n: 'Pinball',        icon: '🎰', d: 'Bumpers que lanzan a jugadores y balones.' },
-  tilt:    { n: 'Campo inclinado', icon: '🌊', d: 'El campo se inclina y cambia de sentido cada turno.' },
+  tilt:    { n: 'Campo inclinado', icon: '🌊', d: 'Sopla el viento y cambia de sentido cada turno, con nivel 1, 2 o 3 (cuanto más alto, menos probable y más empuja). No mueve a los jugadores de más de 3 de peso.' },
   iman:    { n: 'Agujero central', icon: '🌀', d: 'Una fuerza gravitatoria atrae todo hacia el centro.' },
   espacio: { n: 'Espacio', icon: '🪐', d: 'Gravedad inversa: todo es repelido desde el centro y flota.' },
   playa:   { n: 'Playa', icon: '🏖️', d: 'Arena que frena un poco, con sombrillas que tapan lo que haya debajo. Cada 3 jugadas una gaviota se lleva el balón al centro.' },
@@ -554,8 +554,8 @@ function makeWorld(defs0, defs1, opts = {}) {
 }
 function clearField(w) { if (w.dream) { w.dream = false; w.goff = null; setGoalWidths(w, w.gwL, w.gwR); } w.dark = false; w.kz = null; w.kplays = 0; w.mud = null; w.pud = null; w.rain = false; w.fog = false; w.umb = null; w.tun = null; w.pockets = null; w.pads = null; w.elec = false; w.jura = false; w.tilt = null; w.zones = null; w.bumpers = null; w.pull = 0; w.fdec = 1; w.field = 'normal'; }
 function newTilt(w) {
-  const a = Math.random() * Math.PI * 2;
-  w.tilt = { ax: Math.cos(a) * 100, ay: Math.sin(a) * 100, ang: a };
+  const a = Math.random() * Math.PI * 2, r = Math.random(), lv = r < 0.6 ? 1 : r < 0.9 ? 2 : 3, m = [60, 110, 180][lv - 1];   // viento: nivel 1 (60%), 2 (30%) o 3 (10%); más alto, empuja más
+  w.tilt = { ax: Math.cos(a) * m, ay: Math.sin(a) * m, ang: a, lv };
 }
 function resetKickoff(w) {
   w.xd = 1;
@@ -604,9 +604,9 @@ function ghostPass(w, c, o) {
 }
 /* aliento helado y picadura: al chocar con un rival, probabilidad de congelarlo o envenenarlo */
 function capHitFx(w, c, o) {
-  const nA = abCount(c.abs, 'aliento'), nP = abCount(c.abs, 'picadura'); if (!nA && !nP) return;
+  const nA = abCount(c.abs, 'aliento'), nP = abCount(c.abs, 'picadura'); if (!nA && !nP) return;   // aliento: solo congela el jugador que tira (no de rebote)
   const pt = w.playTeam != null ? w.playTeam : 1 - o.team;
-  if (nA && !o.frozen && !hierroOn(w, o) && Math.random() < [0.25, 0.5, 1][Math.min(3, nA) - 1]) {
+  if (nA && (c.id === w.shooterId || c.shotNow) && !o.frozen && !hierroOn(w, o) && Math.random() < [0.25, 0.5, 1][Math.min(3, nA) - 1]) {
     o.frozen = o.team === 0 ? (pt === 0 ? 3 : 2) : (pt === 1 ? 2 : 1);   // un turno propio sin poder tirar (el recuento de turnos congelados depende de quién juega)
     o.mOrig = o.m; o.m = 1e6; o.vx = o.vy = 0; w.events.push({ t: 'freeze', x: o.x, y: o.y, id: o.id });
   }
@@ -672,7 +672,7 @@ function stepWorld(w, dt) {
       }
       continue;
     }
-    const windy = w.windCaps && w.tilt && b.kind === 'cap' && b.wt < 4;   // viento: los jugadores ligeros (peso < 4) se mueven con él, incluso parados
+    const windy = w.windCaps && w.tilt && b.kind === 'cap' && b.wt <= 3;   // viento: los jugadores ligeros (peso < 4) se mueven con él, incluso parados
     if (windy) { const sp2 = 34 + (4 - b.wt) * 14, al = Math.hypot(w.tilt.ax, w.tilt.ay) || 1; b.x += w.tilt.ax / al * sp2 * dt; b.y += w.tilt.ay / al * sp2 * dt; }   // deriva constante: más ligero, más rápido
     const moving = b.vx || b.vy;
     if (b.btype === 'loca' && moving) { b.ct -= dt; if (b.ct <= 0) { b.ct = 0.3 + Math.random() * 0.4; b.spin = (Math.random() - 0.5) * 6; } }
@@ -682,8 +682,10 @@ function stepWorld(w, dt) {
       const vx = b.vx * c - b.vy * s; b.vy = b.vx * s + b.vy * c; b.vx = vx;
     }
     if (moving) {
-      if (P.tilt) { b.vx += P.tilt.ax * dt; b.vy += P.tilt.ay * dt; }
-      if (P !== w && w.tilt) { b.vx += w.tilt.ax * dt; b.vy += w.tilt.ay * dt; }
+      if (b.kind !== 'cap' || b.wt <= 3) {   // los jugadores de más de 3 de peso no se mueven con el viento
+        if (P.tilt) { b.vx += P.tilt.ax * dt; b.vy += P.tilt.ay * dt; }
+        if (P !== w && w.tilt) { b.vx += w.tilt.ax * dt; b.vy += w.tilt.ay * dt; }
+      }
       if (P.pull) { const dx = FIELD.W / 2 - b.x, dy = FIELD.H / 2 - b.y, d = Math.hypot(dx, dy) || 1; b.vx += dx / d * P.pull * dt; b.vy += dy / d * P.pull * dt; }
       if (w.pads) for (const z of w.pads) { const ca = Math.cos(z.ang), sa = Math.sin(z.ang), dx = b.x - z.x, dy = b.y - z.y; if (Math.abs(dx * ca + dy * sa) < z.hw && Math.abs(-dx * sa + dy * ca) < z.hh) { b.vx += ca * 3400 * dt; b.vy += sa * 3400 * dt; } }
       if (w.zones) for (const z of w.zones) { const dx = b.x - z.x, dy = b.y - z.y; if (dx * dx + dy * dy < z.r * z.r) { const sp0 = Math.hypot(b.vx, b.vy) || 1; b.vx += b.vx / sp0 * 640 * dt; b.vy += b.vy / sp0 * 640 * dt; } }

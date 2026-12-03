@@ -975,7 +975,7 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 /* botones de resultado: todos del mismo tamaño */
 .res-btns .btn{min-width:clamp(150px,15vw,200px);font:800 19px "Segoe UI",Arial!important;letter-spacing:.04em!important;padding:14px 20px!important;border-radius:14px!important;animation:none!important;text-align:center;justify-content:center}
 
-.res-btns .btn{width:clamp(150px,15vw,200px)!important;min-width:0!important;height:56px!important;box-sizing:border-box!important;border-width:0!important;padding:0 12px!important;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.res-btns .btn{width:auto!important;min-width:clamp(150px,15vw,200px)!important;height:56px!important;box-sizing:border-box!important;border-width:0!important;padding:0 26px!important;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .lg-nsel{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0;font:800 15px "Segoe UI",Arial;color:#ffd166}
 .lg-table{overflow-y:auto;min-height:0}
 .lg-table.dense{justify-content:flex-start;gap:0}
@@ -995,10 +995,11 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 .ma-box{text-align:center;max-width:900px;padding:20px}.ma-box h2{font-size:clamp(24px,5vh,42px);margin-bottom:16px}
 .ma-box .btn.huge{display:flex;flex-direction:column;gap:6px;max-width:400px;margin:8px;font-size:clamp(20px,3.6vh,32px);white-space:normal}.ma-box .btn small{font-size:clamp(12px,2vh,16px);font-weight:600;opacity:.85}
 #unlock{z-index:9500;background:rgba(5,8,16,.9)}
-.ul-box{position:relative;text-align:center;max-width:94vw;max-height:94vh;overflow:auto;padding:16px 22px}
+.ul-box{position:relative;text-align:center;max-width:94vw;max-height:94vh;overflow:auto;padding:30px 34px}
 .ul-box h2{font-size:clamp(28px,6vh,52px);color:#ffd23f;text-shadow:0 0 18px rgba(255,210,63,.7);animation:ulpop .5s ease-out}
-.ul-gain{font-size:clamp(14px,2.6vh,22px);margin:4px 0 12px;opacity:.9}
-.ul-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:14px}
+.ul-gain{font-size:clamp(14px,2.6vh,22px);margin:14px 0 28px;line-height:1.7;opacity:.9}
+.ul-grid{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-bottom:30px}.ul-tile{cursor:help}
+#ul-tip{position:fixed;z-index:9600;max-width:300px;display:flex;flex-direction:column;gap:5px;text-align:left;pointer-events:none;background:rgba(10,16,30,.97);border:2px solid #ffd23f;border-radius:12px;padding:10px 14px;box-shadow:0 8px 26px rgba(0,0,0,.6);font:600 15px "Segoe UI",Arial;color:#e8f0ff}#ul-tip small{color:#ffd23f;letter-spacing:.1em;font-weight:800}#ul-tip b{font-size:17px}#ul-tip.hidden{display:none}
 .ul-tile{position:relative;width:clamp(110px,18vw,170px);height:clamp(120px,22vh,170px);perspective:600px}
 .ul-q,.ul-rev{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;backface-visibility:hidden}
 .ul-q{background:#1a2238;border:2px solid #ffd23f;font-size:clamp(40px,8vh,70px);font-weight:900;color:#ffd23f;animation:ulq var(--d) linear both}

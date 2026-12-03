@@ -781,7 +781,7 @@ function cardLeft(c, side) {   // false = sin efecto pendiente · true = pendien
   if (k === 'oro' || k === 'plata') return !!(M.gold[side] && M.gold[side].left > 0);
   if (k === 'amarilla') { const l = (M.sent || []).filter(s => s.team === o).map(s => s.left); return l.length ? Math.max(...l) : false; }
   if (k === 'congelar') { const l = M.w.bodies.filter(b => b.kind === 'cap' && b.team === o && b.frozen > 0).map(b => b.frozen); return l.length ? Math.max(...l) : false; }
-  if (k === 'apagon') return n(M.cardBan, o);
+  if (k === 'apagon') { const v = n(M.cardBan, o); return v > 100 ? true : v; }
   if (k === 'ginv') return !!(M.ng && M.ng.inv);
   if (k === 'puertacerrada') return !!(M.w.cbar && M.w.cbar[side] > 0);
   if (k === 'blindada') return !!(M.w.lock && M.w.lock[side]) && (M.lockPlays && M.lockPlays[side] > 0 ? M.lockPlays[side] : true);
@@ -942,7 +942,7 @@ function runCard0(side, idx, tg, announced) {
     c.steal = null; if (lv === 2) M.extra[side] += 1;
     fx.shake = 0.25; banner('🦹 ' + (got.length ? 'ROBAS: ' + got.join(' + ').toUpperCase() : 'EL RIVAL NO TENÍA COMODINES'), got.length ? 'El comodín pasa a la mano' : 'No había nada que robar', 1800); logEv('🦹', got.length ? 'Roba: ' + got.join(', ') : 'No había comodines que robar'); hudHand();
   }
-  else if (k === 'apagon') { M.cardBan = M.cardBan || [0, 0]; M.cardBan[opp] = Math.max(M.cardBan[opp], lv + 1); fx.shake = 0.25; banner('🚫 APAGÓN', 'El rival no puede usar comodines ' + (lv + 1) + ' turnos', 1800); logEv('🚫', 'Apagón: ' + (lv + 1) + ' turnos sin comodines para el rival'); hudHand(); }
+  else if (k === 'apagon') { M.cardBan = M.cardBan || [0, 0]; M.cardBan[opp] = 999; fx.shake = 0.25; banner('🚫 APAGÓN', 'El rival no puede usar comodines el resto del partido', 1800); logEv('🚫', 'Apagón: el rival no puede usar comodines el resto del partido'); hudHand(); }
   else if (k === 'soborno') {
     if (tg.role === 'POR') { toast('El portero no se deja sobornar'); M.hands[side][idx].used = false; return; }
     tg.origTeam = tg.team; tg.team = side; M.sel = tg.id; M.extra[side] += lv - 1;
@@ -1302,7 +1302,6 @@ function nextTurn() {
   if (pt != null && M.blind && M.blind[pt] > 0) M.blind[pt]--;
   hudHand();
   if (pt != null && M.cardBan && M.cardBan[pt] > 0) { M.cardBan[pt]--; if (!M.cardBan[pt]) { logEv('🔌', 'Vuelven los comodines de ' + tn(M.codes[pt])); hudHand(); } }
-  for (const s of [0, 1]) if (pt === 1 - s && M.lockPlays[s] > 0) { M.lockPlays[s]--; if (!M.lockPlays[s]) M.w.lock[s] = false; }
   tickBuffs();
   if (pt != null) M.w.bodies.forEach(b => { if (b.kind === 'cap' && b.poison && b.team === pt && b.poisonT != null && --b.poisonT <= 0) { b.poison = false; b.poisonT = null; fx.pops.push({ x: b.x, y: b.y - 44, txt: '✔ RECUPERADO', t: 0, col: '#9dff8a', big: 1 }); } });   // el veneno dura 2 turnos
   if (M.sent && M.sent.length) M.sent = M.sent.filter(x => { if (pt !== x.team) return true; if (--x.left > 0) return true; returnSent(x); return false; });
@@ -1553,21 +1552,21 @@ function goalScored() {
   const g = M.w.goal; let s = g.scorer;
   const ng = M.ng; M.ng = null; if (ng && ng.inv) { s = 1 - s; g.scorer = s; }
   if (M.offs && M.offs[1 - s] > 0 && !M.so && !M.sudden) {   // fuera de juego: el gol se anula, no cuenta
-    M.offs[1 - s]--; M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0]; M.lockPlays = [0, 0]; M.w.lock = [false, false];
+    M.offs[1 - s]--; M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0];
     logEv('🚩', 'Fuera de juego: gol de <b>' + tn(M.codes[s]) + '</b> anulado'); fx.shake = 0.3; sfx.whistle();
     goalFx('🚩 ¡FUERA DE JUEGO!', 'Gol anulado a ' + tn(M.codes[s]), s === 1 || M.S.j2, false); hudScore();
     const sq = M.seq; setTimeout(() => { if (M && G.screen === 'match' && M.seq === sq) afterGoal(); }, 1300); return;
   }
   if (M.theater && !M.so && !M.sudden && M.playTeam != null && s === M.playTeam && pk(1 - M.playTeam, 'teatrero')) {   // teatrero: el rival golpeó antes de tocar el balón → falta, el gol no vale
     const v = 1 - M.playTeam; M.fouls = M.fouls || [0, 0]; M.fouls[M.playTeam]++;
-    M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0]; M.lockPlays = [0, 0]; M.w.lock = [false, false];
+    M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0];
     logEv('🎭', 'Teatro de <b>' + tn(M.codes[v]) + '</b>: falta, gol anulado'); fx.shake = 0.3; sfx.whistle();
     goalFx('🎭 ¡FALTA!', 'Gol anulado · 2 tiros para ' + tn(M.codes[v]), v === 0 || M.S.j2, false); hudScore();
     const sq = M.seq; setTimeout(() => { if (M && G.screen === 'match' && M.seq === sq) { afterGoal(); if (M && !M.over) { M.extra[v] = 1; M.turn = v; hudScore(); hudHand(); } } }, 1300); return;
   }
   { const c = 1 - s;   // seguro de autogoles: los goles en propia no cuentan en los 5 primeros turnos del equipo
     if (!M.so && !M.sudden && M.play && M.playTeam === c && pk(c, 'vaina') && M.maxTurns[c] - M.shots[c] <= 5) {
-      M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0]; M.lockPlays = [0, 0]; M.w.lock = [false, false];
+      M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0];
       logEv('🛡️', 'Autogol de <b>' + tn(M.codes[c]) + '</b> anulado'); fx.shake = 0.3; sfx.whistle();
       goalFx('🛡️ ¡AUTOGOL ANULADO!', 'No cuenta para ' + tn(M.codes[s]), s === 1 || M.S.j2, false); hudScore();
       const sq = M.seq; setTimeout(() => { if (M && G.screen === 'match' && M.seq === sq) afterGoal(); }, 1300); return;
@@ -1604,7 +1603,7 @@ function goalScored() {
   const own = M.play && M.playTeam != null && M.playTeam !== s;
   if (own && !M.lastFree) M.shots[M.playTeam]++;
   M.ownGoal = !!own;
-  M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0]; M.lockPlays = [0, 0]; M.w.lock = [false, false];
+  M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0]; for (const q of [0, 1]) if (M.lockPlays[q] > 0) { M.lockPlays[q]--; if (!M.lockPlays[q]) M.w.lock[q] = false; }
   fx.shake = 0.5;
   for (let i = 0; i < 70 + 30 * Math.min(4, combo); i++) fx.conf.push({ x: g.x < 0 ? 20 : FIELD.W - 20, y: FIELD.H / 2 + (Math.random() - 0.5) * 120, vx: (Math.random() - 0.5) * 900 + (g.x < 0 ? 400 : -400), vy: (Math.random() - 0.5) * 900, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: pick(['#c6ff3d', '#35e0ff', '#ffd166', '#ff4d6d', '#fff']), life: 1.6 + Math.random() });
   sfx.goal(); goalBalloons(s);
@@ -1937,7 +1936,7 @@ function update(dt) {
       else if (e.t === 'barbreak2') { fx.bars.push({ x: e.x, a: e.y0, b: e.y1, t: 0, left: e.x < FIELD.W / 2 }); sfx.barbreak(); fx.shake = Math.max(fx.shake, 0.4); fx.pops.push({ x: e.x, y: (e.y0 + e.y1) / 2, txt: '💥 ¡BARRERA ROTA!', t: 0, col: '#ff6b87', big: 1.3 }); logEv('💥', 'Barrera rota'); }
       else if (e.t === 'pocket') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.2 }); }
       else if (e.t === 'pocketland') { fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.8 }); }
-      else if (e.t === 'zap') { sfx.zap(); (fx.bolts = fx.bolts || []).push({ x: e.x, y: e.y, t: 0 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.1 }); fx.shake = Math.max(fx.shake || 0, 0.12); }
+      else if (e.t === 'zap') { sfx.zap(); (fx.bolts = fx.bolts || []).push({ x: e.x, y: e.y, t: 0 }); }
       else if (e.t === 'bump') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.4 }); fx.bump = fx.bump || {}; fx.bump[e.x + ',' + e.y] = 0.25; }
       else if (e.t === 'post') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'dev') { fx.pops.push({ x: e.x, y: e.y - 26, txt: '¡DESVÍO!', t: 0, col: '#ff9b9b', big: 0.8 }); }
@@ -2347,11 +2346,14 @@ function drawFieldFx(w, t) {
       if (s < W) { x = s; y = 0; dx = 1; } else if (s < W + H) { x = W; y = s - W; dy = 1; } else if (s < 2 * W + H) { x = s - W - H; y = H; dx = 1; } else { x = 0; y = s - 2 * W - H; dy = 1; }
       boltPath(cx, x, y, x + dx * l, y + dy * l, 4, 14);
     }
-    for (const q of w.balls) if (q.el > 0.03) {   // balón cargado: rayos a su alrededor
-      cx.strokeStyle = 'rgba(255,250,150,' + Math.min(1, 0.4 + q.el).toFixed(2) + ')'; cx.shadowColor = '#ffe14a'; cx.lineWidth = 2 + q.el * 2;
-      for (let k = 0; k < 4 + Math.round(q.el * 4); k++) { const a = Math.random() * 6.283, r1 = q.r * 0.9, r2 = q.r * (1.5 + q.el * 1.6); boltPath(cx, q.x + Math.cos(a) * r1, q.y + Math.sin(a) * r1, q.x + Math.cos(a + 0.3) * r2, q.y + Math.sin(a + 0.3) * r2, 3, 8); }
+    for (const q of w.balls) if (q.el > 0.03) {   // balón cargado: halo suave y dos arcos finos que giran alrededor
+      const e = Math.min(1, q.el), R = q.r * (1.7 + 0.5 * e), gl = cx.createRadialGradient(q.x, q.y, q.r * 0.8, q.x, q.y, R * 1.5);
+      gl.addColorStop(0, 'rgba(120,225,255,' + (0.38 * e).toFixed(2) + ')'); gl.addColorStop(1, 'rgba(120,225,255,0)');
+      cx.fillStyle = gl; cx.beginPath(); cx.arc(q.x, q.y, R * 1.5, 0, 6.283); cx.fill();
+      cx.shadowBlur = 0; cx.lineWidth = 1.6; cx.strokeStyle = 'rgba(210,248,255,' + (0.35 + 0.45 * e).toFixed(2) + ')';
+      for (let k = 0; k < 2; k++) { const a0 = t * (k ? -2.2 : 2.6) + k * 3.14; cx.beginPath(); cx.arc(q.x, q.y, R * (k ? 0.92 : 1), a0, a0 + 1.5); cx.stroke(); }
     }
-    if (fx.bolts) { fx.bolts = fx.bolts.filter(z => (z.t += 0.05) < 1); fx.bolts.forEach(z => { cx.strokeStyle = 'rgba(255,255,255,' + (1 - z.t).toFixed(2) + ')'; cx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, l = 26 + Math.random() * 26; boltPath(cx, z.x, z.y, z.x + Math.cos(a) * l, z.y + Math.sin(a) * l, 4, 14); } }); }
+    if (fx.bolts) { fx.bolts = fx.bolts.filter(z => (z.t += 0.04) < 1); fx.bolts.forEach(z => { const al = (1 - z.t).toFixed(2), rr = 14 + z.t * 46; cx.shadowBlur = 0; cx.strokeStyle = 'rgba(210,248,255,' + al + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(z.x, z.y, rr, 0, 6.283); cx.stroke(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.4; cx.beginPath(); cx.moveTo(z.x + Math.cos(a) * (rr * 0.55), z.y + Math.sin(a) * (rr * 0.55)); cx.lineTo(z.x + Math.cos(a) * rr * 0.85, z.y + Math.sin(a) * rr * 0.85); cx.stroke(); } }); }
     cx.restore();
   }
   if (w.tun) {   // portales: arriba azules, abajo naranjas; línea tenue entre cada pareja diagonal
@@ -2416,8 +2418,8 @@ function drawFieldFx(w, t) {
   if (M && M.windFx && M.windFx.t > 0) M.windFx.t -= 0.016;
   const wt = w.tilt || (M && M.windFx && M.windFx.t > 0 ? { ang: M.windFx.dir > 0 ? 0 : Math.PI, fx: 1 } : null);
   if (wt) {
-    const ux = Math.cos(wt.ang), uy = Math.sin(wt.ang);
-    cx.save(); cx.globalAlpha = 0.28; cx.fillStyle = (M && M.windOn) || wt.fx ? '#bff4ff' : '#35e0ff'; const wA = (M && M.windOn) || wt.fx ? 2.2 : 1;
+    const ux = Math.cos(wt.ang), uy = Math.sin(wt.ang), lvw = wt.lv || 2;
+    cx.save(); cx.globalAlpha = 0.28; cx.fillStyle = (M && M.windOn) || wt.fx ? '#bff4ff' : '#35e0ff'; const wA = (M && M.windOn) || wt.fx ? 2.2 : 0.55 + 0.35 * lvw;
     for (let i = -5; i <= 5; i++) for (let j = -3; j <= 3; j++) {
       const k = ((t * 0.9 + (i + j * 3) * 0.13) % 1);
       const px = FIELD.W / 2 + i * 90 + ux * (k - 0.5) * 70, py = FIELD.H / 2 + j * 90 + uy * (k - 0.5) * 70;
@@ -2425,6 +2427,7 @@ function drawFieldFx(w, t) {
       cx.save(); cx.translate(px, py); cx.rotate(wt.ang); cx.beginPath(); cx.moveTo(14, 0); cx.lineTo(-8, 9); cx.lineTo(-3, 0); cx.lineTo(-8, -9); cx.closePath(); cx.fill(); cx.restore();
     }
     cx.restore();
+    if (wt.lv && !(M && M.windOn)) { cx.save(); cx.font = '800 22px Segoe UI'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(190,245,255,.85)'; cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 4; const tx = '🌬️ Viento nivel ' + wt.lv; cx.strokeText(tx, FIELD.W / 2, 26); cx.fillText(tx, FIELD.W / 2, 26); cx.restore(); }
   }
 }
 function drawGlow(b) {
@@ -2559,7 +2562,7 @@ function fxList() {
     if (M.invis && M.invis[t] > 0) st.push('👻 ' + nm + 'invisibles (' + M.invis[t] + ')');
     if (M.offs && M.offs[t] > 0) st.push('🚩 ' + nm + 'fuera de juego ×' + M.offs[t]); }
   for (const t of [0, 1]) if (M.marr && M.marr[t] > 0) st.push('😈 ' + (M.S.j2 ? tn(M.codes[t]) + ': ' : '') + 'goles empujando ×2' + (M.marr[t] > 99 ? '' : ' (' + M.marr[t] + ' turnos)'));
-  for (const t of [0, 1]) if (M.cardBan && M.cardBan[t] > 0) st.push('🚫 ' + (M.S.j2 ? tn(M.codes[t]) : t === 0 ? 'Comodines' : 'Comodines rivales') + ' desactivados ×' + M.cardBan[t]);
+  for (const t of [0, 1]) if (M.cardBan && M.cardBan[t] > 0) st.push('🚫 ' + (M.S.j2 ? tn(M.codes[t]) : t === 0 ? 'Comodines' : 'Comodines rivales') + ' desactivados el resto del partido');
   for (const t of [0, 1]) if (M.open[t] > 0) st.push('🥅 Portería abierta ×' + M.open[t]);
   for (const t of [0, 1]) if (M.gkHome[t] > 0) st.push('🧤 Portero a casa' + (M.gkHome[t] > 99 ? '' : ' ×' + M.gkHome[t]));
   if (M.star && M.star.left > 0) st.push('🌟 Superestrella: ' + (M.star.left > 99 ? 'todos los goles' : M.star.left + ' gol' + (M.star.left > 1 ? 'es' : '')) + ' x2');
@@ -2567,7 +2570,7 @@ function fxList() {
     const nm = M.S.j2 || M.hands[1].length ? tn(M.codes[t]) + ': ' : '';
     if (M.skip[t] > 0) st.push('🔔 ' + nm + 'sin turno');
     if (M.invert[t] > 0) st.push('🔄 ' + nm + 'invertido ×' + M.invert[t]);
-    if (M.lockPlays[t] > 0) st.push('🛡️ ' + nm + 'portería blindada ×' + M.lockPlays[t]);
+    if (M.lockPlays[t] > 0) st.push('🛡️ ' + nm + 'portería blindada (' + M.lockPlays[t] + (M.lockPlays[t] > 1 ? ' goles' : ' gol') + ')');
     if (M.extra[t] > 0) st.push('✌️ ' + nm + 'tiros extra: ' + M.extra[t]);
     if (M.windN > 0 && M.windTeam === t) st.push('🌬️ ' + nm + 'viento ×' + M.windN);
     if (M.pardon[t] > 0) st.push('😇 ' + nm + 'perdón ×' + M.pardon[t]);
@@ -3211,7 +3214,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.03-1';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.03-6';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
@@ -3265,7 +3268,7 @@ const ACTIONS = {
     if (c.used) { c.gone = true; hudHand(); if (M.lab) labRender(); sfx.click(); return; }   // clic en una carta usada: se quita de la lista
     if (!oppWin() && (M.phase !== 'aim' || !M.human[M.turn] || (M.S.j2 && M.turn !== side))) return toast('Solo se pueden usar cartas en el turno propio');
     if (M.drag) return;
-    if (M.cardBan && M.cardBan[side] > 0) return toast('🚫 Apagón: no puedes usar comodines (' + M.cardBan[side] + ' turno' + (M.cardBan[side] > 1 ? 's' : '') + ')');
+    if (M.cardBan && M.cardBan[side] > 0) return toast('🚫 Apagón: no puedes usar comodines el resto del partido');
     if (c.k === 'ladron' && M.hands[1 - side] !== M.hands[side] && !M.hands[1 - side].some(x => !x.used && !x.gone)) return toast('El rival no tiene comodines que robar');
     if (c.k === 'amarilla' && !canExpel(1 - side)) return toast('Solo queda un jugador: no se puede usar la tarjeta amarilla');
     if (c.k === 'ladron' && M.hands[1 - side] !== M.hands[side]) { stealModal(side, i); return; }
