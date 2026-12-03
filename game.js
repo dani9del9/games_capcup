@@ -1064,7 +1064,7 @@ function onDown(e) {
   if (!canShoot()) return;
   let best = null, bd = 1e9;
   M.w.bodies.forEach(b => { if (b.kind === 'cap' && b.team === M.turn) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < b.r + 16 && d < bd) { bd = d; best = b; } } });
-  if (best) { M.sel = best.id; M.drag = { id: best.id, p0: { x: p.x, y: p.y } }; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); updateAim(); hudCap(); sfx.click(); }
+  if (best) { M.sel = best.id; M.drag = { id: best.id, pid: e.pointerId, p0: { x: p.x, y: p.y } }; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); updateAim(); hudCap(); sfx.click(); }
 }
 function onMove(e) {
   if (!M || G.screen !== 'match') return;
@@ -3387,6 +3387,7 @@ function boot() {
   preloadFlags();
   window.addEventListener('resize', resize);
   cv.addEventListener('wheel', e => { if (M && G.screen === 'match' && M.sel != null && canShoot()) { const c = capById(M.sel); if (c && c.team === M.turn && abCount(c.abs, 'efecto')) { e.preventDefault(); ACTIONS.efdir(); } } }, { passive: false });
+  window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && M && M.drag && M.drag.pid != null && e.pointerId !== M.drag.pid && G.screen === 'match') cancelAim(); }, true);   // móvil: tocar con otro dedo (en cualquier sitio) cancela el tiro que preparas
   cv.addEventListener('pointerdown', onDown);
   cv.addEventListener('pointermove', onMove);
   cv.addEventListener('contextmenu', e => { e.preventDefault(); cancelAim(); });

@@ -139,7 +139,7 @@ const ABILITIES = {
   ondaexp:     { n: 'Onda expansiva', icon: '💥', price: 9, d: 'Al tirar, empuja a los jugadores cercanos. Radio pequeño con 1 copia, medio con 2 y grande con 3.' },
   aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si choca con un rival puede congelarlo durante un turno: 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   especialista:{ n: 'Especialista', icon: '🏅', price: 8, d: 'En los penaltis que lanza, la zona verde es más ancha: +20% con 1 copia, +40% con 2 y +60% con 3.' },
-  efecto:      { n: 'Efecto',       icon: '🌀', price: 8, d: 'Da efecto al balón que golpea y lo curva: leve con 1 copia, media con 2 y fuerte con 3. Eliges el sentido (↺ / ↻ / automático) con el botón del jugador o la rueda del ratón.' },
+  efecto:      { n: 'Efecto',       icon: '🌀', price: 8, d: 'El balón sale en arco y acaba donde apuntas: arco pequeño con 1 copia, grande con 2 y enorme con 3. Eliges el lado (↺ / ↻ / automático) con el botón de la ficha del jugador o la rueda del ratón.' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   arana:       { n: 'Araña',        icon: '🕷️', price: 9, d: 'Durante la jugada del rival se desplaza sola hacia el balón, siempre que esté a menos de 3 veces su tamaño.' },
 };
@@ -562,7 +562,7 @@ function resetKickoff(w) {
   w.bodies.forEach(b => {
     if (b.kind === 'ball') { b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0); b.lastTeam = -1; b.lastRole = null; b.lastX = FIELD.W / 2; b.chg = 0; }
     else { b.x = b.hx; b.y = b.hy; }
-    b.vx = b.vy = 0; b.spin = 0; b.tcd = 0;
+    b.vx = b.vy = 0; b.spin = 0; b.curv = 0; b.tcd = 0;
     if (b.btype === 'tres_d') { b.air = 0; b.fresh = true; }
     if (b.btype === 'explosivo') { b.boomN = 0; b.boomT = 0; }
   });
@@ -621,7 +621,7 @@ function explodeBall(w, b) {
     if (d < 1) { const a = Math.random() * 6.283; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
     const f = 1 - Math.min(1, d / R), dv = 480 + 520 * f; c.vx += dx / d * dv; c.vy += dy / d * dv;
   });
-  b.boomN = 0; b.boomT = 0; b.vx = b.vy = 0; b.spin = 0; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0);
+  b.boomN = 0; b.boomT = 0; b.vx = b.vy = 0; b.spin = 0; b.curv = 0; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0);
   let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && !o.fall && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
 }
 function stepWorld(w, dt) {
@@ -666,7 +666,7 @@ function stepWorld(w, dt) {
       const F = b.fall; F.t += dt; const f = Math.min(1, F.t / 0.5), q = f * f * (3 - 2 * f);
       b.x = F.sx + (F.hx - F.sx) * q; b.y = F.sy + (F.hy - F.sy) * q; b.vx = b.vy = 0;
       if (F.t >= 0.5) {
-        b.fall = null; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0); b.spin = 0;
+        b.fall = null; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0); b.spin = 0; b.curv = 0;
         let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && !o.fall && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
         w.events.push({ t: 'pocketland', x: b.x, y: b.y });
       }
@@ -676,6 +676,7 @@ function stepWorld(w, dt) {
     if (windy) { const sp2 = 34 + (4 - b.wt) * 14, al = Math.hypot(w.tilt.ax, w.tilt.ay) || 1; b.x += w.tilt.ax / al * sp2 * dt; b.y += w.tilt.ay / al * sp2 * dt; }   // deriva constante: más ligero, más rápido
     const moving = b.vx || b.vy;
     if (b.btype === 'loca' && moving) { b.ct -= dt; if (b.ct <= 0) { b.ct = 0.3 + Math.random() * 0.4; b.spin = (Math.random() - 0.5) * 6; } }
+    if (b.curv && moving) { const a = b.curv * Math.hypot(b.vx, b.vy) * dt, c = Math.cos(a), s = Math.sin(a), vx = b.vx * c - b.vy * s; b.vy = b.vx * s + b.vy * c; b.vx = vx; }
     if (b.spin && moving) {
       const a = b.spin * dt, c = Math.cos(a), s = Math.sin(a);
       const vx = b.vx * c - b.vy * s; b.vy = b.vx * s + b.vy * c; b.vx = vx;
@@ -699,7 +700,7 @@ function stepWorld(w, dt) {
     if (w.pockets && b.kind === 'ball' && !(b.air > 0) && !b.fall) for (const k of w.pockets) {   // billar: basta con tocar la tronera → el balón cae (animación) y vuelve al centro
       if (Math.hypot(b.x - k.x, b.y - k.y) < k.r + b.r * 0.5) {
         w.events.push({ t: 'pocket', x: k.x, y: k.y });
-        b.fall = { t: 0, hx: k.x, hy: k.y, sx: b.x, sy: b.y }; b.vx = b.vy = 0; b.spin = 0;
+        b.fall = { t: 0, hx: k.x, hy: k.y, sx: b.x, sy: b.y }; b.vx = b.vy = 0; b.spin = 0; b.curv = 0;
         break;
       }
     }
@@ -713,7 +714,7 @@ function stepWorld(w, dt) {
       if (vk) ns *= Math.exp(-vk * dt);   // charco: freno extra que solo vence un disparo muy potente
       if (ns > 2100) ns = 2100;
       if (b.el) b.el = ns < 8 ? 0 : Math.max(0, b.el - sp * dt / 2200);   // la carga se va con la distancia recorrida; parado, sin electricidad
-      if (ns < 5) { b.vx = b.vy = 0; b.spin = 0; if (b.el) b.el = 0; } else { const k = ns / sp; b.vx *= k; b.vy *= k; }
+      if (ns < 5) { b.vx = b.vy = 0; b.spin = 0; b.curv = 0; if (b.el) b.el = 0; } else { const k = ns / sp; b.vx *= k; b.vy *= k; }
       b.ang += sp * dt / b.r;
     }
   }
@@ -749,7 +750,7 @@ function stepWorld(w, dt) {
         const e = ballHit ? (a.kind === 'ball' && b.kind === 'ball' ? 0.95 : ball.cb) : 0.8;
         const j2 = -(1 + e) * vn / (im1 + im2), pre = [a.vx, a.vy, b.vx, b.vy];   // velocidades antes del choque
         a.vx -= j2 * im1 * nx; a.vy -= j2 * im1 * ny; b.vx += j2 * im2 * nx; b.vy += j2 * im2 * ny;
-        a.spin = 0; b.spin = 0;
+        a.spin = 0; b.spin = 0; b.curv = 0;
         if (!ballHit && a.kind === 'cap' && b.kind === 'cap' && a.team !== b.team && -vn > 30 && !w.noDev) { capHitFx(w, a, b); capHitFx(w, b, a); }   // aliento helado y picadura
         const cap = a.kind === 'cap' ? a : b.kind === 'cap' ? b : null;
         if (ballHit && cap) {
@@ -803,8 +804,14 @@ function stepWorld(w, dt) {
             const an = Math.atan2(gy - ball.y, gx - ball.x) + er, sp = Math.min(1500, cap.vmax * 0.85);
             ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; w.events.push({ t: 'demonshot', x: ball.x, y: ball.y });
           }
-          const nEf = abCount(cap.abs, 'efecto');   // efecto: el balón sale curvado hacia el lado donde lo golpea (leve / media / fuerte)
-          if (nEf && -vn > 60) { const pv = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], cr = (ball.x - cap.x) * pv[1] - (ball.y - cap.y) * pv[0]; ball.spin = (cap.efDir || (cr <= 0 ? 1 : -1)) * [0.2, 0.36, 0.52][Math.min(3, nEf) - 1]; }
+          ball.curv = 0;
+          const nEf = abCount(cap.abs, 'efecto');   // efecto: el balón sale con un arco y acaba donde apuntas (arco pequeño / medio / grande con 1 / 2 / 3 copias)
+          if (nEf && -vn > 60) {
+            const pv = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], cr = (ball.x - cap.x) * pv[1] - (ball.y - cap.y) * pv[0];
+            const sg = cap.efDir || (cr <= 0 ? 1 : -1), Phi = [0.6, 1.3, 2.2][Math.min(3, nEf) - 1], sp0 = Math.hypot(ball.vx, ball.vy) || 1;
+            const s = sp0 * sp0 / (2 * ball.dec * (w.xd || 1) * (w.fdec || 1)), h = -sg * Phi / 2, ch = Math.cos(h), sh = Math.sin(h);
+            const nvx = ball.vx * ch - ball.vy * sh; ball.vy = ball.vx * sh + ball.vy * ch; ball.vx = nvx; ball.curv = sg * Phi / Math.max(60, s);
+          }
           if (ball.btype === 'explosivo' && -vn > 30 && !(ball.boomT > 0)) {   // balón explosivo: cada toque lo carga; al tercero explota
             ball.boomN = (ball.boomN || 0) + 1;
             if (ball.boomN >= 5) { ball.boomT = 0.5; w.events.push({ t: 'fuse', x: ball.x, y: ball.y }); } else w.events.push({ t: 'charge', x: ball.x, y: ball.y, n: ball.boomN });
