@@ -12,12 +12,15 @@ function lgFixtures() {
   }
   return out;
 }
-function lgSetup() { G.lgSel = shuffle(poolOf(G.code).filter(c => c !== G.code)).slice(0, LG_N - 1); G.screen = 'lgsetup'; render(); }
+/* la liga solo puede tener tantos equipos (pares) como jugadores desbloqueados */
+const lgMaxN = () => Math.max(4, Math.min(22, poolOf(G.code).length) & ~1);
+function lgClampN() { LG_N = Math.min(LG_N, lgMaxN()); }
+function lgSetup() { lgClampN(); G.lgSel = shuffle(poolOf(G.code).filter(c => c !== G.code)).slice(0, LG_N - 1); G.screen = 'lgsetup'; render(); }
 function renderLgSetup() {
   const pool = poolOf(G.code).filter(c => c !== G.code), sel = G.lgSel, n = sel.length;
   return `<div class="screen pick lgsetup">
     <div class="p-head"><button class="btn ghost mini" data-a="title">← Menú</button><h2>🏆 ELIGE LOS ${LG_N - 1} RIVALES DE LA LIGA</h2><span class="lg-cnt ${n === LG_N - 1 ? 'ok' : ''}">${n} / ${LG_N - 1}</span></div>
-    <div class="chips lg-nsel"><span>👥 Equipos de la liga</span>${[10, 12, 14, 16, 18, 20, 22].map(k => `<button class="chip ${LG_N === k ? 'on' : ''}" data-a="lgn" data-v="${k}">${k}</button>`).join('')}</div>
+    <div class="chips lg-nsel"><span>👥 Equipos de la liga</span>${[10, 12, 14, 16, 18, 20, 22].filter(k => k <= lgMaxN()).map(k => `<button class="chip ${LG_N === k ? 'on' : ''}" data-a="lgn" data-v="${k}">${k}</button>`).join('')}</div>
     <div class="lg-fl">${sortCodes(pool).map(c => `<button class="fcard ${sel.includes(c) ? 'on' : ''}" data-a="lgpick" data-c="${c}">${flagSVG(c)}<b>${COUNTRIES[c].n}</b></button>`).join('')}</div>
     <div class="row"><button class="btn big alt" data-a="lgrand">🎲 ALEATORIO</button><button class="btn big" data-a="lgstart" ${n === LG_N - 1 ? '' : 'disabled'}>EMPEZAR LIGA ▶</button></div>
   </div>`;
@@ -146,7 +149,7 @@ function tourSim(a, b, draw = false) {
   return { a, b, ga, gb, w, pens, played: true, sc };
 }
 function tourInit(code) {
-  const groups = !!TOUR_OPT.groups, fixed = [code].concat(shuffle(poolOf(code).filter(c => c !== code)).slice(0, 31));
+  const groups = !!TOUR_OPT.groups, fixed = [code].concat(shuffle(poolOf(code).filter(c => c !== code)).concat(shuffle(CODES.filter(c => c !== code && !COUNTRIES[c].custom && !progOK('team', c)))).slice(0, 31));   // primero los equipos desbloqueados; solo si faltan para el cuadro se rellena con otros
   const T = { groups, off: groups ? 3 : 0, nr: groups ? 4 : 5, rounds: [], scorers: {}, teams: fixed };
   if (groups) {
     const gs = Array.from({ length: 8 }, () => []); fixed.forEach((c, i) => gs[i % 8].push(c));   // si faltan equipos, los últimos grupos son de 3

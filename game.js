@@ -162,7 +162,7 @@ function drawCap(ctx, x, y, r, kit, opt = {}) {
   ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.42, r * 0.7, r * 0.28, -0.7, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
-const BALL_COL = { invisible: ['#f6f0ff', '#b79cff', '#3a2680'], tres_d: ['#ffffff', '#f2f2f2', '#b4b4b4'], venenosa: ['#e3b0ff', '#9a3be8', '#3a0a60'], hielo: ['#f2fcff', '#8fd8f5', '#2c7fb0'], pesado: ['#9aa6b8', '#4a5568', '#1a202c'], loca: ['#ff9bf5', '#a45cff', '#3a1a8a'] };
+const BALL_COL = { explosivo: ['#7a808c', '#2d313b', '#0b0d11'], invisible: ['#f6f0ff', '#b79cff', '#3a2680'], tres_d: ['#ffffff', '#f2f2f2', '#b4b4b4'], venenosa: ['#e3b0ff', '#9a3be8', '#3a0a60'], hielo: ['#f2fcff', '#8fd8f5', '#2c7fb0'], pesado: ['#9aa6b8', '#4a5568', '#1a202c'], loca: ['#ff9bf5', '#a45cff', '#3a1a8a'] };
 const ballHid = b => b.btype === 'invisible' && ((b._ia == null ? 1 : b._ia) < 0.95 || Math.hypot(b.vx || 0, b.vy || 0) > 5);   // balón invisible: sin brillos ni estela mientras se ve poco
 function drawBall(ctx, b, shadow = true) {
   if (b.fall) { const f = Math.min(1, b.fall.t / 0.5); ctx.save(); ctx.globalAlpha *= 1 - 0.65 * f; drawBall0(ctx, Object.assign({}, b, { r: b.r * (1 - 0.78 * f), btype: b.btype === 'invisible' ? 'normal' : b.btype }), false); ctx.restore(); return; }
@@ -173,6 +173,10 @@ function drawBall(ctx, b, shadow = true) {
     ctx.save(); ctx.globalAlpha *= b._ia; drawBall0(ctx, b, shadow); ctx.restore(); return;
   }
   drawBall0(ctx, b, shadow);
+  if (b.btype === 'explosivo' && b.boomT > 0) {   // mecha encendida: círculo de aviso con el radio de la explosión
+    const t = performance.now() / 1000; ctx.save(); ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,90,60,' + (0.35 + 0.35 * Math.sin(t * 28)).toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(b.x, b.y, 250, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
 }
 function drawBall0(ctx, b, shadow) {
   let { x, y, r } = b; const bt = b.btype || 'normal'; let col = BALL_COL[bt];
@@ -217,6 +221,12 @@ function drawBall0(ctx, b, shadow) {
     ctx.fillStyle = '#23134f'; ctx.beginPath(); ctx.ellipse(x - r * 0.28, y - r * 0.22, r * 0.14, r * 0.22, 0, 0, Math.PI * 2); ctx.ellipse(x + r * 0.28, y - r * 0.22, r * 0.14, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(x, y + r * 0.2, r * 0.13, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(255,140,190,.55)'; ctx.beginPath(); ctx.arc(x - r * 0.5, y + r * 0.02, r * 0.1, 0, Math.PI * 2); ctx.arc(x + r * 0.5, y + r * 0.02, r * 0.1, 0, Math.PI * 2); ctx.fill();
+  } else if (bt === 'explosivo') {
+    // bomba: tres luces que se encienden con cada toque; con la mecha encendida parpadea en rojo
+    const n = b.boomN || 0, fz = b.boomT > 0, tt = performance.now() / 1000, bl = fz ? 0.5 + 0.5 * Math.sin(tt * 28) : 0;
+    if (fz) { ctx.fillStyle = 'rgba(255,60,30,' + (0.25 + 0.5 * bl).toFixed(2) + ')'; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = fz ? (bl > 0.5 ? '#ff4a2a' : '#ffd23f') : k < n ? '#ff8a2a' : '#4a505c'; ctx.beginPath(); ctx.arc(x + (k - 1) * r * 0.5, y + r * 0.12, r * 0.17, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = Math.max(1, r * 0.08); ctx.beginPath(); ctx.arc(x, y, r * 0.78, 0.4, 2.6); ctx.stroke();
   } else if (bt === 'venenosa') {
     ctx.fillStyle = '#1b0630'; ctx.font = '900 ' + Math.round(r * 1.25) + 'px "Segoe UI Emoji",Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☠', x, y + 1);
   } else if (bt === 'loca') {
@@ -228,6 +238,12 @@ function drawBall0(ctx, b, shadow) {
   ctx.fillStyle = sh; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   ctx.restore();
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.stroke();
+  if (bt === 'explosivo') {   // mecha con chispa
+    const tt = performance.now() / 1000, sx = x + r * 0.55, sy = y - r * 1.25;
+    ctx.strokeStyle = '#c9a15a'; ctx.lineWidth = Math.max(2, r * 0.14); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + r * 0.15, y - r * 0.92); ctx.quadraticCurveTo(x + r * 0.5, y - r * 1.1, sx, sy); ctx.stroke();
+    const fl = 0.6 + 0.4 * Math.sin(tt * 22 + x); ctx.fillStyle = (b.boomT > 0 ? '#ff4a2a' : '#ffd23f'); ctx.shadowColor = '#ff9a2a'; ctx.shadowBlur = 8;
+    ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = (k % 2 ? 0.2 : 0.46) * r * fl * (b.boomT > 0 ? 1.5 : 1); ctx.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  }
 }
 
 /* ---- campo (se dibuja una vez en caché) ---- */
@@ -358,6 +374,9 @@ function drawPitch(ctx, geo, field, grass) {
   } else if (field === 'electrico') {
     ctx.fillStyle = 'rgba(8,16,80,.42)'; ctx.fillRect(-14, -14, W + 28, H + 28);
     ctx.save(); ctx.strokeStyle = 'rgba(90,220,255,.95)'; ctx.shadowColor = '#46d8ff'; ctx.shadowBlur = 16; ctx.lineWidth = 6; ctx.strokeRect(1, 1, W - 2, H - 2); ctx.restore();
+  } else if (field === 'tuneles') {
+    ctx.fillStyle = 'rgba(14,24,56,.34)'; ctx.fillRect(-14, -14, W + 28, H + 28);
+    ctx.strokeStyle = 'rgba(120,170,255,.12)'; ctx.lineWidth = 2; for (let x = 60; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   } else if (field === 'turbo') {
     ctx.fillStyle = 'rgba(40,40,50,.28)'; ctx.fillRect(-14, -14, W + 28, H + 28);
   } else if (field === 'pinball') {
@@ -430,7 +449,7 @@ function toast(msg) {
 }
 
 const selCodes = () => CODES.filter(c => c !== 'MIO' || progSecret());
-const poolOf = code => CODES.filter(c => !COUNTRIES[c].custom);   // el equipo del jugador nunca sale de rival en torneo/liga
+const poolOf = code => CODES.filter(c => !COUNTRIES[c].custom && (c === code || progOK('team', c)));   // el equipo del jugador nunca sale de rival en torneo/liga
 let TOUR_RAND = true;
 const TOUR_OPT = { turns: 8, groups: true };   // opciones del torneo (turnos por equipo y fase de grupos)
 /* ===== partida guardada (se conserva al cerrar el navegador): se guarda en cada pantalla entre partidos ===== */
@@ -474,8 +493,8 @@ function resumeMatch(o) {
 window.addEventListener('pagehide', () => { try { saveMatchSnap(); } catch (e) { /* nada */ } });
 function loadRun() {
   try {
-    // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador y Explosivo desaparece
-    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"bulldozer"').replace(/"(explosivo|congelador|efecto)",/g, '').replace(/,"(congelador|efecto)"/g, '').replace(/"(congelador|efecto)"/g, '"control"').replace(/"explosivo",/g, '').replace(/,"explosivo"/g, '').replace(/"explosivo"/g, '"instinto"');
+    // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador; Bulldozer y Corazón desaparecen
+    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"');
     if (/"HUN"/.test(raw)) return null;   // partida guardada con Hungría (ya no existe)
     const o = JSON.parse(raw); if (o && o.G && Array.isArray(o.G.cards)) o.G.cards = o.G.cards.filter(x => !x || !['onda', 'super', 'gdoble', 'gtriple', 'pase'].includes(x.k)).map(x => Object.assign(x, { lv: 1 }));
     if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
@@ -1083,7 +1102,7 @@ function shoot(id, ang, power) {
   const c = capById(id);
   if (M.lab && typeof labSnap === 'function') { labSnap(); M.labCapt = false; }   // laboratorio: foto antes del tiro para poder repetirlo
   ang = invertIfNeeded(M.turn, ang);
-  launch(c, ang, power);
+  launch(c, ang, power, M.w);
   applyBoost(c);
   startPlay(M.turn, id);
   consumeShot(M.turn);
@@ -1120,7 +1139,7 @@ function aiFallback(team) {
   const c = mine.reduce((a, b) => Math.hypot(a.x - bl.x, a.y - bl.y) < Math.hypot(b.x - bl.x, b.y - bl.y) ? a : b);
   const ang = Math.atan2(bl.y - c.y, bl.x - c.x), power = 0.85;
   M.sel = c.id; M.fake = null;
-  launch(c, ang, power); applyBoost(c); startPlay(team, c.id); consumeShot(team);
+  launch(c, ang, power, M.w); applyBoost(c); startPlay(team, c.id); consumeShot(team);
   M.phase = 'move'; M.acc = 0; M.stillT = 0; M.moveT = 0; sfx.shot(power); hudScore();
 }
 let aiWd = { key: '', t: 0, n: 0 };
@@ -1171,7 +1190,7 @@ async function aiTurn0() {
   await sleep(520);
   if (!M || M.seq !== mySeq || G.screen !== 'match') return;
   M.fake = null;
-  launch(c, ch.ang, ch.power);
+  launch(c, ch.ang, ch.power, M.w);
   applyBoost(c);
   startPlay(team, c.id);
   consumeShot(team);
@@ -1247,16 +1266,10 @@ function hudLog() {
 }
 // Multiportero: el jugador (no portero) más cercana a la portería propia crece un 30%; se recalcula cada turno
 function multiGK() { }
-/* items que actúan con el paso de los turnos: Corazón (cada turno) y Motivado (segunda mitad); Salud de hierro de 1 copia caduca a mitad de partido */
+/* items que actúan con el paso de los turnos: Motivado (segunda mitad); Salud de hierro de 1 copia caduca a mitad de partido */
 function itemsTurnEnd(pt) {
   if (!M || M.over || M.so || M.lab) return;
   const caps = M.w.bodies.filter(b => b.kind === 'cap');
-  if (pt != null) caps.filter(b => b.team === pt).forEach(b => {
-    const n = abCount(b.abs, 'corazon'); if (!n) return;
-    b.hcnt = (b.hcnt || 0) + 1; if (b.hcnt < 3) return; b.hcnt = 0;   // cada 3 turnos
-    const ks = BUMP_KEYS.filter(k => b.st[k] < 12); if (!ks.length) return;
-    const k = pick(ks), r = bumpCap(b, k, n, '💙'); if (r) { fx.pops.push({ x: b.x, y: b.y - 44, txt: '💙 ' + STATS[k].icon + ' +' + r, t: 0, col: '#6ab7ff', big: 1 }); }
-  });
   if (!M.half2 && M.shots[0] + M.shots[1] <= (M.maxTurns[0] + M.maxTurns[1]) / 2) {
     M.half2 = true; M.w.half2 = true;
     caps.forEach(b => {
@@ -1435,7 +1448,7 @@ function startPenalty(team, takerId, opts = {}) {
   });
   M.rec = null;
   if (!opts.shoot) { if (M.shots[team] > 0) M.shots[team]--; M.rot = 1 - team; }
-  const gw = Math.min(0.9, penGreen(taker.st) * (opts.gmul || 1)), gc = gw / 2 + 0.06 + Math.random() * (1 - gw - 0.12), spd = 2.7 + Math.random() * 0.6;
+  const gw = Math.min(0.9, penGreen(taker.st) * (opts.gmul || 1) * (1 + 0.2 * abCount(taker.abs, 'especialista'))), gc = gw / 2 + 0.06 + Math.random() * (1 - gw - 0.12), spd = 2.7 + Math.random() * 0.6;
   M.pen = { team, taker: takerId, ball: ball.id, gk: gk.id, state: 'meter', t: 0, p: 0, green: gw, gc, spd, human: M.human[team], gkHuman: M.human[def] && !M.human[team], gp: 0.5, gt: Math.random() * 2, gspd: 2.8 + Math.random() * 0.7, gkStopped: false, shDone: false, doneT: 0, so: !!opts.shoot, ok: false, tt: 0, stopAt: null, aiP: null };
   if (!M.human[team]) {
     const pSucc = clamp(0.35 + gw * 0.7 + ((M.round || 0) + (M.S.tierR || 0)) * 0.03, 0.3, 0.9);
@@ -1906,7 +1919,14 @@ function update(dt) {
       if (e.t === 'ball' && M.homing && (e.a === M.homing.id || e.b === M.homing.id)) M.homing.hit = true;
       if (e.t === 'jump') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '¡SALTA!', t: 0, col: '#9be7ff', big: 0.9 }); }
       else if (e.t === 'goatshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '🐐 ¡A PORTERÍA!', t: 0, col: '#ffe36a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
-      else if (e.t === 'demonshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '😈 ¡A PORTERÍA!', t: 0, col: '#ff6a4a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
+      else if (e.t === 'demonshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '⚔️ ¡CONTRAGOLPE!', t: 0, col: '#ff6a4a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
+      else if (e.t === 'shock') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.8 }); fx.rings.push({ x: e.x, y: e.y, t: -0.08, v: 1.2 }); fx.shake = Math.max(fx.shake || 0, 0.15); }
+      else if (e.t === 'freeze') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 44, txt: '❄ ¡CONGELADA!', t: 0, col: '#bff2ff', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.1 }); hudCap(); hudHand(); }
+      else if (e.t === 'ghost') { fx.pops.push({ x: e.x, y: e.y - 34, txt: '👻', t: 0, col: '#e6dcff', big: 0.9 }); }
+      else if (e.t === 'charge') { sfx.post(); fx.pops.push({ x: e.x, y: e.y - 30, txt: '💣 ' + e.n + '/3', t: 0, col: '#ffb27a', big: 0.9 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.9 }); }
+      else if (e.t === 'fuse') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 36, txt: '💣 ¡MECHA ENCENDIDA!', t: 0, col: '#ff6a4a', big: 1.2 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.2 }); }
+      else if (e.t === 'bomb') { sfx.stomp(1); fx.shake = 0.8; for (let i = 0; i < 3; i++) fx.rings.push({ x: e.x, y: e.y, t: -i * 0.07, v: 2 + i * 0.7 }); for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, v = 100 + Math.random() * 300; fx.dust.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.5, r: 4 + Math.random() * 6 }); } fx.pops.push({ x: e.x, y: e.y - 40, txt: '💥 ¡BOOM!', t: 0, col: '#ffd166', big: 1.5 }); }
+      else if (e.t === 'tunnel') { sfx.zap(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.9 }); fx.rings.push({ x: e.x2, y: e.y2, t: 0.05, v: 1.1 }); }
       else if (e.t === 'cure') { fx.pops.push({ x: e.x, y: e.y - 44, txt: '🩹 ¡CURADO!', t: 0, col: '#9dff8a', big: 1.1 }); hudCap(); }
       else if (e.t === 'poison') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 44, txt: '☠ ENVENENADA', t: 0, col: '#dba0ff', big: 1.1 }); { const tp = $('#tip'); if (tp) tp.dataset.h = ''; } hudCap(); hudHand(); }
       if (w.dark) { const nowT = performance.now(); if (e.t === 'plit') (M.litP = M.litP || []).push({ x: e.x, y: e.y, t: nowT }); else if (e.t === 'ball') { M.litC = M.litC || {}; if (e.a < 90) M.litC[e.a] = nowT; if (e.b < 90) M.litC[e.b] = nowT; } }
@@ -2001,7 +2021,10 @@ function draw(dt) {
       ['#ff3b3b', '#ffb02e', '#f5ff3d', '#3dff7a', '#3dd2ff', '#7a5cff', '#ff4fd8', '#ff3b3b'].forEach((c, k, a) => cg.addColorStop(k / (a.length - 1), c));
       cx.save(); cx.globalAlpha = al; cx.beginPath(); cx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2); cx.lineWidth = 4; cx.strokeStyle = cg; cx.stroke(); cx.restore();
     }
+    const gh = b.ghostSet && b.ghostSet.size && b.shotNow;
+    if (gh) { cx.save(); cx.globalAlpha = 0.5; }
     drawCap(cx, b.x, b.y, b.r, M.kits[b.team], { num: b.num, sq: b.sq });
+    if (gh) cx.restore();
     if (b.mot || b.goat) {
       const t = performance.now() / 1000; cx.save(); cx.fillStyle = '#fff3a0'; cx.shadowColor = '#ffd84a'; cx.shadowBlur = 8;
       for (let k = 0; k < 5; k++) { const ph = (t * 0.8 + k / 5) % 1, a = k * 2.4 + b.id, sx = b.x + Math.cos(a) * b.r * 0.9, sy = b.y + Math.sin(a) * b.r * 0.5 - ph * b.r * 1.6, s = (1 - ph) * 4.5; cx.globalAlpha = 1 - ph; cx.beginPath(); cx.moveTo(sx, sy - s); cx.lineTo(sx + s * 0.3, sy - s * 0.3); cx.lineTo(sx + s, sy); cx.lineTo(sx + s * 0.3, sy + s * 0.3); cx.lineTo(sx, sy + s); cx.lineTo(sx - s * 0.3, sy + s * 0.3); cx.lineTo(sx - s, sy); cx.lineTo(sx - s * 0.3, sy - s * 0.3); cx.closePath(); cx.fill(); }
@@ -2132,7 +2155,7 @@ function doStomp() {
     if (b.frozen || b.rockFix) return;
     let dx = b.x - sp.x, dy = b.y - sp.y, d = Math.hypot(dx, dy);
     if (d > R + b.r) return; if (d < 1) { const a = Math.random() * 6.28; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
-    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 760 : 560) * (0.35 + 0.65 * f);
+    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 760 : 560) * (0.35 + 0.65 * f) * (b.kind === 'cap' && b.ftr != null ? b.ftr : 1);
     b.vx += dx / d * dv; b.vy += dy / d * dv;
   });
   (M.prints = M.prints || []).push({ x: sp.x, y: sp.y, rot: sp.rot }); if (M.prints.length > 4) M.prints.shift();
@@ -2329,6 +2352,19 @@ function drawFieldFx(w, t) {
     }
     if (fx.bolts) { fx.bolts = fx.bolts.filter(z => (z.t += 0.05) < 1); fx.bolts.forEach(z => { cx.strokeStyle = 'rgba(255,255,255,' + (1 - z.t).toFixed(2) + ')'; cx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, l = 26 + Math.random() * 26; boltPath(cx, z.x, z.y, z.x + Math.cos(a) * l, z.y + Math.sin(a) * l, 4, 14); } }); }
     cx.restore();
+  }
+  if (w.tun) {   // túneles: parejas enlazadas (color cian / naranja); línea tenue entre los dos extremos
+    w.tun.forEach((tn, i) => { if (tn.to < i) return; const o = w.tun[tn.to]; cx.save(); cx.setLineDash([8, 12]); cx.lineDashOffset = -t * 20; cx.lineWidth = 2; cx.strokeStyle = tn.c ? 'rgba(255,160,70,.2)' : 'rgba(90,210,255,.2)'; cx.beginPath(); cx.moveTo(tn.x, tn.y); cx.lineTo(o.x, o.y); cx.stroke(); cx.restore(); });
+    w.tun.forEach(tn => {
+      const c0 = tn.c ? '#ffb04a' : '#5ad8ff', c1 = tn.c ? '#ff7a1a' : '#2a8cff', dir = tn.c ? -1 : 1;
+      cx.save();
+      const g = cx.createRadialGradient(tn.x, tn.y, 2, tn.x, tn.y, tn.r); g.addColorStop(0, 'rgba(4,8,24,.85)'); g.addColorStop(0.7, 'rgba(8,16,44,.6)'); g.addColorStop(1, 'rgba(8,16,44,.25)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(tn.x, tn.y, tn.r, 0, Math.PI * 2); cx.fill();
+      cx.shadowColor = c1; cx.shadowBlur = 14; cx.strokeStyle = c0; cx.lineWidth = 4; cx.beginPath(); cx.arc(tn.x, tn.y, tn.r, 0, Math.PI * 2); cx.stroke(); cx.shadowBlur = 0;
+      cx.lineCap = 'round'; cx.lineWidth = 3;
+      for (let k = 0; k < 3; k++) { const a0 = t * (2.2 + k * 0.7) * dir + k * 2.1; cx.strokeStyle = k % 2 ? c1 : c0; cx.globalAlpha = 0.9 - k * 0.2; cx.beginPath(); cx.arc(tn.x, tn.y, tn.r * (0.78 - k * 0.22), a0, a0 + 1.7); cx.stroke(); }
+      cx.restore();
+    });
   }
   if (w.pockets) w.pockets.forEach(k => {
     cx.save(); cx.beginPath(); cx.arc(k.x, k.y, k.r + 5, 0, Math.PI * 2); cx.fillStyle = '#5a3416'; cx.fill();

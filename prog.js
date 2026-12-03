@@ -8,7 +8,8 @@ const progSave = () => { try { localStorage.setItem(PROG_KEY, JSON.stringify(PRO
 const PROG_BASE_TEAMS = ['ESP', 'ARG', 'FRA', 'BRA', 'BEL', 'COR', 'SCO', 'CMR', 'SUI', 'DIN', 'SUE', 'CHN', 'USA', 'MEX', 'JPN'];
 const PROG_BASE_FIELDS = ['normal', 'hielo', 'barro', 'lluvia', 'playa'];
 const PROG_BASE_BALLS = ['normal', 'hielo', 'pesado', 'gigante'];
-const PROG_N_AB = 7, PROG_N_PERK = 8, PROG_N_CARD = 18;
+const PROG_BASE_AB = ['hierro', 'control', 'gigante', 'motiv', 'arana', 'canon', 'iman'];   // items de jugador que empiezan desbloqueados
+const PROG_N_PERK = 8, PROG_N_CARD = 18;
 const progByPrice = (map, keys) => keys.slice().sort((a, b) => (map[a].price - map[b].price) || (a < b ? -1 : 1));
 /* ---- retos: la descripción es pública, lo que desbloquean no ---- */
 const PROG_CH = [
@@ -17,25 +18,25 @@ const PROG_CH = [
   { id: 'play10', n: 'Juega 10 partidos', goal: 10, get: s => s.m || 0 },
   { id: 'play25', n: 'Juega 25 partidos', goal: 25, get: s => s.m || 0 },
   { id: 'play50', n: 'Juega 50 partidos', goal: 50, get: s => s.m || 0 },
-  { id: 'win1', n: 'Gana 1 partidos', goal: 1, get: s => s.w || 0 },
-  { id: 'win3', n: 'Gana 3 partidos', goal: 3, get: s => s.w || 0 },
-  { id: 'win5', n: 'Gana 5 partidos', goal: 5, get: s => s.w || 0 },
-  { id: 'win10', n: 'Gana 10 partidos', goal: 10, get: s => s.w || 0 },
-  { id: 'win15', n: 'Gana 15 partidos', goal: 15, get: s => s.w || 0 },
-  { id: 'win25', n: 'Gana 25 partidos', goal: 25, get: s => s.w || 0 },
+  { id: 'win1', n: 'Gana 2 partidos', goal: 2, get: s => s.w || 0 },
+  { id: 'win3', n: 'Gana 4 partidos', goal: 4, get: s => s.w || 0 },
+  { id: 'win5', n: 'Gana 7 partidos', goal: 7, get: s => s.w || 0 },
+  { id: 'win10', n: 'Gana 12 partidos', goal: 12, get: s => s.w || 0 },
+  { id: 'win15', n: 'Gana 18 partidos', goal: 18, get: s => s.w || 0 },
+  { id: 'win25', n: 'Gana 28 partidos', goal: 28, get: s => s.w || 0 },
   { id: 'win40', n: 'Gana 40 partidos', goal: 40, get: s => s.w || 0 },
-  { id: 'goal5', n: 'Marca 5 goles en total', goal: 5, get: s => s.g || 0 },
-  { id: 'goal10', n: 'Marca 10 goles en total', goal: 10, get: s => s.g || 0 },
-  { id: 'goal25', n: 'Marca 25 goles en total', goal: 25, get: s => s.g || 0 },
-  { id: 'goal50', n: 'Marca 50 goles en total', goal: 50, get: s => s.g || 0 },
-  { id: 'goal100', n: 'Marca 100 goles en total', goal: 100, get: s => s.g || 0 },
+  { id: 'goal5', n: 'Marca 8 goles en total', goal: 8, get: s => s.g || 0 },
+  { id: 'goal10', n: 'Marca 15 goles en total', goal: 15, get: s => s.g || 0 },
+  { id: 'goal25', n: 'Marca 30 goles en total', goal: 30, get: s => s.g || 0 },
+  { id: 'goal50', n: 'Marca 60 goles en total', goal: 60, get: s => s.g || 0 },
+  { id: 'goal100', n: 'Marca 110 goles en total', goal: 110, get: s => s.g || 0 },
   { id: 'goal200', n: 'Marca 200 goles en total', goal: 200, get: s => s.g || 0 },
-  { id: 'card3', n: 'Usa 3 comodines', goal: 3, get: s => s.cu || 0 },
-  { id: 'card5', n: 'Usa 5 comodines', goal: 5, get: s => s.cu || 0 },
-  { id: 'card10', n: 'Usa 10 comodines', goal: 10, get: s => s.cu || 0 },
-  { id: 'card20', n: 'Usa 20 comodines', goal: 20, get: s => s.cu || 0 },
+  { id: 'card3', n: 'Usa 4 comodines', goal: 4, get: s => s.cu || 0 },
+  { id: 'card5', n: 'Usa 7 comodines', goal: 7, get: s => s.cu || 0 },
+  { id: 'card10', n: 'Usa 12 comodines', goal: 12, get: s => s.cu || 0 },
+  { id: 'card20', n: 'Usa 22 comodines', goal: 22, get: s => s.cu || 0 },
   { id: 'card35', n: 'Usa 35 comodines', goal: 35, get: s => s.cu || 0 },
-  { id: 'cs1', n: 'Deja tu portería a cero en 1 partidos', goal: 1, get: s => s.cs || 0 },
+  { id: 'cs1', n: 'Deja tu portería a cero en 2 partidos', goal: 2, get: s => s.cs || 0 },
   { id: 'cs3', n: 'Deja tu portería a cero en 3 partidos', goal: 3, get: s => s.cs || 0 },
   { id: 'cs5', n: 'Deja tu portería a cero en 5 partidos', goal: 5, get: s => s.cs || 0 },
   { id: 'cs8', n: 'Deja tu portería a cero en 8 partidos', goal: 8, get: s => s.cs || 0 },
@@ -48,11 +49,11 @@ const PROG_CH = [
   { id: 'cm2', n: 'Usa 2 comodines en un mismo partido', goal: 2, get: s => s.cm || 0 },
   { id: 'cm3', n: 'Usa 3 comodines en un mismo partido', goal: 3, get: s => s.cm || 0 },
   { id: 'cm4', n: 'Usa 4 comodines en un mismo partido', goal: 4, get: s => s.cm || 0 },
-  { id: 'field1', n: 'Gana 1 partidos en campos especiales', goal: 1, get: s => s.fw || 0 },
+  { id: 'field1', n: 'Gana 2 partidos en campos especiales', goal: 2, get: s => s.fw || 0 },
   { id: 'field3', n: 'Gana 3 partidos en campos especiales', goal: 3, get: s => s.fw || 0 },
   { id: 'field5', n: 'Gana 5 partidos en campos especiales', goal: 5, get: s => s.fw || 0 },
   { id: 'field10', n: 'Gana 10 partidos en campos especiales', goal: 10, get: s => s.fw || 0 },
-  { id: 'lw1', n: 'Gana 1 partidos de liga', goal: 1, get: s => s.lw || 0 },
+  { id: 'lw1', n: 'Gana 2 partidos de liga', goal: 2, get: s => s.lw || 0 },
   { id: 'lw3', n: 'Gana 3 partidos de liga', goal: 3, get: s => s.lw || 0 },
   { id: 'lw5', n: 'Gana 5 partidos de liga', goal: 5, get: s => s.lw || 0 },
   { id: 'lg1', n: 'Gana 1 ligas', goal: 1, get: s => s.lg || 0 },
@@ -66,10 +67,10 @@ const PROG_CH = [
   { id: 'pw1', n: 'Gana 1 tandas de penaltis', goal: 1, get: s => s.pw || 0 },
   { id: 'pw2', n: 'Gana 2 tandas de penaltis', goal: 2, get: s => s.pw || 0 },
   { id: 'pw3', n: 'Gana 3 tandas de penaltis', goal: 3, get: s => s.pw || 0 },
-  { id: 'af1', n: 'Gana 1 amistosos', goal: 1, get: s => s.af || 0 },
+  { id: 'af1', n: 'Gana 2 amistosos', goal: 2, get: s => s.af || 0 },
   { id: 'af3', n: 'Gana 3 amistosos', goal: 3, get: s => s.af || 0 },
   { id: 'af6', n: 'Gana 6 amistosos', goal: 6, get: s => s.af || 0 },
-  { id: 'dr1', n: 'Empata 1 partidos', goal: 1, get: s => s.dr || 0 },
+  { id: 'dr1', n: 'Empata 2 partidos', goal: 2, get: s => s.dr || 0 },
   { id: 'dr3', n: 'Empata 3 partidos', goal: 3, get: s => s.dr || 0 },
   { id: 'diff2', n: 'Gana un partido por 2 o más goles de diferencia', goal: 1, get: s => s.diff >= 2 ? 1 : 0 },
   { id: 'diff3', n: 'Gana un partido por 3 o más goles de diferencia', goal: 1, get: s => s.diff >= 3 ? 1 : 0 },
@@ -85,9 +86,9 @@ const PROG_CH = [
   { id: 'teams5', n: 'Juega con 5 equipos distintos', goal: 5, get: () => Object.keys(PROG.teams).length },
   { id: 'teams8', n: 'Juega con 8 equipos distintos', goal: 8, get: () => Object.keys(PROG.teams).length },
   { id: 'teams12', n: 'Juega con 12 equipos distintos', goal: 12, get: () => Object.keys(PROG.teams).length },
-  { id: 'pts50', n: 'Consigue 50 puntos', goal: 50, get: () => PROG.pts || 0 },
-  { id: 'pts150', n: 'Consigue 150 puntos', goal: 150, get: () => PROG.pts || 0 },
-  { id: 'pts300', n: 'Consigue 300 puntos', goal: 300, get: () => PROG.pts || 0 },
+  { id: 'pts50', n: 'Consigue 80 puntos', goal: 80, get: () => PROG.pts || 0 },
+  { id: 'pts150', n: 'Consigue 200 puntos', goal: 200, get: () => PROG.pts || 0 },
+  { id: 'pts300', n: 'Consigue 350 puntos', goal: 350, get: () => PROG.pts || 0 },
   { id: 'pts500', n: 'Consigue 500 puntos', goal: 500, get: () => PROG.pts || 0 },
 ];
 const PROG_LADDER = (() => {
@@ -95,7 +96,7 @@ const PROG_LADDER = (() => {
     team: Object.keys(COUNTRIES).filter(c => !COUNTRIES[c].custom && !PROG_BASE_TEAMS.includes(c)),
     card: progByPrice(CARDS, CARD_KEYS).slice(PROG_N_CARD),
     perk: progByPrice(PERKS, Object.keys(PERKS)).slice(PROG_N_PERK),
-    ab: progByPrice(ABILITIES, Object.keys(ABILITIES)).slice(PROG_N_AB),
+    ab: progByPrice(ABILITIES, Object.keys(ABILITIES)).filter(k => !PROG_BASE_AB.includes(k)),
     field: Object.keys(FIELDS).filter(k => !PROG_BASE_FIELDS.includes(k)),
     ball: BALL_KEYS.filter(k => !PROG_BASE_BALLS.includes(k)),
   };
@@ -104,7 +105,7 @@ const PROG_LADDER = (() => {
   all.sort((a, b) => a.o - b.o);
   /* algunos desbloqueos se consiguen con retos en vez de con puntos: se reservan repartidos por la lista */
   PROG_CH.forEach((c, k) => { let i = Math.floor(2 + k * (all.length - 6) / PROG_CH.length); while (all[i] && all[i].ch) i++; const e = all[i]; if (e) { e.ch = c.id; c.reward = e; } });
-  let n = 0; all.forEach(e => { if (!e.ch) { n++; e.cost = Math.round(10 * n + 0.06 * n * n); } });
+  let n = 0; all.forEach(e => { if (!e.ch) { n++; e.cost = Math.round(30 * n + 0.2 * n * n); } });
   return all;
 })();
 const PROG_IDX = {}; PROG_LADDER.forEach(e => { PROG_IDX[e.t + ':' + e.k] = e; });

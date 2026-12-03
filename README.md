@@ -361,3 +361,6 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Amistoso: pantalla rehecha en una sola vista con botón ⚽ A JUGAR siempre visible; campo y balón en select con icono y opción 🎲 Aleatorio (se sortea entre los desbloqueados en cada partido).
 - Mi equipo: oculto hasta desbloquear el modo secreto y nunca sale de rival; mismo equipo en los dos lados del amistoso → el segundo con bandera y equipación en colores invertidos; escudo de México rehecho.
 - Billar: el balón cae por la tronera nada más tocarla (animación: se desliza al agujero y se encoge, ~0,5 s) y reaparece en el centro. Playa: 6 sombrillas, 3 de cada equipo con sus dos colores.
+- Ligas y torneos: participan siempre los equipos desbloqueados (solo se rellena con otros si faltan para el cuadro de 32); la liga limita su tamaño a los equipos disponibles.
+- Desbloqueos más lentos: los elementos por puntos cuestan ~3x y los objetivos de varios retos fáciles suben (p. ej. ganar 2 partidos, marcar 8 goles, 80 puntos).
+- Items de jugador renovados: fuera Bulldozer y Corazón; Demonio pasa a Contragolpe (⚔️); nuevos Fantasma, Onda expansiva, Aliento helado, Especialista, Efecto, Picadura y Botas multitaco. Nuevo balón Explosivo (3 toques y explota) y nuevo campo Túneles (4 túneles por parejas). Equipos con los nuevos items, progresión, tutorial y traducciones al día.
