@@ -367,3 +367,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Botas multitaco y reliquia Balón cambiante eliminadas (partidas guardadas ajustadas); comodín Barrera = barrera del saque en tu portería hasta romperse (1/2/3 toques); lista de efectos ya no bloquea a los jugadores; Efecto se controla con el ratón (rueda o botón: ↺ / ↻ / automático).
 - Item Efecto eliminado y sustituido por Globo 🎈: el balón que golpea sale por arriba como el balón de playa (salto 0,2 / 0,4 / 0,6 s con 1/2/3 ítems, solo si el balón sale con fuerza suficiente); partidas guardadas ajustadas.
 - Celebración: si el último en tocar el balón es del equipo que marca, el gol de un tiro rival se muestra como «GOL A LA CONTRA» y no «GOL EN PROPIA».
+- Tooltip con la versión (APP_VERSION en game.js, ahora 2026.12.03-1) al pasar el ratón por el título de la portada.

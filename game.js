@@ -2724,7 +2724,7 @@ function renderTitle() {
         <button class="tbn pur" data-a="king"><i>👑</i><b>REY DE LA PISTA</b></button>
       </div>
       <div class="t-box">
-        <h1 class="logo"><span class="lg1">CAP</span><span class="lg2">CUP</span></h1>
+        <h1 class="logo" title="Versión ${APP_VERSION}"><span class="lg1">CAP</span><span class="lg2">CUP</span></h1>
         <canvas id="hero" width="960" height="280"></canvas>
         ${progPill()}
         ${kb ? `<div class="best">👑 Récord: <b>${kb}</b></div>` : ''}
@@ -3211,6 +3211,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
+const APP_VERSION = '2026.12.03-1';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
