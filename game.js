@@ -1753,10 +1753,17 @@ function endMatch(pens) {
   if (M.run) clearMatchSnap();
   if (M.run && !runAlive()) clearRun();
   else if (M.run && !G.league && !G.tour && !win) clearRun();
+  try {   // estadísticas
+    if (!M.lab && !M.S.so) {
+      const j2 = !!M.S.j2, k = j2 ? 'versus' : M.run ? (G.league ? 'liga' : G.king ? 'rey' : 'torneo') : M.S.pens ? 'pens' : 'amistoso', dr = M.score[0] === M.score[1] && (M.draw || !!M.S.pens || !M.run);
+      statsMatch({ kind: k, me: M.run ? G.code : M.codes[0], opp: M.run ? (G.enemy || M.codes[1]) : M.codes[1], gf: M.score[0], ga: M.score[1], res: M.draw || (M.score[0] === M.score[1] && !M.run) ? 'd' : win ? 'w' : 'l', cards: (M.hands && M.hands[0] || []).filter(c => c.used).length, money: reward || 0, field: M.w.field, ball: M.S.ballType, nb: M.S.nBalls });
+      if (k === 'rey') statsKing(win ? G.round + 1 : G.round);
+    }
+  } catch (e) { /* nada */ }
   M.result = { win, draw: !!M.draw, reward, bd, pens: !!M.regScore, reg: M.regScore, goals, cash: M.cash, bonus: M.bonus[0], les: !!(M.lesion && M.lesion[0]) };
   try {   // campeón de torneo / fin de liga: bonus
-    if (M.run && G.tour && G.tour.champion && !G.league && !G.tour.pAwarded) { G.tour.pAwarded = 1; progTitle(); }
-    if (M.run && G.league && G.league.done && !G.league.pAwarded) { G.league.pAwarded = 1; progLeagueEnd(lgSorted()[0] === G.code); }
+    if (M.run && G.tour && G.tour.champion && !G.league && !G.tour.pAwarded) { G.tour.pAwarded = 1; progTitle(); statsTrophy('torneo', G.code); }
+    if (M.run && G.league && G.league.done && !G.league.pAwarded) { G.league.pAwarded = 1; progLeagueEnd(lgSorted()[0] === G.code); { const pos = lgSorted().indexOf(G.code) + 1; if (pos === 1) statsTrophy('liga', G.code); else if (pos > 0 && pos <= 3) statsTrophy('ligaPod', G.code, pos + 'º'); } }
   } catch (e) { /* nada */ }
   if (typeof PROG_PEND !== 'undefined' && PROG_PEND.length) { window._resPend = 1; setTimeout(progFlush, 2400); }   // hay desbloqueos: primero la animación y después el resultado (así no se pulsa nada antes)
   else { setTimeout(showResult, 2400); setTimeout(progFlush, 3800); }
@@ -2738,6 +2745,7 @@ function renderTitle() {
         <button class="tbn cyan" data-a="friendly"><i>🤝</i><b>AMISTOSO</b></button>
         ${progSecret() ? '<button class="tbn pink" data-a="mkteam"><i>🛠</i><b>CREAR MI EQUIPO</b></button>' : '<button class="tbn pink off" data-a="mkteam" data-tipx="Consigue el 100% de los logros para desbloquear"><i>❓</i><b>???</b></button>'}
         <button class="tbn pur2" data-a="lab"><i>🧪</i><b>LAB DE JUGADORES</b></button>
+        <button class="tbn gray" data-a="stats"><i>📊</i><b>ESTADÍSTICAS</b></button>
         <div class="tbn-mini"><button class="tbn gray" data-a="help"><i>📖</i><b>TUTORIAL</b></button><button class="tbn gray sq" data-a="mute"><i>${muted ? '🔇' : '🔊'}</i></button></div>
       </div>
     </div>
@@ -3084,7 +3092,7 @@ function render() {
   const ui = $('#ui');
   document.body.className = G.screen + (G.lab ? ' lab-on' : '');
   const s = G.screen;
-  ui.innerHTML = s === 'title' ? renderTitle() : s === 'pick' ? renderPick() : s === 'friendly' ? renderFriendly() : s === 'versus' ? renderVersus() : s === 'shop' ? renderShop() : s === 'league' ? renderLeague() : s === 'tour' ? renderTour() : s === 'lgsetup' ? renderLgSetup() : s === 'unlocks' ? renderUnlocks() : s === 'match' ? renderMatch() : s === 'myteam' && typeof renderMyTeam === 'function' ? renderMyTeam() : '';
+  ui.innerHTML = s === 'title' ? renderTitle() : s === 'pick' ? renderPick() : s === 'friendly' ? renderFriendly() : s === 'versus' ? renderVersus() : s === 'shop' ? renderShop() : s === 'league' ? renderLeague() : s === 'tour' ? renderTour() : s === 'lgsetup' ? renderLgSetup() : s === 'unlocks' ? renderUnlocks() : s === 'stats' ? renderStats() : s === 'match' ? renderMatch() : s === 'myteam' && typeof renderMyTeam === 'function' ? renderMyTeam() : '';
   if (s === 'match') { hudScore(); hudCap(); hudPerks(); hudHand(); hudLog(); }
   G.flash = null;
   if (s !== 'title' && s !== 'match' && !G.ro && !ui.querySelector('.p-head')) {
@@ -3215,7 +3223,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.04-2';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.04-3';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
@@ -3286,6 +3294,8 @@ const ACTIONS = {
   psel(el) { G.pickSel = el.dataset.c; render(); sfx.click(); },
   plock(el) { toast(PROG_IDX[el.dataset.t + ':' + el.dataset.k] && PROG_IDX[el.dataset.t + ':' + el.dataset.k].ch ? '🔒 Bloqueado: se desbloquea completando un reto (mira DESBLOQUEOS)' : '🔒 Bloqueado: consigue ' + progCost(el.dataset.t, el.dataset.k) + ' puntos (llevas ' + PROG.pts + ')'); },
   pmode(el) { PROG.mode = el.dataset.v === 'all' ? 'all' : 'normal'; progSave(); const m = document.getElementById('modeask'); if (m) m.remove(); render(); sfx.click(); },
+  stats() { G.screen = 'stats'; render(); sfx.click(); },
+  streset() { if (!confirm('¿Borrar TODAS las estadísticas y trofeos guardados?')) return; STD = stBlank(); stSave(); render(); toast('🗑️ Estadísticas borradas'); },
   unlocks() { G.screen = 'unlocks'; G.ulTab = G.ulTab || 'prog'; render(); sfx.click(); },
   ultab(el) { G.ulTab = el.dataset.v; render(); sfx.click(); },
   ulcat(el) { G.ulCat = el.dataset.v; G.ulTab = 'col'; render(); sfx.click(); },
