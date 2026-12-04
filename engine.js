@@ -140,7 +140,7 @@ const ABILITIES = {
   aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si es el jugador que tira y choca con un rival, puede congelarlo durante un turno (no de rebote): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   pasador:     { n: 'Pasador',      icon: '🤝', price: 9, d: 'El balón que golpea se desvía hacia el compañero más cercano que tenga delante: corrige un 30% del ángulo con 1 copia, 60% con 2 y 100% con 3.' },
   empujon:     { n: 'Empujón',      icon: '💪', price: 8, d: 'Los rivales a los que golpea salen despedidos más fuerte: +25% con 1 copia, +50% con 2 y +75% con 3.' },
-  marcador:    { n: 'Marcador',     icon: '🕵️', price: 8, d: 'Los rivales que tiran a menos de 130 px de él disparan más flojo: -15% con 1 copia, -30% con 2 y -45% con 3.' },
+  marcador:    { n: 'Marcador',     icon: '🕵️', price: 8, d: 'Los rivales que tiran cerca de él disparan más flojo: -15% con 1 copia, -30% con 2 y -45% con 3.' },
   globo:       { n: 'Globo',        icon: '🎈', price: 8, d: 'El balón que golpea sale por arriba, como el balón de playa, y no choca con jugadores mientras vuela: salto corto con 1 copia, medio con 2 y largo con 3 (solo si el balón sale con fuerza).' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   arana:       { n: 'Araña',        icon: '🕷️', price: 9, d: 'Durante la jugada del rival se desplaza sola hacia el balón, siempre que esté a menos de 3 veces su tamaño.' },

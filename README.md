@@ -374,3 +374,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Pantalla de desbloqueos: más aire entre elementos y tooltip al pasar el ratón por cada desbloqueado con la explicación de la carta.
 - Aliento helado: solo congela el jugador que tira al chocar con un rival, no cuando lo golpean de rebote.
 - Item Especialista eliminado (partidas guardadas ajustadas); nuevos items: Pasador 🤝 (el balón va hacia el compañero más cercano), Empujón 💪 (rivales golpeados salen +25/50/75%) y Marcador 🕵️ (rivales a <130 px disparan -15/30/45%); añadidos a equipos, tutorial y traducciones.
+- Marcador: la descripción habla de distancia en general (sin píxeles); en liga, torneo, rey y demás modos de competición no se puede reiniciar el partido (el botón desaparece de la pausa).

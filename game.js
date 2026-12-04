@@ -3214,7 +3214,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.03-7';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.03-8';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
@@ -3332,7 +3332,7 @@ const ACTIONS = {
   menu() {
     if ($('#pause')) return;
     const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'pause';
-    ov.innerHTML = '<div class="res"><h2>PAUSA</h2><div class="row"><button class="btn big" data-a="resume">SEGUIR</button>' + (M && M.run && !M.so ? '<button class="btn big gold" data-a="mshop" ' + (M.phase === 'aim' && M.human[M.turn] ? '' : 'disabled title="Solo en el turno propio, con el balón parado"') + '>🛒 TIENDA</button>' : '') + (G.enemyDefs && M && !M.lab ? '<button class="btn big alt" data-a="rival">👁 VESTUARIO RIVAL</button>' : '') + '<button class="btn big pen" data-a="restart">🔄 REINICIAR PARTIDO</button>'  + '<button class="btn ghost" data-a="title">ABANDONAR</button></div></div>';
+    ov.innerHTML = '<div class="res"><h2>PAUSA</h2><div class="row"><button class="btn big" data-a="resume">SEGUIR</button>' + (M && M.run && !M.so ? '<button class="btn big gold" data-a="mshop" ' + (M.phase === 'aim' && M.human[M.turn] ? '' : 'disabled title="Solo en el turno propio, con el balón parado"') + '>🛒 TIENDA</button>' : '') + (G.enemyDefs && M && !M.lab ? '<button class="btn big alt" data-a="rival">👁 VESTUARIO RIVAL</button>' : '') + (M && M.run ? '' : '<button class="btn big pen" data-a="restart">🔄 REINICIAR PARTIDO</button>') + '<button class="btn ghost" data-a="title">ABANDONAR</button></div></div>';
     document.body.appendChild(ov);
   },
   replay() { startReplay(); },
@@ -3345,7 +3345,7 @@ const ACTIONS = {
     const bar = document.createElement('div'); bar.id = 'replaybar'; bar.className = 'goalbar';
     bar.innerHTML = '<button class="btn big alt" data-a="skiprep">SALTAR ▶</button>'; document.body.appendChild(bar);
   },
-  restart() { const p = $('#pause'); if (p) p.remove(); M.seq++; clearTimeout(M.goalTimer); ['goalbar', 'replaybar'].forEach(i => { const e = $('#' + i); if (e) e.remove(); }); M.S.pens ? startShootout() : M.run ? startMatch() : startFriendly(); },
+  restart() { if (M && M.run) return; const p = $('#pause'); if (p) p.remove(); M.seq++; clearTimeout(M.goalTimer); ['goalbar', 'replaybar'].forEach(i => { const e = $('#' + i); if (e) e.remove(); }); M.S.pens ? startShootout() : M.run ? startMatch() : startFriendly(); },
   frpens() { FR.kind = FR.kind === 'pens' ? 'match' : 'pens'; render(); sfx.click(); },
   resume() { const p = $('#pause'); if (p) p.remove(); },
 };
