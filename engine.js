@@ -537,7 +537,7 @@ function ballBody(type = 'normal') {
   else if (type === 'explosivo') { b.boomN = 0; b.boomT = 0; }
   return b;
 }
-const BALL_OFFS = [[], [[0, 0]], [[0, -70], [0, 70]], [[0, -120], [0, 0], [0, 120]], [[-70, -90], [-70, 90], [70, -90], [70, 90]]];
+const BALL_OFFS = [[], [[0, 0]], [[0, -70], [0, 70]], [[0, -120], [0, 0], [0, 120]]];
 
 /* defs0/defs1: arrays de capas (equipo 0 / equipo 1), opts: {mods0, mods1, gwL, gwR} */
 function makeWorld(defs0, defs1, opts = {}) {
@@ -545,7 +545,7 @@ function makeWorld(defs0, defs1, opts = {}) {
   const bodies = [];
   defs0.forEach((d, i) => { if (d) bodies.push(capBody(d, 0, i, opts.mods0)); });
   defs1.forEach((d, i) => { if (d) bodies.push(capBody(d, 1, i, opts.mods1)); });
-  const field = opts.field || 'normal', bt = opts.ballType || 'normal', nb = clamp(opts.nBalls || 1, 1, 4);
+  const field = opts.field || 'normal', bt = opts.ballType || 'normal', nb = clamp(opts.nBalls || 1, 1, 3);
   BALL_OFFS[nb].forEach(([ox, oy], i) => { const b = ballBody(bt); b.ox = ox; b.oy = oy; b.x += ox; b.y += oy; b.id = 90 + i; bodies.push(b); });
   const ball = bodies[bodies.length - 1];
   const w = { bodies, ball, balls: bodies.filter(b => b.kind === 'ball'), segs: geo.segs, posts: geo.posts, geo, gwL: opts.gwL || FIELD.gw, gwR: opts.gwR || FIELD.gw, goff: null, gt: 0, goal: null, events: [], field, noGoal: false, tilt: null, xd: 1, fdec: 1, lock: [false, false], pull: 0, zones: null, bumpers: null, mud: null, noDev: false, poisonArm: { shooter: -1, armed: true },

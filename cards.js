@@ -79,7 +79,7 @@ const CARDS = {
   oro:     { n: 'Gol de oro',    price: 14, c1: '#ffe14a', c2: '#c46a00', d: lvTxt('El próximo gol vale triple en el marcador.', 'El próximo gol vale triple en el marcador.', 'El próximo gol vale triple en el marcador.') },
   plata:   { n: 'Gol de plata',  price: 9, c1: '#eef3fb', c2: '#6f7f96', d: lvTxt('El próximo gol vale doble en el marcador.', 'El próximo gol vale doble en el marcador.', 'El próximo gol vale doble en el marcador.') },
   cbalon:  { n: 'Cambio de balón', price: 7, c1: '#ff9ad0', c2: '#2a6fe0', d: lvTxt('Todos los balones del campo cambian a otro tipo aleatorio durante el resto del partido.', 'Todos los balones del campo cambian a otro tipo aleatorio durante el resto del partido.', 'Todos los balones del campo cambian a otro tipo aleatorio durante el resto del partido.') },
-  extra:   { n: 'Balón extra',   price: 8, c1: '#f2f5fb', c2: '#e07020', d: lvTxt('Aparece 1 balón adicional en el centro.', 'Aparecen 2 balones adicionales en el centro.', 'Aparecen 3 balones adicionales en el centro.') },
+  extra:   { n: 'Balón extra',   price: 8, c1: '#f2f5fb', c2: '#e07020', d: lvTxt('Aparece 1 balón adicional en el centro (máximo 3 balones en el campo).', 'Aparecen hasta 2 balones adicionales en el centro (máximo 3 balones en el campo).', 'Aparecen hasta 2 balones adicionales en el centro (máximo 3 balones en el campo).') },
   perdon:  { n: 'Perdón arbitral', price: 5, c1: '#ffe58a', c2: '#a05a00', d: lvTxt('La próxima falta no se sanciona.', 'Las próximas 2 faltas no se sancionan.', 'Las próximas 3 faltas no se sancionan.') },
   pista:   { n: 'Pista de hielo', price: 5, c1: '#a9ecff', c2: '#2f6fc0', d: lvTxt('Superficie helada: todo resbala durante 4 jugadas.', 'Superficie helada: todo resbala durante 6 jugadas.', 'Superficie helada: todo resbala durante 8 jugadas.') },
   cambio:  { n: 'Cambio de estadio', price: 7, c1: '#6fe0a8', c2: '#a8481a', d: lvTxt('El campo cambia a otro tipo aleatorio.', 'El campo cambia a otro tipo aleatorio y obtienes 1 tiro extra.', 'El campo cambia a otro tipo aleatorio y obtienes 2 tiros extra.') },
@@ -119,7 +119,7 @@ const cardUpCost = (k, lv) => Math.round(CARDS[k].price * (lv + 0.5));
 const cardSell = c => Math.floor(CARDS[c.k].price * 0.5);
 
 /* plantilla genérica (cartas de carta, reliquia o habilidad) */
-const CAT = { mejora: ['#2fc46a', '#0b5a36', 'MEJORA'], reliquia: ['#ecaa3c', '#6a3608', 'RELIQUIA'], comodin: ['#9366f2', '#2b1272', 'COMODÍN'] };
+const CAT = { mejora: ['#2fc46a', '#0b5a36', 'MEJORA'], caract: ['#ff5fa8', '#6a0f3c', 'MEJORA'], reliquia: ['#ecaa3c', '#6a3608', 'RELIQUIA'], comodin: ['#9366f2', '#2b1272', 'COMODÍN'] };
 const RAR = [{ k: 'comun', n: 'COMÚN' }, { k: 'rara', n: 'RARA' }, { k: 'epica', n: 'ÉPICA' }];
 const rarityOf = (price, lv = 1) => Math.min(2, (price <= 7 ? 0 : price <= 11 ? 1 : 2) + (lv - 1));
 /* elige n claves distintas con peso por rareza: común ×1, raro ×0.35, épico ×0.07 */

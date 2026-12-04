@@ -535,8 +535,8 @@ function nextEnemy() {
   G.field = r === 0 || !G.rand ? 'normal' : (Math.random() < 0.55 ? pick(FIELD_KEYS) : 'normal');
   G.ballType = r < 1 || !G.rand ? 'normal' : (Math.random() < 0.4 ? pick(BALL_KEYS) : 'normal');
   let n = 1;
-  if (G.rand && r >= 1 && Math.random() < Math.min(0.6, 0.2 + 0.08 * r)) n = 2 + (r >= 4 && Math.random() < 0.5 ? 1 : 0) + (r >= 6 && Math.random() < 0.4 ? 1 : 0);
-  G.nBalls = Math.min(4, n);
+  if (G.rand && r >= 1 && Math.random() < Math.min(0.6, 0.2 + 0.08 * r)) n = 2 + (r >= 4 && Math.random() < 0.5 ? 1 : 0);
+  G.nBalls = Math.min(3, n);
 }
 
 /* ===================== PARTIDO ===================== */
@@ -642,7 +642,8 @@ function shootoutKick(team, ok) {
 }
 function beginMatch(S) {
   ZM.k = 1; ZM.x = 0; ZM.y = 0; TP.clear(); pinch = null;
-  const w = makeWorld(S.defs[0], S.defs[1], { mods0: S.mods[0], mods1: S.mods[1], gwL: S.gwL || FIELD.gw, gwR: S.gwR, field: S.field, ballType: S.ballType, nBalls: S.nBalls });
+  S.nBalls = Math.min(3, S.nBalls || 1);
+  const w = makeWorld(S.defs[0], S.defs[1], { mods0: S.mods[0], mods1: S.mods[1], gwL: S.gwL || FIELD.gw, gwR: S.gwR, field: S.field, ballType: S.ballType, nBalls: Math.min(3, S.nBalls || 1) });
   w.noGoal = true; w.ngOff = [false, false];
   const starter = S.resume ? S.resume.turn : (S.so || S.lab) ? 0 : (Math.random() < 0.5 ? 0 : 1);
   if (S.run && !S.resume) clearMatchSnap();
@@ -689,7 +690,7 @@ function startPlay(team, id) {
     fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2 - 60, txt: '¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.2 });
   }
   M.homing = null; M.rec = { fr: [], acc: 0, on: true }; recFrame();
-  if (M.windN > 0) { M.windN--; const dir = windDir(M.windTeam); M.w.windCaps = true; M.windPrev = M.w.tilt; M.w.tilt = { ax: 240 * dir, ay: 0, ang: dir > 0 ? 0 : Math.PI }; M.windOn = true; }
+  if (M.windN > 0) { M.windN--; const dir = windDir(M.windTeam); M.w.windCaps = true; if (!M.windOn) M.windPrev = M.w.tilt; M.w.tilt = { ax: 240 * dir, ay: 0, ang: dir > 0 ? 0 : Math.PI }; M.windOn = true; } else if (M.windOn) { M.windOn = false; M.w.windCaps = false; M.w.tilt = M.windPrev || null; M.windPrev = null; }
 }
 /* hacia dónde ataca el equipo: +1 = hacia la derecha */
 function windDir(team) { return physSide(M.w, team) === 0 ? 1 : -1; }
@@ -1021,12 +1022,12 @@ function runCard0(side, idx, tg, announced) {
   else if (k === 'extra') {
     const spots = [[0, 0], [0, -100], [0, 100], [0, -190], [0, 190], [-90, 0], [90, 0]]; let n = lv;
     for (const [ox, oy] of spots) {
-      if (!n || w.balls.length >= 4) break;
+      if (!n || w.balls.length >= 3) break;
       if (w.bodies.some(o => Math.hypot(o.x - (FIELD.W / 2 + ox), o.y - (FIELD.H / 2 + oy)) < o.r + 30)) continue;
       const b = ballBody(M.S.ballType); b.ox = ox; b.oy = oy; b.x += ox; b.y += oy; b.id = 90 + w.balls.length; b.chg = 0; w.bodies.push(b); w.balls.push(b); w.ball = b; n--;
       fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.5 });
     }
-    { const offs = BALL_OFFS[Math.min(4, w.balls.length)]; w.balls.forEach((b, i) => { if (offs[i]) { b.ox = offs[i][0]; b.oy = offs[i][1]; } }); }   // en cada saque los balones salen cada uno en su sitio
+    { const offs = BALL_OFFS[Math.min(3, w.balls.length)]; w.balls.forEach((b, i) => { if (offs[i]) { b.ox = offs[i][0]; b.oy = offs[i][1]; } }); }   // en cada saque los balones salen cada uno en su sitio
   }
   else if (k === 'terremoto') {
     const sp = [220, 320, 430][lv - 1];
@@ -1285,8 +1286,8 @@ function nextTurn() {
   if (M.boostCap) { M.boostCap.m = M.boostCap.m0; M.boostCap = null; }
   if (M.w.noGoal) { M.ngLeft = (M.ngLeft || 1) - 1; if (M.ngLeft <= 0) M.w.noGoal = false; }
   if (M.openSaved) { const sv = M.openSaved; M.openSaved = null; M.w.lock[sv.team] = sv.lock[sv.team]; M.w.lock[1 - sv.team] = sv.lock[1 - sv.team]; }
-  if (M.keepTurn) { gkReturn(0); gkReturn(1); M.keepTurn = false; M.moveT = 0; M.sel = null; M.phase = 'aim'; hudScore(); hudCap(); hudHand(); if (!M.human[M.turn]) aiTurn(); return; }
   if (M.windOn) { M.windOn = false; M.w.windCaps = false; M.w.tilt = M.windPrev || null; M.windPrev = null; }
+  if (M.keepTurn) { gkReturn(0); gkReturn(1); M.keepTurn = false; M.moveT = 0; M.sel = null; M.phase = 'aim'; hudScore(); hudCap(); hudHand(); if (!M.human[M.turn]) aiTurn(); return; }
   if (M.w.field === 'tilt') newTilt(M.w);
   if (M.w.kz) {
     M.w.kz.forEach(p => { if (p.field === 'tilt') newTilt(p); });
@@ -2838,7 +2839,7 @@ function renderFriendly() {
         <div class="chips">${chip('mode', 'cpu', '🤖 CPU', FR.mode)}${chip('mode', 'j2', '👥 J2', FR.mode)}</div>
         ${FR.mode === 'cpu' ? `<div class="chips">${LEVEL_NAMES.map((n, i) => chip('diff', i, n, FR.diff)).join('')}</div>` : '<div class="mut">J1 y J2 juegan por turnos en el mismo ratón</div>'}
         <div class="chips"><button class="chip big ${pens ? 'on' : ''}" data-a="frpens">🥅 Tanda de penaltis: ${pens ? 'SÍ' : 'NO'}</button></div>
-        ${pens ? '' : `<div class="fr-selgrid">${frSel('field', 'CAMPO', FIELD_KEYS, FIELDS, FR.field, 'field')}${frSel('ballType', 'BALÓN', BALL_KEYS, BALLS, FR.ballType, 'ball')}${frNumSel('nBalls', 'Nº DE BALONES', [1, 2, 3, 4], FR.nBalls)}${frNumSel('turns', 'TURNOS POR EQUIPO', [3, 5, 8, 10, 15], FR.turns)}</div>
+        ${pens ? '' : `<div class="fr-selgrid">${frSel('field', 'CAMPO', FIELD_KEYS, FIELDS, FR.field, 'field')}${frSel('ballType', 'BALÓN', BALL_KEYS, BALLS, FR.ballType, 'ball')}${frNumSel('nBalls', 'Nº DE BALONES', [1, 2, 3], FR.nBalls)}${frNumSel('turns', 'TURNOS POR EQUIPO', [3, 5, 8, 10, 15], FR.turns)}</div>
         <div class="chips"><button class="chip ${FR.cards ? 'on' : ''}" data-a="frcards">🎲 3 comodines aleatorios: ${FR.cards ? 'SÍ' : 'NO'}</button></div>
         <div class="fr-sec mny"><span>💰 DINERO PARA LA TIENDA (0 = sin tienda)</span><div class="fr-money">${(FR.mode === 'j2' ? [0, 1] : [0]).map(s => `<label>${FR.mode === 'j2' ? '<em>J' + (s + 1) + '</em>' : ''}<input type="range" min="0" max="100" step="1" value="${FR.money[s]}" data-frm="${s}"><b id="frm${s}">$${FR.money[s]}</b></label>`).join('')}</div></div>`}
         <div class="mut fr-desc">${desc}</div>
@@ -2906,7 +2907,7 @@ function genShop(rc = CONFIG.rerollCost) {
 const statCost = lv => disc((2 + lv) * PM());
 const cardUpP = (k, lv) => disc(cardUpCost(k, lv) * PM());
 
-const KIND_COL = { perk: ['#ffd166', '#7a4a00', 'RELIQUIA'], ab: ['#35e0ff', '#0a3a6a', 'HABILIDAD'], stat: ['#9dff6a', '#1a5a2a', 'MEJORA'] };
+const KIND_COL = { perk: ['#ffd166', '#7a4a00', 'RELIQUIA'], ab: ['#35e0ff', '#0a3a6a', 'HABILIDAD'], stat: ['#ff7ab8', '#6a0f3c', 'MEJORA'] };
 function marketCard(it, i, pend) {
   const d = itemDef(it), price = itemPrice(it);
   let card;
@@ -2915,7 +2916,7 @@ function marketCard(it, i, pend) {
     card = cardOf({ k: it.key, lv: 1 }, { badge: own ? 'OTRA COPIA' : 'CARTA' });
   } else {
     const K = KIND_COL[it.kind];
-    card = cardHTML({ cat: it.kind === 'perk' ? 'reliquia' : 'mejora', rar: rarityOf(d.price), art: `<div class="emo">${d.icon}</div>`, name: d.n, desc: d.d, badge: it.kind === 'ab' ? 'HABILIDAD' : '' });
+    card = cardHTML({ cat: it.kind === 'perk' ? 'reliquia' : it.kind === 'stat' ? 'caract' : 'mejora', rar: rarityOf(d.price), art: `<div class="emo">${d.icon}</div>`, name: d.n, desc: d.d, badge: it.kind === 'ab' ? 'HABILIDAD' : '' });
   }
   const dis = !afford(price) || pend || it.bought;
   return `<div class="mk2 ${it.bought ? 'sold' : ''} ${it.free ? 'isfree' : ''}">${it.free && !it.bought ? '<div class="freetag">🎁 GRATIS</div>' : ''}${card}<button class="btn small buy" data-a="buy" data-i="${i}" ${dis ? 'disabled' : ''}>${it.bought ? (it.free ? 'COGIDO' : 'COMPRADO') : it.free ? '🎁 GRATIS · $0' : '$' + (G.debug ? 0 : price)}</button></div>`;
@@ -3214,7 +3215,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.03-8';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.04-2';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
