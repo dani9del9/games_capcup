@@ -378,3 +378,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Viento a favor: ya no se queda aplicado todo el partido (dura 3 turnos aunque lo usaras justo tras el rival); en la tienda las mejoras de características pasan a rosa (items y habilidades siguen en verde).
 - Máximo 3 balones en el campo (selector, partidas aleatorias y comodín Balón extra, que aparece hasta el límite de 3).
 - Nueva sección ESTADÍSTICAS (menú principal, archivo stats.js): partidos, victorias/empates/derrotas, goles, porterías a cero, trofeos (torneos, ligas, podios, récord Rey de la pista) con historial, resultados por modo, equipos y rivales más jugados, rachas, mayor victoria/derrota, campo y balón favoritos y últimos partidos. Se guarda en el navegador y cuenta desde esta versión.
+- Portada: AMISTOSO pasa a la columna de modos (izquierda), ??? baja al final de la derecha y la barra de progreso muestra el % total de desbloqueado.

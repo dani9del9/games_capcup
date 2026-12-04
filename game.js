@@ -2680,7 +2680,7 @@ const progTotals = () => { const tot = PROG_LADDER.length, have = PROG_LADDER.fi
 function progPill() {
   if (progAll()) return `<div class="prog-pill all">🔓 Todo desbloqueado <button class="btn mini ghost" data-a="pmode" data-v="normal">Cambiar a modo normal</button></div>`;
   const nx = progNext(), n = progN(), prev = n ? PROG_PTS[n - 1].cost : 0, T = progTotals();
-  const pct = nx ? Math.round((PROG.pts - prev) / (nx.cost - prev) * 100) : 100;
+  const pct = T.pct;
   return `<div class="prog-pill"><div class="pp-top">⭐ <b>${PROG.pts}</b> puntos · 🔓 ${T.have}/${T.tot} desbloqueados (<b>${T.pct}%</b>)</div>
     <div class="pp-bar"><i style="width:${pct}%"></i></div>
     <div class="pp-sub">${nx ? 'Próximo desbloqueo por puntos en <b>' + (nx.cost - PROG.pts) + '</b> pts' : '¡Todos los desbloqueos por puntos conseguidos!'}</div>
@@ -2733,6 +2733,7 @@ function renderTitle() {
         <button class="tbn lime" data-a="pick"><i>⚔️</i><b>TORNEO</b></button>
         <button class="tbn gold" data-a="liga"><i>🏆</i><b>LIGA</b></button>
         <button class="tbn pur" data-a="king"><i>👑</i><b>REY DE LA PISTA</b></button>
+        <button class="tbn cyan" data-a="friendly"><i>🤝</i><b>AMISTOSO</b></button>
       </div>
       <div class="t-box">
         <h1 class="logo" title="Versión ${APP_VERSION}"><span class="lg1">CAP</span><span class="lg2">CUP</span></h1>
@@ -2742,11 +2743,10 @@ function renderTitle() {
         <div class="row langs nolang">${[['es', 'Español'], ['en', 'English'], ['gl', 'Galego']].map(([c, n]) => `<button class="btn mini lang${LANG === c ? ' on' : ''}" data-a="lang" data-l="${c}">${n}</button>`).join('')}</div>
       </div>
       <div class="t-col r">
-        <button class="tbn cyan" data-a="friendly"><i>🤝</i><b>AMISTOSO</b></button>
-        ${progSecret() ? '<button class="tbn pink" data-a="mkteam"><i>🛠</i><b>CREAR MI EQUIPO</b></button>' : '<button class="tbn pink off" data-a="mkteam" data-tipx="Consigue el 100% de los logros para desbloquear"><i>❓</i><b>???</b></button>'}
         <button class="tbn pur2" data-a="lab"><i>🧪</i><b>LAB DE JUGADORES</b></button>
         <button class="tbn gray" data-a="stats"><i>📊</i><b>ESTADÍSTICAS</b></button>
         <div class="tbn-mini"><button class="tbn gray" data-a="help"><i>📖</i><b>TUTORIAL</b></button><button class="tbn gray sq" data-a="mute"><i>${muted ? '🔇' : '🔊'}</i></button></div>
+        ${progSecret() ? '<button class="tbn pink" data-a="mkteam"><i>🛠</i><b>CREAR MI EQUIPO</b></button>' : '<button class="tbn pink off" data-a="mkteam" data-tipx="Consigue el 100% de los logros para desbloquear"><i>❓</i><b>???</b></button>'}
       </div>
     </div>
   </div>`;
@@ -3223,7 +3223,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.04-3';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.04-4';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
