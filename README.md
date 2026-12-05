@@ -379,3 +379,6 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Máximo 3 balones en el campo (selector, partidas aleatorias y comodín Balón extra, que aparece hasta el límite de 3).
 - Nueva sección ESTADÍSTICAS (menú principal, archivo stats.js): partidos, victorias/empates/derrotas, goles, porterías a cero, trofeos (torneos, ligas, podios, récord Rey de la pista) con historial, resultados por modo, equipos y rivales más jugados, rachas, mayor victoria/derrota, campo y balón favoritos y últimos partidos. Se guarda en el navegador y cuenta desde esta versión.
 - Portada: AMISTOSO pasa a la columna de modos (izquierda), ??? baja al final de la derecha y la barra de progreso muestra el % total de desbloqueado.
+- Nuevos items Impunidad 🛡️, Agresividad 🥊 y Malabarista 🤹; nuevo comodín Catenaccio 🔒 (3 turnos: tras cada jugada de ataque el equipo vuelve a defender); el icono de «Campo normal» ya no es un VAR sino un campo.
+- Nuevo item Colocador 🎯: los balones que golpea y dan en el palo se cuelan en la portería rival (30% / 60% / 90%).
+- Campo Lluvioso: cada 5 turnos cae un rayo en un punto aleatorio (se marca con un círculo ⚡ un turno antes) y lanza por los aires a jugadores y balones cercanos.

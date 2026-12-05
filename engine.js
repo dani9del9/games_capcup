@@ -141,6 +141,10 @@ const ABILITIES = {
   pasador:     { n: 'Pasador',      icon: '🤝', price: 9, d: 'El balón que golpea se desvía hacia el compañero más cercano que tenga delante: corrige un 30% del ángulo con 1 copia, 60% con 2 y 100% con 3.' },
   empujon:     { n: 'Empujón',      icon: '💪', price: 8, d: 'Los rivales a los que golpea salen despedidos más fuerte: +25% con 1 copia, +50% con 2 y +75% con 3.' },
   marcador:    { n: 'Marcador',     icon: '🕵️', price: 8, d: 'Los rivales que tiran cerca de él disparan más flojo: -15% con 1 copia, -30% con 2 y -45% con 3.' },
+  impunidad:   { n: 'Impunidad',    icon: '🛡️', price: 8, d: 'Las faltas de este jugador no se sancionan: la primera con 1 copia, las 3 primeras con 2 y ninguna con 3.' },
+  agresividad: { n: 'Agresividad',  icon: '🥊', price: 9, d: 'Si es el jugador que tira y golpea a un rival, puede lesionarlo y dejarlo 1 turno fuera del partido: 10% con 1 copia, 30% con 2 y 50% con 3 (nunca a un portero).' },
+  malabarista: { n: 'Malabarista',  icon: '🤹', price: 9, d: 'Cuando el balón que ha golpeado rebota en un lateral, sale disparado hacia la portería rival. Dispersión de 45º con 1 copia, 20º con 2 y 0º con 3.' },
+  colocador:   { n: 'Colocador',    icon: '🎯', price: 9, d: 'Los balones que golpea y van al palo se meten en la portería rival con una probabilidad: 30% con 1 copia, 60% con 2 y 90% con 3.' },
   globo:       { n: 'Globo',        icon: '🎈', price: 8, d: 'El balón que golpea sale por arriba, como el balón de playa, y no choca con jugadores mientras vuela: salto corto con 1 copia, medio con 2 y largo con 3 (solo si el balón sale con fuerza).' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
   arana:       { n: 'Araña',        icon: '🕷️', price: 9, d: 'Durante la jugada del rival se desplaza sola hacia el balón, siempre que esté a menos de 3 veces su tamaño.' },
@@ -216,7 +220,7 @@ const FIELDS = {
   jurasico: { n: 'Jurásico', icon: '🦖', d: 'Selva prehistórica: cada 2 jugadas se marca la huella de un T-Rex y, en la jugada siguiente, la pisa y lanza por los aires todo lo que haya cerca.' },
   ensueno: { n: 'Ensueño', icon: '🦄', d: 'Césped rosa lleno de brillitos. Las porterías suben y bajan despacio durante todo el partido.' },
   oscuro:  { n: 'A oscuras', icon: '🌑', d: 'Todo está muy oscuro: solo el balón y las porterías brillan.' },
-  lluvia: { n: 'Lluvioso', icon: '🌧️', d: 'Llueve ligeramente y hay algún charco: si el balón pasa por uno se moja y se frena un poco.' },
+  lluvia: { n: 'Lluvioso', icon: '🌧️', d: 'Llueve ligeramente y hay algún charco: si el balón pasa por uno se moja y se frena un poco. Cada 5 turnos cae un rayo en un lugar aleatorio (se marca un turno antes) y lanza por los aires a todo lo cercano.' },
   billar:  { n: 'Billar', icon: '🎱', d: 'El campo tiene troneras de mesa de billar: si el balón cae por una, vuelve al centro.' },
   turbo:   { n: 'Turbo', icon: '🏁', d: 'Zonas con flechas (como en Mario Kart) que empujan a balones y jugadores en la dirección que señalan.' },
   electrico: { n: 'Eléctrico', icon: '⚡', d: 'Los bordes están electrificados: el jugador que los toca sale disparado hacia atrás con un chispazo. El balón se electrifica al tocar un borde y, mientras le quede carga, lanza lejos a los jugadores que toca.' },
@@ -402,10 +406,10 @@ function ensureGood(team, code) {
 /* Items de serie de cada selección: fijos por equipo (no cambian entre partidas) y acordes con la posición del jugador */
 const ITEM_POOL = {
   POR: ['piedra', 'iman', 'gigante', 'control', 'hierro', 'ondaexp', 'aliento'],
-  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp', 'empujon', 'marcador'],
-  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'ondaexp', 'pasador', 'empujon', 'marcador'],
-  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma', 'pasador'],
-  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'picadura', 'ondaexp', 'pasador', 'empujon'],
+  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp', 'empujon', 'marcador', 'impunidad', 'agresividad'],
+  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'ondaexp', 'pasador', 'empujon', 'marcador', 'malabarista'],
+  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma', 'pasador', 'malabarista'],
+  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'picadura', 'ondaexp', 'pasador', 'empujon', 'agresividad'],
 };
 function defaultItems(team, code) {
   let h = 2166136261; const key = 'items|' + code;
@@ -606,6 +610,8 @@ function ghostPass(w, c, o) {
 }
 /* aliento helado y picadura: al chocar con un rival, probabilidad de congelarlo o envenenarlo */
 function capHitFx(w, c, o) {
+  const nG = abCount(c.abs, 'agresividad');   // agresividad: solo el jugador que tira puede lesionar (el juego retira al lesionado al acabar el paso)
+  if (nG && (c.id === w.shooterId || c.shotNow) && o.role !== 'POR' && !o.injured && Math.random() < [0.1, 0.3, 0.5][Math.min(3, nG) - 1]) { o.injured = true; w.events.push({ t: 'injure', x: o.x, y: o.y, id: o.id }); }
   const nA = abCount(c.abs, 'aliento'), nP = abCount(c.abs, 'picadura'); if (!nA && !nP) return;   // aliento: solo congela el jugador que tira (no de rebote)
   const pt = w.playTeam != null ? w.playTeam : 1 - o.team;
   if (nA && (c.id === w.shooterId || c.shotNow) && !o.frozen && !hierroOn(w, o) && Math.random() < [0.25, 0.5, 1][Math.min(3, nA) - 1]) {
@@ -825,7 +831,7 @@ function stepWorld(w, dt) {
             const ex = cap.x - ball.x, ey = cap.y - ball.y, el = Math.hypot(ex, ey) || 1, F = 1250 * ball.el;
             cap.vx = ex / el * F; cap.vy = ey / el * F; w.events.push({ t: 'zap', x: (cap.x + ball.x) / 2, y: (cap.y + ball.y) / 2 }); ball.el *= 0.4;
           }
-          ball.lastId = cap.id;
+          ball.lastId = cap.id; ball.jugUsed = false; ball.colUsed = false;
         }
         w.events.push({ t: ballHit ? 'ball' : 'cap', v: -vn, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, a: a.id, b: b.id });
       }
@@ -847,6 +853,13 @@ function stepWorld(w, dt) {
         if (b.kind === 'ball') { b.el = 1; w.events.push({ t: 'zap', x: b.x, y: b.y, ball: 1 }); }
         else { const sp0 = Math.hypot(b.vx, b.vy) || 1, Z = Math.min(1150, 520 + 1.1 * v); b.vx = b.vx / sp0 * Z; b.vy = b.vy / sp0 * Z; w.events.push({ t: 'zap', x: b.x, y: b.y }); }
       }
+      if (v > 120 && b.kind === 'ball' && !b.jugUsed && b.lastId != null && Math.abs(s[1] - s[3]) < 1e-6 && Math.abs(s[2] - s[0]) > 150) {   // malabarista: rebote en un lateral → el balón sale hacia la portería rival
+        const jc = B.find(q => q.id === b.lastId), nJ = jc && jc.kind === 'cap' ? abCount(jc.abs, 'malabarista') : 0;
+        if (nJ) {
+          const gx = physSide(w, jc.team) === 0 ? FIELD.W : 0, gy = FIELD.H / 2, er = w.noDev ? 0 : (Math.random() * 2 - 1) * [0.785, 0.349, 0][Math.min(3, nJ) - 1], sp = Math.max(300, Math.hypot(b.vx, b.vy)), an = Math.atan2(gy - b.y, gx - b.x) + er;
+          b.vx = Math.cos(an) * sp; b.vy = Math.sin(an) * sp; b.jugUsed = true; w.events.push({ t: 'juggle', x: b.x, y: b.y });
+        }
+      }
       if (v > 120) {
         if (b.kind === 'ball') { b.chg = (b.chg || 0) + 1; b.vx *= 1.06; b.vy *= 1.06; }
         w.events.push({ t: 'wall', v, x: b.x, y: b.y, ball: b.kind === 'ball' ? b.id : null, chg: b.chg || 0 });
@@ -863,7 +876,14 @@ function stepWorld(w, dt) {
       if (d < rr && d > 1e-6) {
         const nx = dx / d, ny = dy / d; b.x = p[0] + nx * rr; b.y = p[1] + ny * rr;
         const vn = b.vx * nx + b.vy * ny;
-        if (vn < 0) { if (w.dark && b.kind === 'ball') w.events.push({ t: 'plit', x: p[0], y: p[1] }); b.vx -= pf * vn * nx; b.vy -= pf * vn * ny; if (-vn > 150) w.events.push({ t: 'post', v: -vn, x: p[0], y: p[1], ball: b.kind === 'ball' ? b.id : null }); }
+        if (vn < 0) { if (w.dark && b.kind === 'ball') w.events.push({ t: 'plit', x: p[0], y: p[1] }); b.vx -= pf * vn * nx; b.vy -= pf * vn * ny; if (-vn > 150) w.events.push({ t: 'post', v: -vn, x: p[0], y: p[1], ball: b.kind === 'ball' ? b.id : null });
+          if (b.kind === 'ball' && !b.colUsed && b.lastId != null && -vn > 60) {   // colocador: el balón que da en el palo se cuela en la portería rival
+            const cc = B.find(q => q.id === b.lastId), nC = cc && cc.kind === 'cap' ? abCount(cc.abs, 'colocador') : 0;
+            if (nC && (p[0] < FIELD.W / 2) === (physSide(w, cc.team) === 1) && Math.random() < [0.3, 0.6, 0.9][Math.min(3, nC) - 1]) {
+              const gx = physSide(w, cc.team) === 0 ? FIELD.W : 0, sp = Math.max(420, Math.hypot(b.vx, b.vy)), an = Math.atan2(FIELD.H / 2 - b.y, gx - b.x);
+              b.vx = Math.cos(an) * sp; b.vy = Math.sin(an) * sp; b.colUsed = true; w.events.push({ t: 'place', x: b.x, y: b.y });
+            }
+          } }
       }
     }
     const PB = (w.kz ? w.kz[b.x < FIELD.W / 2 ? 0 : 1] : w).bumpers;

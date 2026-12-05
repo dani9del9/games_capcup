@@ -653,7 +653,7 @@ function beginMatch(S) {
     phase: 'aim', sudden: 0, sel: null, drag: null, ptr: { x: 0, y: 0 }, aim: null,
     kits: [kitOf(S.codes[0]), kitOf(S.codes[1], S.codes[0])],
     goals: [0, 0], over: false, hover: null, acc: 0, seq: 0, skip: [0, 0], invert: [0, 0], lockPlays: [0, 0], immune: [false, false], pardon: [0, 0], windN: 0, windTeam: 0, windOn: false, buffs: [], gold: [null, null], bonus: [0, 0], boostMul: 1.5,
-    boostId: null, picking: null, touched: true, playTeam: null, pen: null, penAward: null, keepTurn: false, grass: { pat: rnd(7), col: rnd(6) }, gkHome: S.fp ? [S.fp[0].includes('guardian') ? 999 : 0, S.fp[1].includes('guardian') ? 999 : 0] : [hasPerk('guardian') && S.run ? 999 : 0, 0], open: [0, 0], star: null, homing: null, rec: null, replay: null, gw: [FIELD.gw, S.gwR],
+    boostId: null, picking: null, touched: true, playTeam: null, pen: null, penAward: null, keepTurn: false, grass: { pat: rnd(7), col: rnd(6) }, cat: [0, 0], gkHome: S.fp ? [S.fp[0].includes('guardian') ? 999 : 0, S.fp[1].includes('guardian') ? 999 : 0] : [hasPerk('guardian') && S.run ? 999 : 0, 0], open: [0, 0], star: null, homing: null, rec: null, replay: null, gw: [FIELD.gw, S.gwR],
     hands: S.hands || [[], []], play: null, cash: 0, tipCap: null, lastGoalVal: 0, so: null,
   };
   fx.conf = []; fx.balloons = []; fx.rings = []; fx.trail = []; fx.pops = []; fx.arcs = []; fx.shake = 0; fx.slow = 0;
@@ -773,6 +773,7 @@ function cardLeft(c, side) {   // false = sin efecto pendiente · true = pendien
   if (k === 'pasetiro') return n(M.rkick, side);
   if (k === 'marrullero') return n(M.marr, side);
   if (k === 'portero') return n(M.gkHome, side);
+  if (k === 'catenaccio') return n(M.cat, side);
   if (k === 'viento') return M.windN > 0 && M.windTeam === side ? M.windN : 0;
   if (k === 'abierta') return n(M.open, side);
   if (k === 'silbato') return n(M.skip, o);
@@ -894,6 +895,7 @@ function runCard0(side, idx, tg, announced) {
     if (names.length) { sfx.whistle(); logEv('🟨', 'Expulsado ' + names.join(' y ') + ' (' + tn(M.codes[opp]) + ')'); } else toast('No hay jugadores que expulsar');
   }
   else if (k === 'abierta') { M.open[side] += [3, 5, 8][lv - 1]; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🥅 ¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.3 }); }
+  else if (k === 'catenaccio') { M.cat[side] = 3; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🔒 CATENACCIO', t: 0, col: '#9be7ff', big: 1.3 }); logEv('🔒', 'Catenaccio: tras cada jugada, el equipo vuelve a defender (3 turnos)'); }
   else if (k === 'portero') { M.gkHome[side] = [3, 6, 999][lv - 1]; gkReturn(side, true); }
   else if (k === 'superestrella') { M.star = { id: tg.id, name: tg.name, team: tg.team, left: [2, 4, 999][lv - 1] }; fx.pops.push({ x: tg.x, y: tg.y - 44, txt: '🌟 SUPERESTRELLA', t: 0, col: '#ffe36a', big: 1.3 }); fx.shake = 0.25; }
   else if (k === 'congelar') { tg.frozen = lv + 1; tg.mOrig = tg.m; tg.m = 1e6; tg.vx = tg.vy = 0; fx.pops.push({ x: tg.x, y: tg.y - 40, txt: '❄ ¡CONGELADA!', t: 0, col: '#bff2ff', big: 1.2 }); sfx.whistle(); }
@@ -1239,8 +1241,30 @@ function mentalDrop(bodies, why) {
   });
   hudCap();
 }
+/* impunidad: ¿esta falta del tirador no se sanciona? (1 copia: la primera · 2: las 3 primeras · 3: todas) */
+function impune(c) {
+  const n = c ? abCount(c.abs, 'impunidad') : 0; if (!n) return false;
+  if (n >= 3) return true;
+  c.impN = c.impN || 0; if (c.impN >= (n === 1 ? 1 : 3)) return false;
+  c.impN++; return true;
+}
+/* catenaccio: tras cada jugada de ataque, todo el equipo vuelve a su posición defensiva */
+function catReturn(pt) {
+  if (pt == null || !M.cat || !(M.cat[pt] > 0)) return;
+  M.cat[pt]--;
+  const w = M.w; let n = 0;
+  w.bodies.filter(b => b.kind === 'cap' && b.team === pt && !b.frozen && b.hx != null).forEach(b => {
+    const ox = b.x, oy = b.y; b.vx = b.vy = 0; b.x = b.hx; b.y = b.hy;
+    for (let k = 0; k < 40; k++) {
+      if (!w.bodies.some(o => o !== b && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) break;
+      const a = k * 2.4, d = 14 + k * 5; b.x = clamp(b.hx + Math.cos(a) * d, b.r + 6, FIELD.W - b.r - 6); b.y = clamp(b.hy + Math.sin(a) * d, b.r + 6, FIELD.H - b.r - 6);
+    }
+    if (Math.hypot(ox - b.x, oy - b.y) > 6) { n++; fx.rings.push({ x: b.x, y: b.y, t: 0, v: 0.9 }); }
+  });
+  if (n) { fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2 - 30, txt: '🔒 ¡CATENACCIO!', t: 0, col: '#9be7ff', big: 1.2 }); logEv('🔒', 'Catenaccio: ' + tn(M.codes[pt]) + ' vuelve a defender'); }
+}
 function returnSent(x) {
-  const b = x.b, w = M.w; b.vx = b.vy = 0; b.x = b.hx; b.y = b.hy;
+  const b = x.b, w = M.w; b.vx = b.vy = 0; b.x = b.hx; b.y = b.hy; b.injured = false;
   for (let k = 0; k < 40; k++) {
     if (!w.bodies.some(o => o !== b && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) break;
     const a = k * 2.4, d = 14 + k * 5; b.x = clamp(b.hx + Math.cos(a) * d, b.r + 6, FIELD.W - b.r - 6); b.y = clamp(b.hy + Math.sin(a) * d, b.r + 6, FIELD.H - b.r - 6);
@@ -1294,6 +1318,7 @@ function nextTurn() {
   }
   unbribe();
   const pt = M.playTeam; M.playTeam = null;
+  const shc = M.play && M.play.shooter != null ? capById(M.play.shooter) : null;
   itemsTurnEnd(pt);
   setTimeout(() => { if (M && M.phase === 'aim') multiGK(); }, 0);
   if (pt != null && M.marr && M.marr[pt] > 0 && M.marr[pt] < 900) M.marr[pt]--;
@@ -1309,11 +1334,12 @@ function nextTurn() {
   if (pt === 1) M.w.bodies.forEach(b => { if (b.frozen) { b.frozen--; if (!b.frozen) { b.m = b.mOrig; fx.pops.push({ x: b.x, y: b.y - 40, txt: '¡DESCONGELADA!', t: 0, col: '#ffd166', big: 0.9 }); } } });
   if (pt === 0) M.w.bodies.forEach(b => { if (b.frozen && b.team === 0) { b.frozen--; if (!b.frozen) { b.m = b.mOrig; } } });
   M.moveT = 0; M.sel = null;
+  catReturn(pt);
   gkReturn(0); gkReturn(1);
   // penalti: se tocó a un rival dentro de su área y el balón no se movió (ningún jugador de ningún equipo lo tocó)
   // además de que nadie tocara el balón, ninguno se ha podido mover de su sitio (imán, viento, bumpers...)
   const ballMoved = M.ballStart && M.w.balls.some((q, i) => M.ballStart[i] && Math.hypot(q.x - M.ballStart[i][0], q.y - M.ballStart[i][1]) > 3);
-  if (!M.penAward && M.penCand && !M.touched && !ballMoved && !M.over) { const pc = M.penCand; M.penWhy = '🚩 Falta dentro del área: se tocó a un jugador rival y nadie tocó el balón'; logEv('🥅', M.penWhy); M.penAward = { team: pc.team, victim: pc.victim }; (M.fouls = M.fouls || [0, 0])[1 - pc.team]++; fx.pops.push({ x: pc.x, y: pc.y - 40, txt: '¡PENALTI!', t: 0, col: '#ff4d6d', big: 1.4 }); sfx.whistle(); }
+  if (!M.penAward && M.penCand && !M.touched && !ballMoved && !M.over && !impune(shc)) { const pc = M.penCand; M.penWhy = '🚩 Falta dentro del área: se tocó a un jugador rival y nadie tocó el balón'; logEv('🥅', M.penWhy); M.penAward = { team: pc.team, victim: pc.victim }; (M.fouls = M.fouls || [0, 0])[1 - pc.team]++; fx.pops.push({ x: pc.x, y: pc.y - 40, txt: '¡PENALTI!', t: 0, col: '#ff4d6d', big: 1.4 }); sfx.whistle(); }
   M.penCand = null;
   if (M.penAward && !M.over) {
     const pa = M.penAward; M.penAward = null;
@@ -1323,7 +1349,8 @@ function nextTurn() {
   }
   // falta: la jugada no tocó el balón → el rival gana 1 tiro extra gratis (2 tiros seguidos en total)
   if (pt != null && (!M.touched || M.theater) && !M.immune[pt] && !M.over && (M.shots[1 - pt] > 0 || M.lastFree)) {   // también hay falta si fallas durante un tiro extra, aunque al rival ya no le queden tiros normales
-    if (M.pardon[pt] > 0) { M.pardon[pt]--; banner('😇 PERDÓN ARBITRAL', 'Sin falta esta vez', 1500, 'good'); }
+    if (impune(shc)) { banner('🛡️ IMPUNIDAD', shc.name + ': sin falta', 1500, 'good'); logEv('🛡️', 'Impunidad: falta de ' + shc.name + ' sin sancionar'); }
+    else if (M.pardon[pt] > 0) { M.pardon[pt]--; banner('😇 PERDÓN ARBITRAL', 'Sin falta esta vez', 1500, 'good'); }
     else {
       const opp = 1 - pt;
       M.extra[opp]++; M.extra[pt] = 0;
@@ -1332,6 +1359,9 @@ function nextTurn() {
     }
   }
   if (pt != null && !M.extra[pt]) M.immune[pt] = false;
+  if (M.w.field === 'lluvia' && pt != null && !M.over && !M.so && !M.pen) {   // lluvia: cada 5 turnos cae un rayo; se avisa un turno antes
+    M.boltN = (M.boltN || 0) + 1; if (M.boltN >= 4 && !M.bolt) { M.boltN = 0; planBolt(); }
+  }
   if (M.w.jura && pt != null && !M.over && !M.so && !M.pen) { M.stompN = (M.stompN || 0) + 1; if (M.stompN >= 2 && !M.stomp) { M.stompN = 0; planStomp(); } }
   if (M.w.field === 'playa' && pt != null && !M.over && !M.so && !M.pen) {   // playa: cada 3 jugadas una gaviota se lleva el balón al centro
     M.gullN = (M.gullN || 0) + 1;
@@ -1924,7 +1954,17 @@ function update(dt) {
       }
       comboEvent(e);
       if (e.t === 'ball' && M.homing && (e.a === M.homing.id || e.b === M.homing.id)) M.homing.hit = true;
-      if (e.t === 'jump') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '¡SALTA!', t: 0, col: '#9be7ff', big: 0.9 }); }
+      if (e.t === 'injure') {   // agresividad: el rival golpeado se lesiona y está 1 turno fuera del partido
+        const iv = capById(e.id);
+        if (iv && iv.role !== 'POR' && canExpel(iv.team)) {
+          w.bodies.splice(w.bodies.indexOf(iv), 1); (M.sent = M.sent || []).push({ b: iv, team: iv.team, left: 1, inj: true });
+          fx.pops.push({ x: iv.x, y: iv.y - 40, txt: '🤕 ¡LESIONADO!', t: 0, col: '#ff8a8a', big: 1.2 }); fx.rings.push({ x: iv.x, y: iv.y, t: 0, v: 1.4 }); sfx.whistle(); fx.shake = Math.max(fx.shake || 0, 0.25);
+          logEv('🤕', '<b>' + iv.name + '</b> (' + tn(M.codes[iv.team]) + ') se lesiona y está 1 turno fuera'); hudCap();
+        } else if (iv) iv.injured = false;
+      }
+      else if (e.t === 'place') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🎯 ¡COLOCADO!', t: 0, col: '#9dff8a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
+      else if (e.t === 'juggle') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🤹 ¡MALABARES!', t: 0, col: '#ffe36a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
+      else if (e.t === 'jump') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '¡SALTA!', t: 0, col: '#9be7ff', big: 0.9 }); }
       else if (e.t === 'goatshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '🐐 ¡A PORTERÍA!', t: 0, col: '#ffe36a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
       else if (e.t === 'demonshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '⚔️ ¡CONTRAGOLPE!', t: 0, col: '#ff6a4a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
       else if (e.t === 'shock') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.8 }); fx.rings.push({ x: e.x, y: e.y, t: -0.08, v: 1.2 }); fx.shake = Math.max(fx.shake || 0, 0.15); }
@@ -1953,6 +1993,8 @@ function update(dt) {
     }
     w.events.length = 0;
     if (M.rec && M.rec.on) { M.rec.acc += dt; while (M.rec.acc >= 1 / 60) { M.rec.acc -= 1 / 60; recFrame(); } }
+    if (M.bolt && M.phase === 'move') { if (M.w.field !== 'lluvia') M.bolt = null; else { M.bolt.t += dt; if (M.bolt.t > 0.9) doBolt(); } }
+    if (M.boltFx) { M.boltFx.t += dt; if (M.boltFx.t > 0.5) M.boltFx = null; }
     if (M.stomp && M.phase === 'move') { M.stomp.t += dt; if (M.stomp.t > 0.9) doStomp(); }
     if (M.phase === 'move') {
       if (settled(w)) { w.balls.forEach(b => { b.chg = 0; }); M.stillT = (M.stillT || 0) + dt; if (M.stillT > 0.25) { M.stillT = 0; nextTurn(); } } else M.stillT = 0;
@@ -2069,7 +2111,7 @@ function draw(dt) {
   drawBarriers(w);
   drawGull();
   drawBarBreak();
-  drawJura(w);
+  drawJura(w); drawBolt(w);
   if (w.kz) { w.kz.forEach((p, h) => { if (p.fog) { cx.save(); cx.beginPath(); cx.rect(h ? FIELD.W / 2 : -FIELD.MX, -FIELD.MY, h ? FIELD.W / 2 + FIELD.MX : FIELD.W / 2 + FIELD.MX, STAGE_H); cx.clip(); drawFog(); cx.restore(); } }); }
   else if (w.fog) drawFog();
   if (w.dark) drawDark(w);
@@ -2143,6 +2185,56 @@ function drawJura(w) {
   const g2 = cx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.r); g2.addColorStop(0, `rgba(255,90,40,${0.18 + 0.2 * k})`); g2.addColorStop(1, 'rgba(255,90,40,0)'); cx.fillStyle = g2; cx.beginPath(); cx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); cx.fill();
   cx.globalAlpha = 0.5 + 0.4 * pulse; dinoPrint(cx, sp.x, sp.y - (1 - k) * 40, 2.2 + (1 - k) * 0.9, sp.rot, `rgba(255,${150 - 90 * k | 0},70,.9)`);
   cx.restore();
+}
+/* Lluvioso: un rayo cae cada 5 turnos; la zona se marca un turno antes */
+function planBolt() {
+  const w = M.w; let best = null;
+  for (let i = 0; i < 10; i++) {
+    const x = 180 + Math.random() * (FIELD.W - 360), y = 110 + Math.random() * (FIELD.H - 220);
+    const n = w.bodies.filter(b => Math.hypot(b.x - x, b.y - y) < 190).length + Math.random() * 1.5;
+    if (!best || n > best.n) best = { x, y, n };
+  }
+  M.bolt = { x: best.x, y: best.y, r: 130, t: 0 };
+  fx.pops.push({ x: best.x, y: best.y - 56, txt: '⚡ ¡CAERÁ UN RAYO!', t: 0, col: '#fff27a', big: 1.2 }); sfx.zap && sfx.zap();
+  logEv('⚡', 'Tormenta: caerá un rayo en la zona marcada en la próxima jugada');
+}
+function doBolt() {
+  const sp = M.bolt, w = M.w; if (!sp) return; M.bolt = null; M.boltN = 0;
+  const R = sp.r * 1.6;
+  w.bodies.forEach(b => {
+    if (b.frozen || b.rockFix) return;
+    let dx = b.x - sp.x, dy = b.y - sp.y, d = Math.hypot(dx, dy);
+    if (d > R + b.r) return; if (d < 1) { const a = Math.random() * 6.28; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
+    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 820 : 640) * (0.4 + 0.6 * f);
+    b.vx += dx / d * dv; b.vy += dy / d * dv;
+  });
+  M.boltFx = { x: sp.x, y: sp.y, t: 0, seed: Math.random() * 1000 };
+  for (let i = 0; i < 3; i++) fx.rings.push({ x: sp.x, y: sp.y, t: -i * 0.06, v: 2 + i * 0.7 });
+  for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, v = 90 + Math.random() * 280; fx.dust.push({ x: sp.x, y: sp.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.4, r: 3 + Math.random() * 5 }); }
+  fx.shake = 0.9; sfx.stomp && sfx.stomp(1); sfx.zap && sfx.zap(); fx.pops.push({ x: sp.x, y: sp.y - 44, txt: '⚡ ¡RAYO!', t: 0, col: '#fff27a', big: 1.5 });
+  logEv('⚡', 'Cae un rayo y lanza por los aires a los cercanos');
+}
+function drawBolt(w) {
+  if (!M || w.field !== 'lluvia') return;
+  const t = performance.now() / 1000, sp = M.bolt;
+  if (sp) {
+    const k = sp.t ? Math.min(1, sp.t / 0.9) : 0, pulse = 0.5 + 0.5 * Math.sin(t * 9 + k * 10);
+    cx.save();
+    cx.strokeStyle = `rgba(255,${240 - 60 * k | 0},90,${0.6 + 0.35 * pulse})`; cx.lineWidth = 4; cx.setLineDash([12, 9]); cx.lineDashOffset = t * 30;
+    cx.beginPath(); cx.arc(sp.x, sp.y, sp.r * (1.1 - 0.1 * k), 0, Math.PI * 2); cx.stroke(); cx.setLineDash([]);
+    const g2 = cx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.r); g2.addColorStop(0, `rgba(255,240,110,${0.2 + 0.25 * k})`); g2.addColorStop(1, 'rgba(255,240,110,0)'); cx.fillStyle = g2; cx.beginPath(); cx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); cx.fill();
+    cx.globalAlpha = 0.6 + 0.4 * pulse; cx.font = `${44 + 8 * pulse | 0}px serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('⚡', sp.x, sp.y);
+    cx.restore();
+  }
+  const bf = M.boltFx;
+  if (bf) {
+    const a = 1 - bf.t / 0.5; cx.save();
+    cx.fillStyle = `rgba(255,255,235,${0.35 * a})`; cx.fillRect(0, 0, FIELD.W, FIELD.H);
+    cx.strokeStyle = `rgba(255,255,255,${a})`; cx.shadowColor = '#fff27a'; cx.shadowBlur = 18; cx.lineWidth = 6 * a + 2; cx.lineJoin = 'round';
+    cx.beginPath(); let x = bf.x + Math.sin(bf.seed) * 40, y = -20; cx.moveTo(x, y);
+    const n = 9; for (let i = 1; i <= n; i++) { y = -20 + (bf.y + 20) * i / n; x = i === n ? bf.x : bf.x + Math.sin(bf.seed * (i + 1)) * 36 * (1 - i / n); cx.lineTo(x, y); }
+    cx.stroke(); cx.restore();
+  }
 }
 function planStomp() {
   const w = M.w; let best = null;
@@ -2572,6 +2664,7 @@ function fxList() {
   for (const t of [0, 1]) if (M.marr && M.marr[t] > 0) st.push('😈 ' + (M.S.j2 ? tn(M.codes[t]) + ': ' : '') + 'goles empujando ×2' + (M.marr[t] > 99 ? '' : ' (' + M.marr[t] + ' turnos)'));
   for (const t of [0, 1]) if (M.cardBan && M.cardBan[t] > 0) st.push('🚫 ' + (M.S.j2 ? tn(M.codes[t]) : t === 0 ? 'Comodines' : 'Comodines rivales') + ' desactivados el resto del partido');
   for (const t of [0, 1]) if (M.open[t] > 0) st.push('🥅 Portería abierta ×' + M.open[t]);
+  for (const t of [0, 1]) if (M.cat && M.cat[t] > 0) st.push('🔒 ' + (M.S.j2 ? tn(M.codes[t]) + ': ' : '') + 'Catenaccio ×' + M.cat[t]);
   for (const t of [0, 1]) if (M.gkHome[t] > 0) st.push('🧤 Portero a casa' + (M.gkHome[t] > 99 ? '' : ' ×' + M.gkHome[t]));
   if (M.star && M.star.left > 0) st.push('🌟 Superestrella: ' + (M.star.left > 99 ? 'todos los goles' : M.star.left + ' gol' + (M.star.left > 1 ? 'es' : '')) + ' x2');
   for (const t of [0, 1]) {
@@ -2588,7 +2681,7 @@ function fxList() {
     if (M.w.cbar && M.w.cbar[t] > 0) st.push('🧱 ' + nm + 'barrera roja (aguanta ' + M.w.cbar[t] + ' toque' + (M.w.cbar[t] > 1 ? 's' : '') + ')');
     if (M.gw[t] < FIELD.gw - 1) st.push('🥅 ' + nm + 'mini portería');
   }
-  (M.sent || []).forEach(x => st.push('🟨 ' + (x.team === 0 ? '' : 'Rival: ') + x.b.name + ' expulsado ×' + x.left));
+  (M.sent || []).forEach(x => st.push((x.inj ? '🤕 ' : '🟨 ') + (x.team === 0 ? '' : 'Rival: ') + x.b.name + (x.inj ? ' lesionado ×' : ' expulsado ×') + x.left));
   M.buffs.forEach(b => st.push(b.name + ' · ' + (b.left > 99 ? 'todo el partido' : b.left + ' jug.')));
   return st;
 }
@@ -3223,7 +3316,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.04-4';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.04-7';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
