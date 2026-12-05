@@ -394,3 +394,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Equilibrio: España sube estadísticas (214 en total) y Argentina baja las de sus jugadores no estrella (194, con Lionil Massina intacto) para que España siga siendo la mejor plantilla.
 - La estrella (+1 estrella) sale en la mitad de las tiendas (antes ~22%) y cuesta 22 (antes 14).
 - Eliminado el item Malabarista (lo que lo llevaba pasa a Control).
+- La reliquia Tarjeta roja pasa a ser comodín (épico, precio 12): expulsa a un rival al azar, nunca el portero, durante todo el partido.
+- 2026.12.05-14: banderas rediseñadas con escudos y emblemas más fieles (España, Brasil, Argentina, Portugal, EE. UU., Uruguay, Corea, Turquía, Egipto, Chile, Australia, Perú, Paraguay, San Marino, Andorra, Venezuela, Filipinas, India, Arabia Saudí, Catar, Grecia); se quita el cartel de ayuda fijo del panel.

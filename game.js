@@ -497,7 +497,7 @@ function loadRun() {
     const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"').replace(/"especialista",/g, '').replace(/,"especialista"/g, '').replace(/"especialista"/g, '"control"').replace(/"empujon",/g, '').replace(/,"empujon"/g, '').replace(/"empujon"/g, '"control"').replace(/"malabarista"/g, '"control"');
     if (/"HUN"/.test(raw)) return null;   // partida guardada con Hungría (ya no existe)
     const o = JSON.parse(raw); if (o && o.G && Array.isArray(o.G.cards)) o.G.cards = o.G.cards.filter(x => !x || !['onda', 'super', 'gdoble', 'gtriple', 'pase'].includes(x.k)).map(x => Object.assign(x, { lv: 1 }));
-    if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas', 'cambiante']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
+    if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas', 'cambiante', 'roja']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
     if (o && o.G && o.G.shop && o.G.shop.items && o.G.shop.items.some(i => ['gdoble', 'gtriple', 'pase', 'multiporteros', 'freestyler', 'mecenas', 'cambiante'].includes(i.key))) o.G.shop = null;
     return o && o.v === 1 && o.G && o.G.caps ? o : null; } catch (e) { return null; }
 }
@@ -548,7 +548,6 @@ function enemyHand(r) {
 function startMatch() {
   const mods0 = { pot: hasPerk('hinchada') ? 1.12 : 1, gk: 0, form: G.form, capMen: hasPerk('brazalete') };
   const defs1 = G.enemyDefs.map(d => ({ role: d.role, stats: Object.assign({}, d.stats), abs: d.abs.slice(), stars: d.stars, name: d.name, num: d.num, captain: d.captain }));
-  if (hasPerk('roja') && defs1.filter((d, i) => d && i > 0).length >= 2) { defs1[1 + rnd(4)] = null; }
   beginMatch({
     codes: [G.code, G.enemy], defs: [G.caps, defs1], human: [true, false], field: G.field, ballType: G.ballType, nBalls: G.nBalls,
     hands: [G.cards.map(c => ({ k: c.k, lv: 1, used: false })), enemyHand(eRound())], turns: [(G.turns || CONFIG.turns) + (hasPerk('entrenador') ? 2 : 0), G.turns || CONFIG.turns], mods: [mods0, { form: teamForm(G.enemy) }], gwR: FIELD.gw * (hasPerk('arco') ? 1.25 : 1), round: G.round, tierR: curTier() * 2, run: true,
@@ -581,8 +580,6 @@ function playFriendly() {
     return o;
   };
   const m0 = mods(0), m1 = mods(1);
-  if (has(0, 'roja') && defs1.filter((d, i) => d && i > 0).length >= 2) defs1[1 + rnd(4)] = null;
-  if (has(1, 'roja') && defs0.filter((d, i) => d && i > 0).length >= 2) defs0[1 + rnd(4)] = null;
   const hand = s => ((P && P.cards[s]) || []).map(c => ({ k: c.k, lv: 1, used: false })).concat(FR.cards ? randHand(s === 1 && FR.mode === 'cpu') : []);
   FR.pre = null;
   beginMatch({
@@ -894,6 +891,13 @@ function runCard0(side, idx, tg, announced) {
     });
     if (names.length) { sfx.whistle(); logEv('🟨', 'Expulsado ' + names.join(' y ') + ' (' + tn(M.codes[opp]) + ')'); } else toast('No hay jugadores que expulsar');
   }
+  else if (k === 'tarjetaroja') {   // tarjeta roja: expulsión definitiva (todo el partido)
+    if (!canExpel(opp)) { toast('Solo queda un jugador: no se puede usar'); M.hands[side][idx].used = false; return; }
+    const b = shuffle(w.bodies.filter(q => q.kind === 'cap' && q.team === opp && q.role !== 'POR'))[0];
+    w.bodies.splice(w.bodies.indexOf(b), 1); (M.red = M.red || []).push({ name: b.name, team: opp });
+    fx.pops.push({ x: b.x, y: b.y - 40, txt: '🟥 ¡EXPULSADO!', t: 0, col: '#ff6a6a', big: 1.4 }); fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.6 }); fx.shake = Math.max(fx.shake || 0, 0.4); sfx.whistle();
+    logEv('🟥', 'Tarjeta roja a <b>' + b.name + '</b> (' + tn(M.codes[opp]) + '): fuera todo el partido');
+  }
   else if (k === 'abierta') { M.open[side] += [3, 5, 8][lv - 1]; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🥅 ¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.3 }); }
   else if (k === 'reinicio') { resetMatchCard(side); }
   else if (k === 'catenaccio') { M.cat[side] = 3; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🔒 CATENACCIO', t: 0, col: '#9be7ff', big: 1.3 }); logEv('🔒', 'Catenaccio: tras cada jugada, el equipo vuelve a defender (3 turnos)'); }
@@ -1121,7 +1125,7 @@ function shoot(id, ang, power) {
 function aiUseCard(team) {
   const hand = M.hands[team]; if (!hand || !hand.length || Math.random() > 0.32 || (M.cardBan && M.cardBan[team] > 0)) return false;
   const trailing = M.score[team] < M.score[1 - team];
-  const opts = hand.map((c, i) => i).filter(i => !hand[i].used && !hand[i].gone && (hand[i].k !== 'ginv' || trailing) && hand[i].k !== 'lesion' && (hand[i].k !== 'reinicio' || M.score[team] <= M.score[1 - team] - 2) && (hand[i].k !== 'amarilla' || canExpel(1 - team)));   // todos los comodines, el gol invertido solo si va perdiendo
+  const opts = hand.map((c, i) => i).filter(i => !hand[i].used && !hand[i].gone && (hand[i].k !== 'ginv' || trailing) && hand[i].k !== 'lesion' && (hand[i].k !== 'reinicio' || M.score[team] <= M.score[1 - team] - 2) && ((hand[i].k !== 'amarilla' && hand[i].k !== 'tarjetaroja') || canExpel(1 - team)));   // todos los comodines, el gol invertido solo si va perdiendo
   if (!opts.length) return false;
   const i = pick(opts), k = hand[i].k, w = M.w;
   let tg = null;
@@ -2699,6 +2703,7 @@ function fxList() {
   for (const t of [0, 1]) if (M.marr && M.marr[t] > 0) st.push('😈 ' + (M.S.j2 ? tn(M.codes[t]) + ': ' : '') + 'goles empujando ×2' + (M.marr[t] > 99 ? '' : ' (' + M.marr[t] + ' turnos)'));
   for (const t of [0, 1]) if (M.cardBan && M.cardBan[t] > 0) st.push('🚫 ' + (M.S.j2 ? tn(M.codes[t]) : t === 0 ? 'Comodines' : 'Comodines rivales') + ' desactivados el resto del partido');
   for (const t of [0, 1]) if (M.open[t] > 0) st.push('🥅 Portería abierta ×' + M.open[t]);
+  (M.red || []).forEach(x => st.push('🟥 ' + (x.team === 0 ? '' : 'Rival: ') + x.name + ' expulsado (todo el partido)'));
   for (const t of [0, 1]) if (M.cat && M.cat[t] > 0) st.push('🔒 ' + (M.S.j2 ? tn(M.codes[t]) + ': ' : '') + 'Catenaccio ×' + M.cat[t]);
   for (const t of [0, 1]) if (M.gkHome[t] > 0) st.push('🧤 Portero a casa' + (M.gkHome[t] > 99 ? '' : ' ×' + M.gkHome[t]));
   if (M.star && M.star.left > 0) st.push('🌟 Superestrella: ' + (M.star.left > 99 ? 'todos los goles' : M.star.left + ' gol' + (M.star.left > 1 ? 'es' : '')) + ' x2');
@@ -2749,7 +2754,7 @@ function hudCap() {
   const inPlay = false;
   if (inPlay && M.play && M.play.shooter != null) c = capById(M.play.shooter) || c;
   if ((M.phase === 'pen' || M.so) && !(c && M.human[c.team] && c.team === M.turn && M.phase === 'pen')) { el.innerHTML = '<div class="hint">🥅 <b>Penalti</b>: para la flecha en la zona <b class="warn">verde</b> con clic o ESPACIO. Si defiendes, para TU flecha más cerca del centro verde que la del rival.</div>'; return; }
-  if (!c || (!inPlay && (!M.human[c.team] || c.team !== M.turn))) { el.innerHTML = `<div class="hint">${M.S.j2 ? `Turno de <b>J${M.turn + 1}</b>: ` : ''}Arrastra <b>un jugador</b> hacia atrás y suelta.<br><b class="warn">⚠ Toca el balón o el rival tira 2 veces.</b><br>${M.so ? '' : 'No toques a un rival en el área propia antes del balón (penalti).'}<br><span class="mouse-only">Clic derecho: cancelar · Esc: menú</span><span class="touch-only">Para cancelar, toca con un segundo dedo</span></div>${statusHTML()}`; return; }
+  if (!c || (!inPlay && (!M.human[c.team] || c.team !== M.turn))) { el.innerHTML = `${M.S.j2 ? `<div class="hint">Turno de <b>J${M.turn + 1}</b></div>` : ''}${statusHTML()}`; return; }
   const R = ROLES.find(r => r.k === c.role);
   const st = c.st;
   el.innerHTML = `<div class="cc-head"><b>${c.name}${c.captain ? ' <span class="capt">C</span>' : ''} <span class="gold">${'★'.repeat(c.stars || 1)}</span></b><em>${R.n}</em><span class="shirt">#${c.num}</span></div>
@@ -3351,7 +3356,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.05-12';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.05-14';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
@@ -3407,7 +3412,7 @@ const ACTIONS = {
     if (M.drag) return;
     if (M.cardBan && M.cardBan[side] > 0) return toast('🚫 Apagón: no puedes usar comodines el resto del partido');
     if (c.k === 'ladron' && M.hands[1 - side] !== M.hands[side] && !M.hands[1 - side].some(x => !x.used && !x.gone)) return toast('El rival no tiene comodines que robar');
-    if (c.k === 'amarilla' && !canExpel(1 - side)) return toast('Solo queda un jugador: no se puede usar la tarjeta amarilla');
+    if ((c.k === 'amarilla' || c.k === 'tarjetaroja') && !canExpel(1 - side)) return toast('Solo queda un jugador: no se puede usar la tarjeta');
     if (c.k === 'ladron' && M.hands[1 - side] !== M.hands[side]) { stealModal(side, i); return; }
     if (PICKS.includes(c.k)) { M.picking = { idx: i, k: c.k, side }; hudCap(); banner(CARDS[c.k].n.toUpperCase(), 'Haz clic en el jugador · clic derecho cancela', 1800); return; }
     runCard(side, i, null); if (M.waitWin && M.phase === 'move') M.seq++;   // la CPU cancela su tiro si el comodín cambia la jugada
