@@ -142,7 +142,6 @@ const ABILITIES = {
   marcador:    { n: 'Marcador',     icon: '🕵️', price: 8, d: 'Los rivales cercanos a él ven reducidas a la mitad todas sus estadísticas. Cuantas más copias, mayor es el alcance.' },
   impunidad:   { n: 'Impunidad',    icon: '🛡️', price: 8, d: 'Las faltas de este jugador no se sancionan: la primera con 1 copia, las 3 primeras con 2 y ninguna con 3.' },
   agresividad: { n: 'Agresividad',  icon: '🥊', price: 9, d: 'Si es el jugador que tira y golpea a un rival, puede lesionarlo y dejarlo 2 turnos completos fuera del partido: 10% con 1 copia, 30% con 2 y 50% con 3 (nunca a un portero; Salud de hierro protege).' },
-  malabarista: { n: 'Malabarista',  icon: '🤹', price: 9, d: 'Cuando el balón que ha golpeado rebota en un lateral, sale disparado hacia la portería rival. Dispersión de 45º con 1 copia, 20º con 2 y 0º con 3.' },
   colocador:   { n: 'Colocador',    icon: '🎯', price: 9, d: 'Los balones que golpea y van al palo se meten en la portería rival con una probabilidad: 30% con 1 copia, 60% con 2 y 90% con 3.' },
   globo:       { n: 'Globo',        icon: '🎈', price: 8, d: 'El balón que golpea sale por arriba, como el balón de playa, y no choca con jugadores mientras vuela: salto corto con 1 copia, medio con 2 y largo con 3 (solo si el balón sale con fuerza).' },
   picadura:    { n: 'Picadura',     icon: '☠️', price: 9, d: 'Si choca con un rival puede envenenarlo (pierde puntería durante 2 turnos): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
@@ -311,8 +310,8 @@ const NAME_OVERRIDE = {
 };
 /* ajustes por jugador famoso (POT, PES, PRE, VIS, MEN): reflejan su perfil real. Los equipos de élite quedan compensados; España sigue siendo la mejor */
 const STAR_DELTA = {
-  ESP: [[-1, 1, 1, 1, 1], [1, 1, -1, -1, 1], [-1, -1, 1, 2, 1], [1, -1, 1, 2, 0], [1, 1, -1, 0, 0]],
-  ARG: [[-2, -1, 2, 1, 1], [1, 1, -2, -2, 0], [-1, -2, 1, 2, 0], [-1, -2, 1, 2, -1], [-2, -3, 3, 3, 1]],
+  ESP: [[0, 2, 1, 2, 1], [2, 1, 0, 0, 1], [0, 0, 1, 3, 1], [2, 0, 2, 2, 0], [2, 2, 0, 0, 0]],
+  ARG: [[-3, -2, 2, 0, 0], [0, 0, -3, -3, 0], [-2, -3, 1, 1, 0], [-2, -3, 1, 1, -1], [-2, -3, 3, 3, 1]],
   FRA: [[-2, 0, 1, 1, 0], [1, 1, -1, -2, 0], [1, 1, -1, 0, -1], [2, -2, 0, 1, -1], [3, -1, 1, 0, -2]],
   BRA: [[-2, 0, 1, 1, 0], [1, -1, -1, 1, -1], [0, 2, -1, -1, 0], [2, -3, 1, 1, -1], [-1, -2, 3, 3, -3]],
   POR: [[-2, 0, 1, 1, 0], [1, 2, -1, -1, 0], [0, -1, 1, 2, 0], [-1, -2, 1, 2, -1], [3, 1, 1, -2, 0]],
@@ -408,8 +407,8 @@ function ensureGood(team, code) {
 const ITEM_POOL = {
   POR: ['piedra', 'iman', 'gigante', 'control', 'hierro', 'ondaexp', 'aliento'],
   DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp', 'marcador', 'impunidad', 'agresividad'],
-  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'ondaexp', 'pasador', 'marcador', 'malabarista'],
-  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma', 'pasador', 'malabarista'],
+  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'ondaexp', 'pasador', 'marcador'],
+  EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma', 'pasador'],
   DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'picadura', 'ondaexp', 'pasador', 'agresividad'],
 };
 function defaultItems(team, code) {
@@ -861,7 +860,7 @@ function stepWorld(w, dt) {
             const ex = cap.x - ball.x, ey = cap.y - ball.y, el = Math.hypot(ex, ey) || 1, F = 1250 * ball.el;
             cap.vx = ex / el * F; cap.vy = ey / el * F; w.events.push({ t: 'zap', x: (cap.x + ball.x) / 2, y: (cap.y + ball.y) / 2 }); ball.el *= 0.4;
           }
-          ball.lastId = cap.id; ball.jugUsed = false; ball.colUsed = false;
+          ball.lastId = cap.id; ball.colUsed = false;
         }
         w.events.push({ t: ballHit ? 'ball' : 'cap', v: -vn, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, a: a.id, b: b.id });
       }
@@ -882,13 +881,6 @@ function stepWorld(w, dt) {
       if (w.elec && v > 15) {   // bordes electrificados
         if (b.kind === 'ball') { b.el = 1; w.events.push({ t: 'zap', x: b.x, y: b.y, ball: 1 }); }
         else { const sp0 = Math.hypot(b.vx, b.vy) || 1, Z = Math.min(1150, 520 + 1.1 * v); b.vx = b.vx / sp0 * Z; b.vy = b.vy / sp0 * Z; w.events.push({ t: 'zap', x: b.x, y: b.y }); }
-      }
-      if (v > 120 && b.kind === 'ball' && !b.jugUsed && b.lastId != null && Math.abs(s[1] - s[3]) < 1e-6 && Math.abs(s[2] - s[0]) > 150) {   // malabarista: rebote en un lateral → el balón sale hacia la portería rival
-        const jc = B.find(q => q.id === b.lastId), nJ = jc && jc.kind === 'cap' ? abCount(jc.abs, 'malabarista') : 0;
-        if (nJ) {
-          const gx = physSide(w, jc.team) === 0 ? FIELD.W : 0, gy = FIELD.H / 2, er = w.noDev ? 0 : (Math.random() * 2 - 1) * [0.785, 0.349, 0][Math.min(3, nJ) - 1], sp = Math.max(300, Math.hypot(b.vx, b.vy)), an = Math.atan2(gy - b.y, gx - b.x) + er;
-          b.vx = Math.cos(an) * sp; b.vy = Math.sin(an) * sp; b.jugUsed = true; w.events.push({ t: 'juggle', x: b.x, y: b.y });
-        }
       }
       if (v > 120) {
         if (b.kind === 'ball') { b.chg = (b.chg || 0) + 1; b.vx *= 1.06; b.vy *= 1.06; }

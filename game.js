@@ -494,7 +494,7 @@ window.addEventListener('pagehide', () => { try { saveMatchSnap(); } catch (e) {
 function loadRun() {
   try {
     // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador; Bulldozer y Corazón desaparecen
-    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"').replace(/"especialista",/g, '').replace(/,"especialista"/g, '').replace(/"especialista"/g, '"control"').replace(/"empujon",/g, '').replace(/,"empujon"/g, '').replace(/"empujon"/g, '"control"');
+    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"').replace(/"especialista",/g, '').replace(/,"especialista"/g, '').replace(/"especialista"/g, '"control"').replace(/"empujon",/g, '').replace(/,"empujon"/g, '').replace(/"empujon"/g, '"control"').replace(/"malabarista"/g, '"control"');
     if (/"HUN"/.test(raw)) return null;   // partida guardada con Hungría (ya no existe)
     const o = JSON.parse(raw); if (o && o.G && Array.isArray(o.G.cards)) o.G.cards = o.G.cards.filter(x => !x || !['onda', 'super', 'gdoble', 'gtriple', 'pase'].includes(x.k)).map(x => Object.assign(x, { lv: 1 }));
     if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas', 'cambiante']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
@@ -1977,7 +1977,6 @@ function update(dt) {
       }
       else if (e.t === 'pass') { itemPop(e.x, e.y - 30, '🤝 ¡PASE!', '#35e0ff', 1); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'place') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🎯 ¡COLOCADO!', t: 0, col: '#9dff8a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
-      else if (e.t === 'juggle') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🤹 ¡MALABARES!', t: 0, col: '#ffe36a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'itempop') itemPop(e.x, e.y - 36, e.txt, e.col, 1);
       else if (e.t === 'jump') { sfx.zap(); itemPop(e.x, e.y - 34, e.txt || '¡SALTA!', '#9be7ff', 0.9); }
       else if (e.t === 'goatshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '🐐 ¡A PORTERÍA!', t: 0, col: '#ffe36a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
@@ -3018,7 +3017,7 @@ const STATITEMS = {
   PES: { n: '+2 Peso', icon: '⚖️', price: 5, d: 'Aumenta +2 el PESO del jugador elegido: empuja con más fuerza y cuesta más moverlo.' },
   PRE: { n: '+2 Precisión', icon: '🎯', price: 5, d: 'Aumenta +2 la PRECISIÓN del jugador elegido: el balón se desvía menos al golpearlo.' },
   MEN: { n: '+2 Mentalidad', icon: '🔥', price: 5, d: 'Aumenta +2 la MENTALIDAD del jugador elegido.' },
-  STAR: { n: '+1 Estrella', icon: '⭐', price: 14, d: 'Añade una ESTRELLA al jugador elegido: +1 en todas sus estadísticas.' },
+  STAR: { n: '+1 Estrella', icon: '⭐', price: 22, d: 'Añade una ESTRELLA al jugador elegido: +1 en todas sus estadísticas.' },
   VIS: { n: '+2 Visión de juego', icon: '👁️', price: 5, d: 'Aumenta +2 la VISIÓN del jugador elegido: la flecha de ayuda muestra más trayectoria.' },
 };
 const itemDef = it => it.kind === 'perk' ? PERKS[it.key] : it.kind === 'item' ? CARDS[it.key] : (it.kind === 'stat' || it.kind === 'star') ? STATITEMS[it.key] : ABILITIES[it.key];
@@ -3032,7 +3031,7 @@ function genShop(rc = CONFIG.rerollCost) {
   wPick(progKeys('ab', Object.keys(ABILITIES)), k => ABILITIES[k].price, 1).forEach(k => items.push({ kind: 'ab', key: k }));
   wPick(progKeys('card', CARD_KEYS), k => CARDS[k].price, 2).forEach(k => items.push({ kind: 'item', key: k }));
   shuffle(STAT_KEYS).slice(0, 1).forEach(k => items.push({ kind: 'stat', key: k }));
-  if (Math.random() < 0.22) items.push({ kind: 'star', key: 'STAR' });   // la estrella ya no sale en todas las tiendas
+  if (Math.random() < 0.5) items.push({ kind: 'star', key: 'STAR' });   // la estrella sale en la mitad de las tiendas (y cuesta más)
   /* premios gratis de la ruleta (y los que aún no cogiste de la tienda anterior) */
   const keep = (G.freeItems || []).slice().reverse().concat(G.shop ? G.shop.items.filter(i => i.free && !i.bought) : []); G.freeItems = [];
   const base = Math.max(0, items.length - keep.length);
@@ -3352,7 +3351,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.05-9';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.05-12';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');

@@ -391,3 +391,6 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Lionil Massina (Argentina, dorsal 10): todo a 12, 5 estrellas y 3 items de Instinto goleador, tanto en su equipo como de rival.
 - Liga: la pantalla de resultado vuelve a tener el botón SIGUIENTE PARTIDO ▶ (junto a Clasificación y Tienda).
 - Los mensajes de item idénticos que coinciden no se repiten (antes salían 4 × CONTROL juntos).
+- Equilibrio: España sube estadísticas (214 en total) y Argentina baja las de sus jugadores no estrella (194, con Lionil Massina intacto) para que España siga siendo la mejor plantilla.
+- La estrella (+1 estrella) sale en la mitad de las tiendas (antes ~22%) y cuesta 22 (antes 14).
+- Eliminado el item Malabarista (lo que lo llevaba pasa a Control).
