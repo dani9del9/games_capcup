@@ -631,6 +631,28 @@ function explodeBall(w, b) {
   b.boomN = 0; b.boomT = 0; b.vx = b.vy = 0; b.spin = 0; b.curv = 0; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0);
   let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && !o.fall && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
 }
+/* paso físico seguro: si algo va tan rápido que en un paso recorre más de media vez su radio (balón mini, tiros fuertes), se divide el paso para que no atraviese barreras, postes ni paredes */
+function stepSafe(w, dt) {
+  let n = 1;
+  for (const b of w.bodies) { const s = Math.hypot(b.vx, b.vy) * dt, lim = b.r * 0.4; if (s > lim) n = Math.max(n, Math.ceil(s / lim)); }
+  n = Math.min(n, 8);
+  for (let i = 0; i < n; i++) stepWorld(w, dt / n);
+  rescueBodies(w);
+}
+/* red de seguridad: nada puede quedar fuera del campo (salvo dentro de la portería) */
+function rescueBodies(w) {
+  const { W, H, pocket } = FIELD;
+  for (const b of w.bodies) {
+    if (b.fall || b.kind === 'cap' && b.sent) continue;
+    const inGoalY = Math.abs(b.y - H / 2) < Math.max(w.gwL || FIELD.gw, w.gwR || FIELD.gw) / 2 + 40;
+    let bad = b.y < -b.r || b.y > H + b.r || (!inGoalY && (b.x < -b.r || b.x > W + b.r)) || b.x < -pocket - 30 || b.x > W + pocket + 30;
+    if (!bad) continue;
+    if (w.goal) continue;
+    b.x = clamp(b.x, b.r + 2, W - b.r - 2); b.y = clamp(b.y, b.r + 2, H - b.r - 2);
+    b.vx *= -0.5; b.vy *= -0.5; if (b.kind === 'ball') b.air = 0;
+    w.events.push({ t: 'rescue', x: b.x, y: b.y });
+  }
+}
 function stepWorld(w, dt) {
   const B = w.bodies;
   for (const b of B) {

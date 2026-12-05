@@ -385,3 +385,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Lesión de Agresividad: 2 turnos completos fuera (Salud de hierro protege); eliminado Empujón; Marcador reduce a la mitad las estadísticas de los rivales cercanos (alcance según copias, visible en su ficha); Onda expansiva se dispara al golpear el balón con onda visible; los empujes (onda, pisada, rayo, balón explosivo) dependen del peso.
 - Pasador rehecho: los balones que le rebotan pasan al compañero más cercano (1 item con la fuerza del balón, 2 con la mitad, 3 lo justo para frenarse junto a él).
 - Los items muestran su mensajito en el instante de la acción (Pasador, Control, Instinto goleador, Globo, Onda expansiva, Araña, Fantasma, Marcador…); si coinciden varios se apilan.
+- Nuevo comodín épico Reiniciar partido 🔄: marcador 0-0, tiros y mitad desde el principio y todos a su posición de saque.
+- Arreglo del balón mini y tiros muy rápidos: ya no atraviesan barreras, postes ni paredes (pasos de física divididos cuando algo va muy rápido) y hay una red de seguridad para que nada salga del campo.

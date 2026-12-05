@@ -895,6 +895,7 @@ function runCard0(side, idx, tg, announced) {
     if (names.length) { sfx.whistle(); logEv('🟨', 'Expulsado ' + names.join(' y ') + ' (' + tn(M.codes[opp]) + ')'); } else toast('No hay jugadores que expulsar');
   }
   else if (k === 'abierta') { M.open[side] += [3, 5, 8][lv - 1]; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🥅 ¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.3 }); }
+  else if (k === 'reinicio') { resetMatchCard(side); }
   else if (k === 'catenaccio') { M.cat[side] = 3; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🔒 CATENACCIO', t: 0, col: '#9be7ff', big: 1.3 }); logEv('🔒', 'Catenaccio: tras cada jugada, el equipo vuelve a defender (3 turnos)'); }
   else if (k === 'portero') { M.gkHome[side] = [3, 6, 999][lv - 1]; gkReturn(side, true); }
   else if (k === 'superestrella') { M.star = { id: tg.id, name: tg.name, team: tg.team, left: [2, 4, 999][lv - 1] }; fx.pops.push({ x: tg.x, y: tg.y - 44, txt: '🌟 SUPERESTRELLA', t: 0, col: '#ffe36a', big: 1.3 }); fx.shake = 0.25; }
@@ -1120,7 +1121,7 @@ function shoot(id, ang, power) {
 function aiUseCard(team) {
   const hand = M.hands[team]; if (!hand || !hand.length || Math.random() > 0.32 || (M.cardBan && M.cardBan[team] > 0)) return false;
   const trailing = M.score[team] < M.score[1 - team];
-  const opts = hand.map((c, i) => i).filter(i => !hand[i].used && !hand[i].gone && (hand[i].k !== 'ginv' || trailing) && hand[i].k !== 'lesion' && (hand[i].k !== 'amarilla' || canExpel(1 - team)));   // todos los comodines, el gol invertido solo si va perdiendo
+  const opts = hand.map((c, i) => i).filter(i => !hand[i].used && !hand[i].gone && (hand[i].k !== 'ginv' || trailing) && hand[i].k !== 'lesion' && (hand[i].k !== 'reinicio' || M.score[team] <= M.score[1 - team] - 2) && (hand[i].k !== 'amarilla' || canExpel(1 - team)));   // todos los comodines, el gol invertido solo si va perdiendo
   if (!opts.length) return false;
   const i = pick(opts), k = hand[i].k, w = M.w;
   let tg = null;
@@ -1293,13 +1294,24 @@ function hudLog() {
 // Multiportero: el jugador (no portero) más cercana a la portería propia crece un 30%; se recalcula cada turno
 function multiGK() { }
 /* items que actúan con el paso de los turnos: Motivado (segunda mitad); Salud de hierro de 1 copia caduca a mitad de partido */
+/* comodín épico Reiniciar partido: marcador 0-0, tiros y mitad desde el principio, todo el mundo a su sitio de saque */
+function resetMatchCard(side) {
+  const w = M.w;
+  M.score = [0, 0]; M.goals = [0, 0]; M.goalList = []; M.shots = M.S.turns.slice(); M.extra = [0, 0]; M.free = false; M.sudden = 0; M.keepTurn = false;
+  M.half2 = false; w.half2 = false; w.bodies.forEach(b => { if (b.kind === 'cap') b.motivDone = true; });
+  resetKickoff(w); scatterAfterGoal(); w.noGoal = true; w.ngOff = [false, false]; M.ngLeft = 1; fx.trail = [];
+  fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2 - 60, txt: '🔄 ¡PARTIDO REINICIADO! 0-0', t: 0, col: '#ff9b9b', big: 1.6 }); fx.shake = Math.max(fx.shake || 0, 0.5); sfx.whistle();
+  for (let i = 0; i < 3; i++) fx.rings.push({ x: FIELD.W / 2, y: FIELD.H / 2, t: -i * 0.08, v: 2.4 + i * 0.8 });
+  logEv('🔄', '<b>' + tn(M.codes[side]) + '</b> reinicia el partido: 0-0');
+  hudScore(); hudCap(); hudHand();
+}
 function itemsTurnEnd(pt) {
   if (!M || M.over || M.so || M.lab) return;
   const caps = M.w.bodies.filter(b => b.kind === 'cap');
   if (!M.half2 && M.shots[0] + M.shots[1] <= (M.maxTurns[0] + M.maxTurns[1]) / 2) {
     M.half2 = true; M.w.half2 = true;
     caps.forEach(b => {
-      const n = abCount(b.abs, 'motiv'); if (n) { BUMP_KEYS.forEach(k => bumpCap(b, k, n, '✨')); fx.pops.push({ x: b.x, y: b.y - 44, txt: '✨ MOTIVADO +' + n, t: 0, col: '#fff3a0', big: 1.2 }); logEv('✨', `<b>${b.name}</b> sale motivado en la segunda mitad: todas sus estadísticas +${n}`); }
+      const n = b.motivDone ? 0 : abCount(b.abs, 'motiv'); if (n) { b.motivDone = true; BUMP_KEYS.forEach(k => bumpCap(b, k, n, '✨')); fx.pops.push({ x: b.x, y: b.y - 44, txt: '✨ MOTIVADO +' + n, t: 0, col: '#fff3a0', big: 1.2 }); logEv('✨', `<b>${b.name}</b> sale motivado en la segunda mitad: todas sus estadísticas +${n}`); }
       if (abCount(b.abs, 'hierro') === 1 && !caps.some(c => c.team === b.team && abCount(c.abs, 'hierro') >= 3)) fx.pops.push({ x: b.x, y: b.y - 44, txt: '🩹 Fin de la protección', t: 0, col: '#9dff8a', big: 0.9 });
     });
   }
@@ -1916,7 +1928,7 @@ function update(dt) {
     let guard = 0;
     w.playTeam = M.phase === 'move' ? M.playTeam : null; w.playT = M.moveT || 0; w.shooterId = M.play ? M.play.shooter : null; w.rkick = (w.playTeam != null && M.rkick && M.rkick[w.playTeam] > 0) ? w.playTeam : null; if (M.touched && M.playTeam != null) w.ballTouchedPlay = true;
     while (M.acc >= 1 / 200 && guard++ < 40) {
-      stepWorld(w, 1 / 200); M.acc -= 1 / 200;
+      stepSafe(w, 1 / 200); M.acc -= 1 / 200;
       // contacto físico con el balón aunque no genere evento (solapes, imán…): cuenta como tocar el balón, nunca falta
       if (!M.touched && M.playTeam != null && M.phase === 'move') {
         for (const c of w.bodies) { if (c.kind !== 'cap' || c.team !== M.playTeam || (c.vx * c.vx + c.vy * c.vy) < 16) continue;   // un jugador parado junto al balón no lo está tocando
@@ -3326,7 +3338,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.05-3';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.05-5';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
