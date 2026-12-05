@@ -1859,7 +1859,7 @@ function frame(ts) {
   if (fx.slow > 0) fx.slow -= dt;
   if (frame.raw) adaptQuality(frame.raw);
   if (M && (M.phase === 'goal' || M.phase === 'replay') && fx.pops.length) fx.pops = fx.pops.filter(p => p.keep);
-  if (M.phase === 'aim' && !M.over && M.w && markSync(M.w)) { if (!frame.mkT || ts - frame.mkT > 100) { frame.mkT = ts; hudCap(); } }
+  if (M.phase === 'aim' && !M.over && M.w && markSync(M.w)) { (M.w.mkNew || []).forEach(b => fx.pops.push({ x: b.x, y: b.y - 40, txt: '🕵️ ¡MARCADO!', t: 0, col: '#ff9b9b', big: 0.9 })); M.w.mkNew = []; if (!frame.mkT || ts - frame.mkT > 100) { frame.mkT = ts; hudCap(); } }
   if (G.screen === 'match' && !document.getElementById('pause')) update(fx.slow > 0 ? dt * 0.35 : dt);
   draw(dt);
 }
@@ -1963,15 +1963,16 @@ function update(dt) {
           logEv('🤕', '<b>' + iv.name + '</b> (' + tn(M.codes[iv.team]) + ') se lesiona y está 1 turno fuera'); hudCap();
         } else if (iv) iv.injured = false;
       }
-      else if (e.t === 'pass') { fx.pops.push({ x: e.x, y: e.y - 30, txt: '🤝 ¡PASE!', t: 0, col: '#35e0ff', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
+      else if (e.t === 'pass') { itemPop(e.x, e.y - 30, '🤝 ¡PASE!', '#35e0ff', 1); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'place') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🎯 ¡COLOCADO!', t: 0, col: '#9dff8a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'juggle') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🤹 ¡MALABARES!', t: 0, col: '#ffe36a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
-      else if (e.t === 'jump') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '¡SALTA!', t: 0, col: '#9be7ff', big: 0.9 }); }
+      else if (e.t === 'itempop') itemPop(e.x, e.y - 36, e.txt, e.col, 1);
+      else if (e.t === 'jump') { sfx.zap(); itemPop(e.x, e.y - 34, e.txt || '¡SALTA!', '#9be7ff', 0.9); }
       else if (e.t === 'goatshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '🐐 ¡A PORTERÍA!', t: 0, col: '#ffe36a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
       else if (e.t === 'demonshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '⚔️ ¡CONTRAGOLPE!', t: 0, col: '#ff6a4a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
       else if (e.t === 'shock') { (fx.waves = fx.waves || []).push({ x: e.x, y: e.y, R: e.r, t: 0 }); sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.8 }); fx.rings.push({ x: e.x, y: e.y, t: -0.08, v: 1.2 }); fx.shake = Math.max(fx.shake || 0, 0.15); }
       else if (e.t === 'freeze') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 44, txt: '❄ ¡CONGELADA!', t: 0, col: '#bff2ff', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.1 }); hudCap(); hudHand(); }
-      else if (e.t === 'ghost') { fx.pops.push({ x: e.x, y: e.y - 34, txt: '👻', t: 0, col: '#e6dcff', big: 0.9 }); }
+      else if (e.t === 'ghost') itemPop(e.x, e.y - 34, '👻 ¡FANTASMA!', '#e6dcff', 0.9);
       else if (e.t === 'charge') { sfx.post(); fx.pops.push({ x: e.x, y: e.y - 30, txt: '💣 ' + e.n + '/5', t: 0, col: '#ffb27a', big: 0.9 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.9 }); }
       else if (e.t === 'fuse') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 36, txt: '💣 ¡MECHA ENCENDIDA!', t: 0, col: '#ff6a4a', big: 1.2 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.2 }); }
       else if (e.t === 'bomb') { sfx.stomp(1); fx.shake = 0.8; for (let i = 0; i < 3; i++) fx.rings.push({ x: e.x, y: e.y, t: -i * 0.07, v: 2 + i * 0.7 }); for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, v = 100 + Math.random() * 300; fx.dust.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5 + Math.random() * 0.5, r: 4 + Math.random() * 6 }); } fx.pops.push({ x: e.x, y: e.y - 40, txt: '💥 ¡BOOM!', t: 0, col: '#ffd166', big: 1.5 }); }
@@ -2012,7 +2013,7 @@ function update(dt) {
   // un cartel nuevo en la misma zona hace desaparecer rápido al anterior
   fx.pops.forEach(p => {
     if (p.placed) return; p.placed = true;
-    fx.pops.forEach(o => { if (o !== p && o.placed && Math.abs(o.x - p.x) < 200 && Math.abs((o.y - o.t / 1.1 * 50) - p.y) < 70) o.t = Math.max(o.t, 0.97); });
+    fx.pops.forEach(o => { if (o !== p && o.placed && !(o.item && p.item) && Math.abs(o.x - p.x) < 200 && Math.abs((o.y - o.t / 1.1 * 50) - p.y) < 70) o.t = Math.max(o.t, 0.97); });
   });
   fx.pops.forEach(p => p.t += dt); fx.pops = fx.pops.filter(p => p.t < 1.1);
   fx.arcs.forEach(a => a.t += dt); fx.arcs = fx.arcs.filter(a => a.t < 0.35);
@@ -2191,6 +2192,11 @@ function drawJura(w) {
   cx.restore();
 }
 /* Lluvioso: un rayo cae cada 5 turnos; la zona se marca un turno antes */
+/* mensajito de un item en el momento de la acción: los que coinciden se apilan para que se lean todos */
+function itemPop(x, y, txt, col, big) {
+  const n = fx.pops.filter(q => q.item && q.t < 0.45 && Math.abs(q.x - x) < 220).length;
+  fx.pops.push({ x, y: y - n * 76, txt, t: 0, col: col || '#fff', big: big || 1, item: true });
+}
 function planBolt() {
   const w = M.w; let best = null;
   for (let i = 0; i < 10; i++) {
@@ -3320,7 +3326,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.05-2';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.05-3';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');

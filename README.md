@@ -384,3 +384,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Campo Lluvioso: cada 5 turnos cae un rayo en un punto aleatorio (se marca con un círculo ⚡ un turno antes) y lanza por los aires a jugadores y balones cercanos.
 - Lesión de Agresividad: 2 turnos completos fuera (Salud de hierro protege); eliminado Empujón; Marcador reduce a la mitad las estadísticas de los rivales cercanos (alcance según copias, visible en su ficha); Onda expansiva se dispara al golpear el balón con onda visible; los empujes (onda, pisada, rayo, balón explosivo) dependen del peso.
 - Pasador rehecho: los balones que le rebotan pasan al compañero más cercano (1 item con la fuerza del balón, 2 con la mitad, 3 lo justo para frenarse junto a él).
+- Los items muestran su mensajito en el instante de la acción (Pasador, Control, Instinto goleador, Globo, Onda expansiva, Araña, Fantasma, Marcador…); si coinciden varios se apilan.

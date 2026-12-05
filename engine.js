@@ -652,6 +652,7 @@ function stepWorld(w, dt) {
       if (b.rockFix) { b.vx = b.vy = 0; continue; }
       if (b.abs.includes('arana') && !b.spiderDone && w.ballTouchedPlay && !b.frozen && w.playTeam != null && w.playTeam !== b.team && (w.playT || 0) > 0.25) {   // araña: va a por el balón durante la jugada rival
         const n = abCount(b.abs, 'arana'), vt = [220, 340, 500][n - 1], ac = 3200 * dt;
+        if (!b.spiderT) w.events.push({ t: 'itempop', x: b.x, y: b.y, txt: '🕷️ ¡ARAÑA!', col: '#d6b3ff' });
         b.spiderT = (b.spiderT || 0) + dt;   // 1 araña: poco rato · 2: bastante · 3: mucho
         const on = b.spiderT <= [0.5, 1.1, 1.9][n - 1];
         let ball = null;   // cada instante: el balón jugado más cercano, solo si está a menos de 3 veces su tamaño
@@ -792,7 +793,7 @@ function stepWorld(w, dt) {
             if (Math.abs(an) > 0.045) w.events.push({ t: 'dev', x: ball.x, y: ball.y, a: an });
           }
           const nOx = abCount(cap.abs, 'ondaexp');   // onda expansiva: al golpear el balón, empuja a los cercanos
-          if (nOx && !cap.shockDone && (cap.id === w.shooterId || cap.shotNow) && -vn > 20) { cap.shockDone = true; shockwave(w, cap, nOx); }
+          if (nOx && !cap.shockDone && (cap.id === w.shooterId || cap.shotNow) && -vn > 20) { cap.shockDone = true; shockwave(w, cap, nOx); w.events.push({ t: 'itempop', x: cap.x, y: cap.y, txt: '💥 ¡ONDA EXPANSIVA!', col: '#ffc27a' }); }
           const nPa = abCount(cap.abs, 'pasador');   // pasador: los balones que le rebotan van al compañero más cercano (1: con la fuerza que llevan · 2: la mitad · 3: lo justo para frenarse junto a él)
           if (nPa && -vn > 60 && cap.id !== w.shooterId && !cap.shotNow) {
             let tg = null, td = 1e9;
@@ -809,6 +810,7 @@ function stepWorld(w, dt) {
           if (nCt && !ownKick) {
             const bk = [0.08, 0, 0][Math.min(3, nCt) - 1]; ball.vx *= bk; ball.vy *= bk;   // 1 copia: casi en seco · 2 y 3: en seco
             const v0 = cap === a ? [pre[0], pre[1]] : [pre[2], pre[3]], k = [1, 0.3, 0][Math.min(3, nCt) - 1];   // el jugador: 1 copia sale con toda la fuerza · 2: poco · 3: nada
+            w.events.push({ t: 'itempop', x: cap.x, y: cap.y, txt: '🧤 ¡CONTROL!', col: '#9be7ff' });
             if (nCt >= 3) { cap.vx = cap.vy = 0; } else { cap.vx = v0[0] + (cap.vx - v0[0]) * k; cap.vy = v0[1] + (cap.vy - v0[1]) * k; }   // 3 copias: el jugador se queda quieto del todo
           }
           // instinto goleador: al recibir un pase de un compañero, dispara directo a portería
@@ -816,7 +818,7 @@ function stepWorld(w, dt) {
           if (nIn && passFrom && -vn > 40) {
             const gx = physSide(w, cap.team) === 0 ? FIELD.W : 0, gy = FIELD.H / 2, er = w.noDev ? 0 : (Math.random() * 2 - 1) * [0.31, 0.157, 0][nIn - 1];
             const an = Math.atan2(gy - ball.y, gx - ball.x) + er, sp = Math.min(1500, cap.vmax * [0.45, 0.75, 1.1][nIn - 1]);
-            ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; w.events.push({ t: 'goatshot', x: ball.x, y: ball.y });
+            ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; w.events.push({ t: 'itempop', x: ball.x, y: ball.y, txt: '🎯 ¡INSTINTO GOLEADOR!', col: '#ffe36a' });
           }
           // demonio: si el balón le llega tocado por el rival, tira solo a la portería rival (dispersión 30% / 20% / 5%)
           const nDe = abCount(cap.abs, 'demonio');
@@ -826,7 +828,7 @@ function stepWorld(w, dt) {
             ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; w.events.push({ t: 'demonshot', x: ball.x, y: ball.y });
           }
           const nGl = abCount(cap.abs, 'globo');   // globo: el balón sale por arriba (como el balón de playa); salto corto / medio / largo
-          if (nGl && Math.hypot(ball.vx, ball.vy) >= 300) { ball.air0 = ball.air = [0.2, 0.4, 0.6][Math.min(3, nGl) - 1]; w.events.push({ t: 'jump', x: ball.x, y: ball.y }); }
+          if (nGl && Math.hypot(ball.vx, ball.vy) >= 300) { ball.air0 = ball.air = [0.2, 0.4, 0.6][Math.min(3, nGl) - 1]; w.events.push({ t: 'jump', x: ball.x, y: ball.y, txt: '🎈 ¡GLOBO!' }); }
           if (ball.btype === 'explosivo' && -vn > 30 && !(ball.boomT > 0)) {   // balón explosivo: cada toque lo carga; al tercero explota
             ball.boomN = (ball.boomN || 0) + 1;
             if (ball.boomN >= 5) { ball.boomT = 0.5; w.events.push({ t: 'fuse', x: ball.x, y: ball.y }); } else w.events.push({ t: 'charge', x: ball.x, y: ball.y, n: ball.boomN });
@@ -946,7 +948,7 @@ function markSync(w) {
     let on = false;
     for (const o of w.bodies) { if (o.kind !== 'cap' || o.team === b.team) continue; const n = Math.min(3, abCount(o.abs, 'marcador')); if (n && Math.hypot(o.x - b.x, o.y - b.y) < MARK_R[n - 1]) { on = true; break; } }
     if (on && !b.mkd) {
-      const r0 = b.r; b.mkd = { r: r0 };
+      const r0 = b.r; b.mkd = { r: r0 }; (w.mkNew = w.mkNew || []).push(b);
       BUMP_KEYS.forEach(k => { b.mkd[k] = bumpCap(b, k, -b.st[k] / 2, '🕵️'); }); ch = true;
     } else if (!on && b.mkd) {
       BUMP_KEYS.forEach(k => { if (b.mkd[k]) bumpCap(b, k, -b.mkd[k], '🕵️'); if (b.ib && b.ib[k]) b.ib[k] = b.ib[k].filter(x => x.i !== '🕵️'); });
