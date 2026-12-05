@@ -388,3 +388,6 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Nuevo comodín épico Reiniciar partido 🔄: marcador 0-0, tiros y mitad desde el principio y todos a su posición de saque.
 - Arreglo del balón mini y tiros muy rápidos: ya no atraviesan barreras, postes ni paredes (pasos de física divididos cuando algo va muy rápido) y hay una red de seguridad para que nada salga del campo.
 - Campo eléctrico: el balón siempre tiene chispitas finas alrededor (más y más largas cuando está cargado).
+- Lionil Massina (Argentina, dorsal 10): todo a 12, 5 estrellas y 3 items de Instinto goleador, tanto en su equipo como de rival.
+- Liga: la pantalla de resultado vuelve a tener el botón SIGUIENTE PARTIDO ▶ (junto a Clasificación y Tienda).
+- Los mensajes de item idénticos que coinciden no se repiten (antes salían 4 × CONTROL juntos).

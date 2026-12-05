@@ -390,6 +390,8 @@ function makeCap(role, code, boost = 0) {
   if (captain) stats.MEN = clamp(stats.MEN + 1, 1, 12);
   const ri = ROLES.findIndex(r => r.k === role);
   if (COUNTRIES[code].allStat) { STAT_KEYS.forEach(s => { stats[s] = COUNTRIES[code].allStat; }); if (COUNTRIES[code].men) stats.MEN = COUNTRIES[code].men; return { role, captain, stats, abs: COUNTRIES[code].abs3 ? [COUNTRIES[code].abs3, COUNTRIES[code].abs3, COUNTRIES[code].abs3] : [], name: (COUNTRIES[code].names && COUNTRIES[code].names[ri]) || playerName(code, ri), num: code === 'GLO' && role === 'POR' ? 98 : SHIRT[role], stars: 1 }; }
+  if (code === 'ARG' && ri === 4) { STAT_KEYS.forEach(s => { stats[s] = 12; }); return { role, stats, abs: ['instinto', 'instinto', 'instinto'], name: playerName(code, ri), num: 10, stars: 5, captain };   // Lionil Massina: la estrella de Argentina, todo a 12, 5 estrellas y 3 × Instinto goleador
+  }
   return { role, stats, abs: [], name: playerName(code, ri), num: SHIRT[role], stars, captain };
 }
 // todo equipo (salvo los de nivel fijo) tiene al menos un jugador «normalito tirando a bueno» (media 6)
@@ -433,7 +435,7 @@ function enemyTeam(code, round) {
   const base = ensureGood(ROLES.map(r => makeCap(r.k, code)), code);
   return ROLES.map((r, ri) => {
     const cap = base[ri];
-    if (COUNTRIES[code].allStat || COUNTRIES[code].custom) return cap;
+    if (COUNTRIES[code].allStat || COUNTRIES[code].custom || (code === 'ARG' && ri === 4)) return cap;   // (Lionil Massina ya viene al máximo)
     STAT_KEYS.forEach(s => { cap.stats[s] = clamp(Math.round(cap.stats[s] + round * 0.6 + (Math.random() * 1.6 - 0.6) - 0.5), 1, 12); });
     const extra = Math.floor(round / 3) + (Math.random() < 0.25 ? 1 : 0), st0 = cap.stars;
     cap.stars = clamp(st0 + extra, 1, 5);

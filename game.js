@@ -2206,6 +2206,7 @@ function drawJura(w) {
 /* Lluvioso: un rayo cae cada 5 turnos; la zona se marca un turno antes */
 /* mensajito de un item en el momento de la acción: los que coinciden se apilan para que se lean todos */
 function itemPop(x, y, txt, col, big) {
+  if (fx.pops.some(q => q.item && q.txt === txt && q.t < 0.8)) return;   // el mismo mensaje no se repite (p. ej. 4 × CONTROL juntos)
   const n = fx.pops.filter(q => q.item && q.t < 0.45 && Math.abs(q.x - x) < 220).length;
   fx.pops.push({ x, y: y - n * 76, txt, t: 0, col: col || '#fff', big: big || 1, item: true });
 }
@@ -3183,7 +3184,7 @@ function showResult() {
       <h2>${R.win ? 'VICTORIA' : R.draw ? 'EMPATE' : 'DERROTA'}</h2>
       <div class="rscore">${flagSVG(G.code)}<b>${M.score[0]}</b><i>-</i><b>${M.score[1]}</b>${flagSVG(G.enemy)}</div>
       <div class="rrow">Goles <b>${R.goals}</b></div>${moneyBox(R)}
-      <div class="row res-btns"><button class="btn huge" data-a="lgres">📊 CLASIFICACIÓN</button>${L.done ? '' : '<button class="btn big alt" data-a="toshop">🛒 TIENDA</button>'}</div>
+      <div class="row res-btns"><button class="btn huge" data-a="lgres">📊 CLASIFICACIÓN</button>${L.done ? '' : '<button class="btn big alt" data-a="toshop">🛒 TIENDA</button><button class="btn big" data-a="nextnow">SIGUIENTE PARTIDO ▶</button>'}</div>
     </div>`;
     document.body.appendChild(ov); showRoulette(ov); return;
   }
@@ -3351,7 +3352,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.05-6';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.05-9';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
