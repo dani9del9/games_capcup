@@ -382,3 +382,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Nuevos items Impunidad 🛡️, Agresividad 🥊 y Malabarista 🤹; nuevo comodín Catenaccio 🔒 (3 turnos: tras cada jugada de ataque el equipo vuelve a defender); el icono de «Campo normal» ya no es un VAR sino un campo.
 - Nuevo item Colocador 🎯: los balones que golpea y dan en el palo se cuelan en la portería rival (30% / 60% / 90%).
 - Campo Lluvioso: cada 5 turnos cae un rayo en un punto aleatorio (se marca con un círculo ⚡ un turno antes) y lanza por los aires a jugadores y balones cercanos.
+- Lesión de Agresividad: 2 turnos completos fuera (Salud de hierro protege); eliminado Empujón; Marcador reduce a la mitad las estadísticas de los rivales cercanos (alcance según copias, visible en su ficha); Onda expansiva se dispara al golpear el balón con onda visible; los empujes (onda, pisada, rayo, balón explosivo) dependen del peso.
+- Pasador rehecho: los balones que le rebotan pasan al compañero más cercano (1 item con la fuerza del balón, 2 con la mitad, 3 lo justo para frenarse junto a él).

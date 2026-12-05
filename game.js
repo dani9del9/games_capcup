@@ -494,7 +494,7 @@ window.addEventListener('pagehide', () => { try { saveMatchSnap(); } catch (e) {
 function loadRun() {
   try {
     // partidas guardadas con habilidades que ya no existen: Ojo de halcón pasa a Instinto goleador; Bulldozer y Corazón desaparecen
-    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"').replace(/"especialista",/g, '').replace(/,"especialista"/g, '').replace(/"especialista"/g, '"control"');
+    const raw = (localStorage.getItem(RUN_KEY) || 'null').replace(/"halcon"/g, '"instinto"').replace(/"LRD"/g, '"GLO"').replace(/"guantes",/g, '').replace(/,"guantes"/g, '').replace(/"guantes"/g, '').replace(/"resbaladiza",/g, '').replace(/,"resbaladiza"/g, '').replace(/"resbaladiza"/g, '"gigante"').replace(/"congelador",/g, '').replace(/,"congelador"/g, '').replace(/"congelador"/g, '"control"').replace(/"(bulldozer|corazon)",/g, '').replace(/,"(bulldozer|corazon)"/g, '').replace(/"(bulldozer|corazon)"/g, '"gigante"').replace(/"multitaco",/g, '').replace(/,"multitaco"/g, '').replace(/"multitaco"/g, '"control"').replace(/"efecto"/g, '"globo"').replace(/"especialista",/g, '').replace(/,"especialista"/g, '').replace(/"especialista"/g, '"control"').replace(/"empujon",/g, '').replace(/,"empujon"/g, '').replace(/"empujon"/g, '"control"');
     if (/"HUN"/.test(raw)) return null;   // partida guardada con Hungría (ya no existe)
     const o = JSON.parse(raw); if (o && o.G && Array.isArray(o.G.cards)) o.G.cards = o.G.cards.filter(x => !x || !['onda', 'super', 'gdoble', 'gtriple', 'pase'].includes(x.k)).map(x => Object.assign(x, { lv: 1 }));
     if (o && o.G && Array.isArray(o.G.perks)) { const RM = ['multiporteros', 'freestyler', 'mecenas', 'cambiante']; o.G.perks = o.G.perks.filter(k => !RM.includes(k)); if (o.G.pu) RM.forEach(k => { delete o.G.pu[k]; }); }
@@ -781,7 +781,7 @@ function cardLeft(c, side) {   // false = sin efecto pendiente · true = pendien
   if (k === 'perdon') return n(M.pardon, side);
   if (k === 'rush') return n(M.rush, side);
   if (k === 'oro' || k === 'plata') return !!(M.gold[side] && M.gold[side].left > 0);
-  if (k === 'amarilla') { const l = (M.sent || []).filter(s => s.team === o).map(s => s.left); return l.length ? Math.max(...l) : false; }
+  if (k === 'amarilla') { const l = (M.sent || []).filter(s => s.team === o && !s.inj).map(s => s.left); return l.length ? Math.max(...l) : false; }
   if (k === 'congelar') { const l = M.w.bodies.filter(b => b.kind === 'cap' && b.team === o && b.frozen > 0).map(b => b.frozen); return l.length ? Math.max(...l) : false; }
   if (k === 'apagon') { const v = n(M.cardBan, o); return v > 100 ? true : v; }
   if (k === 'ginv') return !!(M.ng && M.ng.inv);
@@ -1330,7 +1330,7 @@ function nextTurn() {
   if (pt != null && M.cardBan && M.cardBan[pt] > 0) { M.cardBan[pt]--; if (!M.cardBan[pt]) { logEv('🔌', 'Vuelven los comodines de ' + tn(M.codes[pt])); hudHand(); } }
   tickBuffs();
   if (pt != null) M.w.bodies.forEach(b => { if (b.kind === 'cap' && b.poison && b.team === pt && b.poisonT != null && --b.poisonT <= 0) { b.poison = false; b.poisonT = null; fx.pops.push({ x: b.x, y: b.y - 44, txt: '✔ RECUPERADO', t: 0, col: '#9dff8a', big: 1 }); } });   // el veneno dura 2 turnos
-  if (M.sent && M.sent.length) M.sent = M.sent.filter(x => { if (pt !== x.team) return true; if (--x.left > 0) return true; returnSent(x); return false; });
+  if (M.sent && M.sent.length) M.sent = M.sent.filter(x => { if (x.inj) { if (pt == null || --x.left > 0) return true; returnSent(x); return false; } if (pt !== x.team) return true; if (--x.left > 0) return true; returnSent(x); return false; });
   if (pt === 1) M.w.bodies.forEach(b => { if (b.frozen) { b.frozen--; if (!b.frozen) { b.m = b.mOrig; fx.pops.push({ x: b.x, y: b.y - 40, txt: '¡DESCONGELADA!', t: 0, col: '#ffd166', big: 0.9 }); } } });
   if (pt === 0) M.w.bodies.forEach(b => { if (b.frozen && b.team === 0) { b.frozen--; if (!b.frozen) { b.m = b.mOrig; } } });
   M.moveT = 0; M.sel = null;
@@ -1859,6 +1859,7 @@ function frame(ts) {
   if (fx.slow > 0) fx.slow -= dt;
   if (frame.raw) adaptQuality(frame.raw);
   if (M && (M.phase === 'goal' || M.phase === 'replay') && fx.pops.length) fx.pops = fx.pops.filter(p => p.keep);
+  if (M.phase === 'aim' && !M.over && M.w && markSync(M.w)) { if (!frame.mkT || ts - frame.mkT > 100) { frame.mkT = ts; hudCap(); } }
   if (G.screen === 'match' && !document.getElementById('pause')) update(fx.slow > 0 ? dt * 0.35 : dt);
   draw(dt);
 }
@@ -1954,20 +1955,21 @@ function update(dt) {
       }
       comboEvent(e);
       if (e.t === 'ball' && M.homing && (e.a === M.homing.id || e.b === M.homing.id)) M.homing.hit = true;
-      if (e.t === 'injure') {   // agresividad: el rival golpeado se lesiona y está 1 turno fuera del partido
+      if (e.t === 'injure') {   // agresividad: el rival golpeado se lesiona y está 2 turnos completos fuera del partido
         const iv = capById(e.id);
         if (iv && iv.role !== 'POR' && canExpel(iv.team)) {
-          w.bodies.splice(w.bodies.indexOf(iv), 1); (M.sent = M.sent || []).push({ b: iv, team: iv.team, left: 1, inj: true });
+          w.bodies.splice(w.bodies.indexOf(iv), 1); (M.sent = M.sent || []).push({ b: iv, team: iv.team, left: 5, inj: true });
           fx.pops.push({ x: iv.x, y: iv.y - 40, txt: '🤕 ¡LESIONADO!', t: 0, col: '#ff8a8a', big: 1.2 }); fx.rings.push({ x: iv.x, y: iv.y, t: 0, v: 1.4 }); sfx.whistle(); fx.shake = Math.max(fx.shake || 0, 0.25);
           logEv('🤕', '<b>' + iv.name + '</b> (' + tn(M.codes[iv.team]) + ') se lesiona y está 1 turno fuera'); hudCap();
         } else if (iv) iv.injured = false;
       }
+      else if (e.t === 'pass') { fx.pops.push({ x: e.x, y: e.y - 30, txt: '🤝 ¡PASE!', t: 0, col: '#35e0ff', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'place') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🎯 ¡COLOCADO!', t: 0, col: '#9dff8a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'juggle') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '🤹 ¡MALABARES!', t: 0, col: '#ffe36a', big: 1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'jump') { sfx.zap(); fx.pops.push({ x: e.x, y: e.y - 34, txt: '¡SALTA!', t: 0, col: '#9be7ff', big: 0.9 }); }
       else if (e.t === 'goatshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '🐐 ¡A PORTERÍA!', t: 0, col: '#ffe36a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
       else if (e.t === 'demonshot') { fx.pops.push({ x: e.x, y: e.y - 40, txt: '⚔️ ¡CONTRAGOLPE!', t: 0, col: '#ff6a4a', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.3 }); }
-      else if (e.t === 'shock') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.8 }); fx.rings.push({ x: e.x, y: e.y, t: -0.08, v: 1.2 }); fx.shake = Math.max(fx.shake || 0, 0.15); }
+      else if (e.t === 'shock') { (fx.waves = fx.waves || []).push({ x: e.x, y: e.y, R: e.r, t: 0 }); sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.8 }); fx.rings.push({ x: e.x, y: e.y, t: -0.08, v: 1.2 }); fx.shake = Math.max(fx.shake || 0, 0.15); }
       else if (e.t === 'freeze') { sfx.whistle(); fx.pops.push({ x: e.x, y: e.y - 44, txt: '❄ ¡CONGELADA!', t: 0, col: '#bff2ff', big: 1.1 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.1 }); hudCap(); hudHand(); }
       else if (e.t === 'ghost') { fx.pops.push({ x: e.x, y: e.y - 34, txt: '👻', t: 0, col: '#e6dcff', big: 0.9 }); }
       else if (e.t === 'charge') { sfx.post(); fx.pops.push({ x: e.x, y: e.y - 30, txt: '💣 ' + e.n + '/5', t: 0, col: '#ffb27a', big: 0.9 }); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 0.9 }); }
@@ -2015,6 +2017,7 @@ function update(dt) {
   fx.pops.forEach(p => p.t += dt); fx.pops = fx.pops.filter(p => p.t < 1.1);
   fx.arcs.forEach(a => a.t += dt); fx.arcs = fx.arcs.filter(a => a.t < 0.35);
   if (fx.conf.length > 260) fx.conf.splice(0, fx.conf.length - 260);
+  if (fx.waves) { fx.waves.forEach(q => q.t += dt); fx.waves = fx.waves.filter(q => q.t < 0.55); }
   fx.rings.forEach(r => r.t += dt); fx.rings = fx.rings.filter(r => r.t < 0.4);
   fx.bars.forEach(p => p.t += dt); fx.bars = fx.bars.filter(p => p.t < 1);
   fx.dust.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; }); fx.dust = fx.dust.filter(p => p.t < p.life);
@@ -2117,6 +2120,7 @@ function draw(dt) {
   if (w.dark) drawDark(w);
   // anillos de impacto
   fx.dust.forEach(p => { const k = p.t / p.life; cx.globalAlpha = (1 - k) * 0.55; cx.fillStyle = '#a58a5a'; cx.beginPath(); cx.arc(p.x, p.y, p.r * (0.6 + k), 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1; });
+  (fx.waves || []).forEach(q => { const k = q.t / 0.55, rr = q.R * (0.2 + 0.8 * Math.sqrt(k)); cx.save(); const gr = cx.createRadialGradient(q.x, q.y, rr * 0.55, q.x, q.y, rr); gr.addColorStop(0, 'rgba(255,170,90,0)'); gr.addColorStop(1, `rgba(255,170,90,${0.38 * (1 - k)})`); cx.fillStyle = gr; cx.beginPath(); cx.arc(q.x, q.y, rr, 0, 6.283); cx.fill(); cx.strokeStyle = `rgba(255,225,160,${0.95 * (1 - k)})`; cx.lineWidth = 6 * (1 - k) + 1.5; cx.beginPath(); cx.arc(q.x, q.y, rr, 0, 6.283); cx.stroke(); cx.restore(); });
   fx.rings.forEach(r => { if (r.t < 0) return; const k = r.t / 0.4; cx.globalAlpha = (1 - k) * 0.8; cx.strokeStyle = '#fff'; cx.lineWidth = 3 * (1 - k); cx.beginPath(); cx.arc(r.x, r.y, 10 + k * 40 * r.v, 0, Math.PI * 2); cx.stroke(); });
   cx.globalAlpha = 1;
   // apuntado
@@ -2205,7 +2209,7 @@ function doBolt() {
     if (b.frozen || b.rockFix) return;
     let dx = b.x - sp.x, dy = b.y - sp.y, d = Math.hypot(dx, dy);
     if (d > R + b.r) return; if (d < 1) { const a = Math.random() * 6.28; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
-    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 820 : 640) * (0.4 + 0.6 * f);
+    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 820 : 640 * pushK(b)) * (0.4 + 0.6 * f);
     b.vx += dx / d * dv; b.vy += dy / d * dv;
   });
   M.boltFx = { x: sp.x, y: sp.y, t: 0, seed: Math.random() * 1000 };
@@ -2254,7 +2258,7 @@ function doStomp() {
     if (b.frozen || b.rockFix) return;
     let dx = b.x - sp.x, dy = b.y - sp.y, d = Math.hypot(dx, dy);
     if (d > R + b.r) return; if (d < 1) { const a = Math.random() * 6.28; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
-    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 760 : 560) * (0.35 + 0.65 * f);
+    const f = 1 - Math.min(1, d / R), dv = (b.kind === 'ball' ? 760 : 560 * pushK(b)) * (0.35 + 0.65 * f);
     b.vx += dx / d * dv; b.vy += dy / d * dv;
   });
   (M.prints = M.prints || []).push({ x: sp.x, y: sp.y, rot: sp.rot }); if (M.prints.length > 4) M.prints.shift();
@@ -2681,7 +2685,7 @@ function fxList() {
     if (M.w.cbar && M.w.cbar[t] > 0) st.push('🧱 ' + nm + 'barrera roja (aguanta ' + M.w.cbar[t] + ' toque' + (M.w.cbar[t] > 1 ? 's' : '') + ')');
     if (M.gw[t] < FIELD.gw - 1) st.push('🥅 ' + nm + 'mini portería');
   }
-  (M.sent || []).forEach(x => st.push((x.inj ? '🤕 ' : '🟨 ') + (x.team === 0 ? '' : 'Rival: ') + x.b.name + (x.inj ? ' lesionado ×' : ' expulsado ×') + x.left));
+  (M.sent || []).forEach(x => st.push((x.inj ? '🤕 ' : '🟨 ') + (x.team === 0 ? '' : 'Rival: ') + x.b.name + (x.inj ? ' lesionado ×' : ' expulsado ×') + (x.inj ? Math.max(1, Math.ceil((x.left - 1) / 2)) : x.left)));
   M.buffs.forEach(b => st.push(b.name + ' · ' + (b.left > 99 ? 'todo el partido' : b.left + ' jug.')));
   return st;
 }
@@ -3316,7 +3320,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.04-7';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.05-2';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');

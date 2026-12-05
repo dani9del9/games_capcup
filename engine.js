@@ -136,13 +136,12 @@ const ABILITIES = {
   vampiro:     { n: 'Vampiro',      icon: '🧛', price: 10, d: 'Si choca con un jugador rival antes de tocar el balón, le resta una estadística al azar: −1 con 1 copia, −2 con 2 y −3 con 3. Se reinicia al acabar el partido. La Salud de hierro del rival reduce el drenaje.' },
   goat:        { n: 'GOAT',         icon: '🐐', price: 14, d: 'Un 10% de probabilidad de jugar el partido con todo a 12. Con 2 copias, 30%; con 3, 50% y el balón siempre va a portería.' },
   fantasma:    { n: 'Fantasma',     icon: '👻', price: 10, d: 'Su tiro atraviesa jugadores (de cualquier equipo): 1 jugador con 1 copia, 2 con 2 copias y 3 con 3.' },
-  ondaexp:     { n: 'Onda expansiva', icon: '💥', price: 9, d: 'Al tirar, empuja a los jugadores cercanos. Radio pequeño con 1 copia, medio con 2 y grande con 3.' },
+  ondaexp:     { n: 'Onda expansiva', icon: '💥', price: 9, d: 'Al golpear el balón, empuja a los jugadores cercanos (cuanto más pesan, menos se mueven). Radio pequeño con 1 copia, medio con 2 y grande con 3.' },
   aliento:     { n: 'Aliento helado', icon: '❄️', price: 10, d: 'Si es el jugador que tira y choca con un rival, puede congelarlo durante un turno (no de rebote): 25% con 1 copia, 50% con 2 y 100% con 3. La Salud de hierro lo evita.' },
-  pasador:     { n: 'Pasador',      icon: '🤝', price: 9, d: 'El balón que golpea se desvía hacia el compañero más cercano que tenga delante: corrige un 30% del ángulo con 1 copia, 60% con 2 y 100% con 3.' },
-  empujon:     { n: 'Empujón',      icon: '💪', price: 8, d: 'Los rivales a los que golpea salen despedidos más fuerte: +25% con 1 copia, +50% con 2 y +75% con 3.' },
-  marcador:    { n: 'Marcador',     icon: '🕵️', price: 8, d: 'Los rivales que tiran cerca de él disparan más flojo: -15% con 1 copia, -30% con 2 y -45% con 3.' },
+  pasador:     { n: 'Pasador',      icon: '🤝', price: 8, d: 'Los balones que le rebotan se pasan al compañero más cercano. Con 1 copia, con la fuerza que lleve el balón; con 2, con la mitad; con 3, con la justa para que el balón se frene junto al compañero.' },
+  marcador:    { n: 'Marcador',     icon: '🕵️', price: 8, d: 'Los rivales cercanos a él ven reducidas a la mitad todas sus estadísticas. Cuantas más copias, mayor es el alcance.' },
   impunidad:   { n: 'Impunidad',    icon: '🛡️', price: 8, d: 'Las faltas de este jugador no se sancionan: la primera con 1 copia, las 3 primeras con 2 y ninguna con 3.' },
-  agresividad: { n: 'Agresividad',  icon: '🥊', price: 9, d: 'Si es el jugador que tira y golpea a un rival, puede lesionarlo y dejarlo 1 turno fuera del partido: 10% con 1 copia, 30% con 2 y 50% con 3 (nunca a un portero).' },
+  agresividad: { n: 'Agresividad',  icon: '🥊', price: 9, d: 'Si es el jugador que tira y golpea a un rival, puede lesionarlo y dejarlo 2 turnos completos fuera del partido: 10% con 1 copia, 30% con 2 y 50% con 3 (nunca a un portero; Salud de hierro protege).' },
   malabarista: { n: 'Malabarista',  icon: '🤹', price: 9, d: 'Cuando el balón que ha golpeado rebota en un lateral, sale disparado hacia la portería rival. Dispersión de 45º con 1 copia, 20º con 2 y 0º con 3.' },
   colocador:   { n: 'Colocador',    icon: '🎯', price: 9, d: 'Los balones que golpea y van al palo se meten en la portería rival con una probabilidad: 30% con 1 copia, 60% con 2 y 90% con 3.' },
   globo:       { n: 'Globo',        icon: '🎈', price: 8, d: 'El balón que golpea sale por arriba, como el balón de playa, y no choca con jugadores mientras vuela: salto corto con 1 copia, medio con 2 y largo con 3 (solo si el balón sale con fuerza).' },
@@ -406,10 +405,10 @@ function ensureGood(team, code) {
 /* Items de serie de cada selección: fijos por equipo (no cambian entre partidas) y acordes con la posición del jugador */
 const ITEM_POOL = {
   POR: ['piedra', 'iman', 'gigante', 'control', 'hierro', 'ondaexp', 'aliento'],
-  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp', 'empujon', 'marcador', 'impunidad', 'agresividad'],
-  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'ondaexp', 'pasador', 'empujon', 'marcador', 'malabarista'],
+  DEF: ['piedra', 'gigante', 'vampiro', 'hierro', 'arana', 'aliento', 'picadura', 'ondaexp', 'marcador', 'impunidad', 'agresividad'],
+  MED: ['capitan', 'control', 'instinto', 'demonio', 'motiv', 'globo', 'ondaexp', 'pasador', 'marcador', 'malabarista'],
   EXT: ['arana', 'canon', 'iman', 'motiv', 'demonio', 'diamante', 'globo', 'fantasma', 'pasador', 'malabarista'],
-  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'picadura', 'ondaexp', 'pasador', 'empujon', 'agresividad'],
+  DEL: ['canon', 'instinto', 'demonio', 'diamante', 'vampiro', 'motiv', 'globo', 'fantasma', 'picadura', 'ondaexp', 'pasador', 'agresividad'],
 };
 function defaultItems(team, code) {
   let h = 2166136261; const key = 'items|' + code;
@@ -611,7 +610,7 @@ function ghostPass(w, c, o) {
 /* aliento helado y picadura: al chocar con un rival, probabilidad de congelarlo o envenenarlo */
 function capHitFx(w, c, o) {
   const nG = abCount(c.abs, 'agresividad');   // agresividad: solo el jugador que tira puede lesionar (el juego retira al lesionado al acabar el paso)
-  if (nG && (c.id === w.shooterId || c.shotNow) && o.role !== 'POR' && !o.injured && Math.random() < [0.1, 0.3, 0.5][Math.min(3, nG) - 1]) { o.injured = true; w.events.push({ t: 'injure', x: o.x, y: o.y, id: o.id }); }
+  if (nG && (c.id === w.shooterId || c.shotNow) && o.role !== 'POR' && !o.injured && !hierroOn(w, o) && Math.random() < [0.1, 0.3, 0.5][Math.min(3, nG) - 1]) { o.injured = true; w.events.push({ t: 'injure', x: o.x, y: o.y, id: o.id }); }
   const nA = abCount(c.abs, 'aliento'), nP = abCount(c.abs, 'picadura'); if (!nA && !nP) return;   // aliento: solo congela el jugador que tira (no de rebote)
   const pt = w.playTeam != null ? w.playTeam : 1 - o.team;
   if (nA && (c.id === w.shooterId || c.shotNow) && !o.frozen && !hierroOn(w, o) && Math.random() < [0.25, 0.5, 1][Math.min(3, nA) - 1]) {
@@ -627,7 +626,7 @@ function explodeBall(w, b) {
     if (c.kind !== 'cap' || c.frozen || c.rockFix) return;
     let dx = c.x - b.x, dy = c.y - b.y, d = Math.hypot(dx, dy); if (d > R + c.r) return;
     if (d < 1) { const a = Math.random() * 6.283; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
-    const f = 1 - Math.min(1, d / R), dv = 480 + 520 * f; c.vx += dx / d * dv; c.vy += dy / d * dv;
+    const f = 1 - Math.min(1, d / R), dv = (480 + 520 * f) * pushK(c); c.vx += dx / d * dv; c.vy += dy / d * dv;
   });
   b.boomN = 0; b.boomT = 0; b.vx = b.vy = 0; b.spin = 0; b.curv = 0; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0);
   let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && !o.fall && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
@@ -762,7 +761,6 @@ function stepWorld(w, dt) {
         a.vx -= j2 * im1 * nx; a.vy -= j2 * im1 * ny; b.vx += j2 * im2 * nx; b.vy += j2 * im2 * ny;
         a.spin = 0; b.spin = 0; b.curv = 0;
         if (!ballHit && a.kind === 'cap' && b.kind === 'cap' && a.team !== b.team && -vn > 30 && !w.noDev) { capHitFx(w, a, b); capHitFx(w, b, a); }   // aliento helado y picadura
-        if (!ballHit && a.kind === 'cap' && b.kind === 'cap' && a.team !== b.team && -vn > 30) for (const [c, o] of [[a, b], [b, a]]) { const nE = abCount(c.abs, 'empujon'); if (nE && !o.frozen && !o.rockFix) { const f = 1 + [0.25, 0.5, 0.75][Math.min(3, nE) - 1]; o.vx *= f; o.vy *= f; } }   // empujón: el rival sale despedido más fuerte
         const cap = a.kind === 'cap' ? a : b.kind === 'cap' ? b : null;
         if (ballHit && cap) {
           if (cap.abs.includes('arana') && w.playTeam != null && w.playTeam !== cap.team && !cap.spiderDone) { cap.spiderDone = true; cap.vx = cap.vy = 0; }   // araña: al tocar el balón se queda parada
@@ -793,11 +791,17 @@ function stepWorld(w, dt) {
             ball.vy = ball.vx * s + ball.vy * c; ball.vx = vx;
             if (Math.abs(an) > 0.045) w.events.push({ t: 'dev', x: ball.x, y: ball.y, a: an });
           }
-          const nPa = abCount(cap.abs, 'pasador');   // pasador: el balón se desvía hacia el compañero más cercano que tenga delante
-          if (nPa && -vn > 60) {
-            const th = Math.atan2(ball.vy, ball.vx), sp = Math.hypot(ball.vx, ball.vy); let tg = null, td = 1e9;
-            for (const o of w.bodies) if (o.kind === 'cap' && o.team === cap.team && o !== cap && o.role !== 'POR' && !o.frozen) { const d = Math.hypot(o.x - ball.x, o.y - ball.y); let df = Math.atan2(o.y - ball.y, o.x - ball.x) - th; df = Math.atan2(Math.sin(df), Math.cos(df)); if (Math.abs(df) < 1.05 && d < td) { td = d; tg = df; } }
-            if (tg != null) { const na = th + tg * [0.3, 0.6, 1][Math.min(3, nPa) - 1]; ball.vx = Math.cos(na) * sp; ball.vy = Math.sin(na) * sp; }
+          const nOx = abCount(cap.abs, 'ondaexp');   // onda expansiva: al golpear el balón, empuja a los cercanos
+          if (nOx && !cap.shockDone && (cap.id === w.shooterId || cap.shotNow) && -vn > 20) { cap.shockDone = true; shockwave(w, cap, nOx); }
+          const nPa = abCount(cap.abs, 'pasador');   // pasador: los balones que le rebotan van al compañero más cercano (1: con la fuerza que llevan · 2: la mitad · 3: lo justo para frenarse junto a él)
+          if (nPa && -vn > 60 && cap.id !== w.shooterId && !cap.shotNow) {
+            let tg = null, td = 1e9;
+            for (const o of w.bodies) if (o.kind === 'cap' && o.team === cap.team && o !== cap && !o.frozen) { const d = Math.hypot(o.x - ball.x, o.y - ball.y); if (d < td) { td = d; tg = o; } }
+            if (tg) {
+              const sp0 = Math.hypot(ball.vx, ball.vy), an = Math.atan2(tg.y - ball.y, tg.x - ball.x), room = Math.max(0, td - tg.r - ball.r - 6);
+              const sp = Math.min(3, nPa) === 1 ? sp0 : Math.min(3, nPa) === 2 ? sp0 * 0.5 : clamp(Math.sqrt(2 * ball.dec * w.xd * w.fdec * room), 25, 2100);
+              ball.vx = Math.cos(an) * sp; ball.vy = Math.sin(an) * sp; ball.curv = 0; ball.spin = 0; w.events.push({ t: 'pass', x: ball.x, y: ball.y });
+            }
           }
           // control de balón: frena el balón (si no es ella la que tira). 1: casi en seco, el jugador sale disparado · 2: en seco, el jugador sale poco · 3: en seco y no se mueve
           const nCt = abCount(cap.abs, 'control');
@@ -920,24 +924,43 @@ function stepWorld(w, dt) {
 const visOf = (b, mult = 1) => visFrac(b.st, mult);
 const VISMAX = 850;   // longitud máxima (px) de la línea blanca con visión 12
 const visFrac = (st, mult = 1) => clamp(Math.pow(clamp((st.VIS - 1) / 11, 0, 1), 1.3) * mult, 0, 1.5);   // 0 con visión 1, 1 (=850 px) con visión 12
+/* empujes: cuanto más pesa un jugador, menos se desplaza (peso medio = 1) */
+const pushK = b => b.kind === 'ball' ? 1 : clamp(Math.pow(massFor(5) / Math.max(0.5, b.m), 0.9), 0.3, 1.8);
+/* onda expansiva: al golpear el balón empuja a los jugadores cercanos (radio pequeño / medio / grande) */
+function shockwave(w, cap, nW) {
+  const R = [105, 160, 225][Math.min(3, nW) - 1], V = [320, 440, 580][Math.min(3, nW) - 1];
+  w.bodies.forEach(o => {
+    if (o === cap || o.kind !== 'cap' || o.frozen || o.rockFix) return;
+    let dx = o.x - cap.x, dy = o.y - cap.y, d = Math.hypot(dx, dy) - cap.r - o.r; if (d > R) return;
+    const dd = Math.hypot(dx, dy) || 1; dx /= dd; dy /= dd;
+    const f = 1 - Math.max(0, d) / R, dv = V * (0.35 + 0.65 * f) * pushK(o); o.vx += dx * dv; o.vy += dy * dv;
+  });
+  w.events.push({ t: 'shock', x: cap.x, y: cap.y, r: R });
+}
+/* marcador: los jugadores rivales cercanos pierden la mitad de sus estadísticas mientras estén dentro del alcance (1 copia 110 · 2 170 · 3 240 px). Devuelve true si algo cambió */
+const MARK_R = [110, 170, 240];
+function markSync(w) {
+  let ch = false;
+  for (const b of w.bodies) {
+    if (b.kind !== 'cap') continue;
+    let on = false;
+    for (const o of w.bodies) { if (o.kind !== 'cap' || o.team === b.team) continue; const n = Math.min(3, abCount(o.abs, 'marcador')); if (n && Math.hypot(o.x - b.x, o.y - b.y) < MARK_R[n - 1]) { on = true; break; } }
+    if (on && !b.mkd) {
+      const r0 = b.r; b.mkd = { r: r0 };
+      BUMP_KEYS.forEach(k => { b.mkd[k] = bumpCap(b, k, -b.st[k] / 2, '🕵️'); }); ch = true;
+    } else if (!on && b.mkd) {
+      BUMP_KEYS.forEach(k => { if (b.mkd[k]) bumpCap(b, k, -b.mkd[k], '🕵️'); if (b.ib && b.ib[k]) b.ib[k] = b.ib[k].filter(x => x.i !== '🕵️'); });
+      b.r = b.mkd.r; b.mkd = null; ch = true;
+    }
+  }
+  return ch;
+}
 /* lanza un jugador: dir en radianes, power 0..1 */
 function launch(cap, ang, power, w) {
-  let mk = 0;   // marcador: los rivales cercanos con este ítem debilitan el tiro (-15% / -30% / -45%)
-  if (w) for (const o of w.bodies) if (o.kind === 'cap' && o.team !== cap.team && !o.frozen && Math.hypot(o.x - cap.x, o.y - cap.y) < 130) mk = Math.max(mk, Math.min(3, abCount(o.abs, 'marcador')));
-  const v = cap.vmax * clamp(power, 0.05, 1) * (1 - [0, 0.15, 0.3, 0.45][mk]);
+  const v = cap.vmax * clamp(power, 0.05, 1);
   cap.vx = Math.cos(ang) * v; cap.vy = Math.sin(ang) * v; cap.shotNow = true; cap.shotAge = 0;
   cap.ghostLeft = abCount(cap.abs, 'fantasma'); cap.ghostSet = cap.ghostLeft ? new Set() : null;   // fantasma: puede atravesar tantos jugadores como copias
-  const nW = abCount(cap.abs, 'ondaexp');
-  if (nW && w) {   // onda expansiva: al tirar, empuja a los jugadores cercanos (radio pequeño / medio / grande)
-    const R = [105, 160, 225][Math.min(3, nW) - 1], V = [320, 440, 580][Math.min(3, nW) - 1];
-    w.bodies.forEach(o => {
-      if (o === cap || o.kind !== 'cap' || o.frozen || o.rockFix) return;
-      let dx = o.x - cap.x, dy = o.y - cap.y, d = Math.hypot(dx, dy) - cap.r - o.r; if (d > R) return;
-      const dd = Math.hypot(dx, dy) || 1; dx /= dd; dy /= dd;
-      const f = 1 - Math.max(0, d) / R, dv = V * (0.35 + 0.65 * f); o.vx += dx * dv; o.vy += dy * dv;
-    });
-    w.events.push({ t: 'shock', x: cap.x, y: cap.y, r: R });
-  }
+  cap.shockDone = false;   // onda expansiva: se dispara al golpear el balón (una vez por tiro)
 }
 
 /* ---------- IA ---------- */
