@@ -387,3 +387,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - Los items muestran su mensajito en el instante de la acción (Pasador, Control, Instinto goleador, Globo, Onda expansiva, Araña, Fantasma, Marcador…); si coinciden varios se apilan.
 - Nuevo comodín épico Reiniciar partido 🔄: marcador 0-0, tiros y mitad desde el principio y todos a su posición de saque.
 - Arreglo del balón mini y tiros muy rápidos: ya no atraviesan barreras, postes ni paredes (pasos de física divididos cuando algo va muy rápido) y hay una red de seguridad para que nada salga del campo.
+- Campo eléctrico: el balón siempre tiene chispitas finas alrededor (más y más largas cuando está cargado).

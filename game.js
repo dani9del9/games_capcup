@@ -2468,6 +2468,19 @@ function drawFieldFx(w, t) {
       if (s < W) { x = s; y = 0; dx = 1; } else if (s < W + H) { x = W; y = s - W; dy = 1; } else if (s < 2 * W + H) { x = s - W - H; y = H; dx = 1; } else { x = 0; y = s - 2 * W - H; dy = 1; }
       boltPath(cx, x, y, x + dx * l, y + dy * l, 4, 14);
     }
+    for (const q of w.balls) {   // campo eléctrico: chispitas finas alrededor del balón siempre (más y más largas si está cargado)
+      if (q.fall || q.btype === 'invisible') continue;
+      const e = Math.min(1, q.el || 0), n = 4 + Math.round(5 * e), mv = Math.min(1, Math.hypot(q.vx, q.vy) / 600);
+      cx.shadowColor = '#7be6ff'; cx.shadowBlur = 10; cx.lineWidth = 1.6 + e * 0.6; cx.strokeStyle = 'rgba(235,252,255,' + (0.8 + 0.2 * e).toFixed(2) + ')';
+      for (let k = 0; k < n; k++) {
+        if (Math.random() > 0.8 + 0.2 * e) continue;
+        const a = Math.random() * 6.283, r0 = q.r * 0.9, l = q.r * (0.9 + Math.random() * (1.1 + e)), x0 = q.x + Math.cos(a) * r0, y0 = q.y + Math.sin(a) * r0;
+        cx.beginPath(); cx.moveTo(x0, y0); let px = x0, py = y0;
+        for (let s = 1; s <= 3; s++) { const aa = a + (Math.random() - 0.5) * 1.2; px = x0 + Math.cos(a) * l * s / 3 + Math.cos(aa + 1.57) * (Math.random() - 0.5) * q.r * 0.7; py = y0 + Math.sin(a) * l * s / 3 + Math.sin(aa + 1.57) * (Math.random() - 0.5) * q.r * 0.7; cx.lineTo(px, py); }
+        cx.stroke();
+      }
+      cx.shadowBlur = 0;
+    }
     for (const q of w.balls) if (q.el > 0.03) {   // balón cargado: halo suave y dos arcos finos que giran alrededor
       const e = Math.min(1, q.el), R = q.r * (1.7 + 0.5 * e), gl = cx.createRadialGradient(q.x, q.y, q.r * 0.8, q.x, q.y, R * 1.5);
       gl.addColorStop(0, 'rgba(120,225,255,' + (0.38 * e).toFixed(2) + ')'); gl.addColorStop(1, 'rgba(120,225,255,0)');
@@ -3338,7 +3351,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.05-5';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.05-6';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
