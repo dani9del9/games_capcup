@@ -5,8 +5,8 @@
 
 /* desviación (sigma, rad): con PRE 12 = 0; con PRE 1 el balón puede desviarse hasta 15º (2 sigma) */
 const POISON_DEV = Math.PI / 4;   // envenenado: sin puntería (±90° de error con 2σ)
-/* Precisión: desvío (σ) del balón al golpearlo. Pre 12 = exacto; pre 1 = σ 11° (máx. ±22°); curva suave: de 8 a 12 muy fiable */
-const devFor = pre => Math.pow(Math.max(0, (12 - Math.min(12, pre)) / 11), 1.3) * 11 * Math.PI / 180;
+/* Precisión: desvío (σ) del balón al golpearlo. Pre 12 = σ 0,5° (máx. ±1°); pre 1 = σ 11° (máx. ±22°); curva suave: de 8 a 12 muy fiable */
+const devFor = pre => (0.5 + Math.pow(Math.max(0, (12 - Math.min(12, pre)) / 11), 1.3) * 10.5) * Math.PI / 180;   // pre 12 = σ 0,5° → máx. ±1° (1º arriba y 1º abajo): nunca es exacto
 /* Potencia: velocidad de salida del jugador. Los jugadores frenan con rozamiento fijo (dec) + un freno proporcional a la velocidad (CAPDRAG),
    así el alcance sube casi lineal: pot 1 ≈300 px, pot 3 ≈500 (medio campo), pot 12 ≈1100 (todo el campo) con jugador de peso medio */
 const CAPDRAG = 0.7, REACH_DEC = 366;

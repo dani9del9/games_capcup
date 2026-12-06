@@ -3383,7 +3383,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.06-6';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.06-7';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');

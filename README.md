@@ -402,3 +402,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - 2026.12.06-4: botón «Elegir y comprar carta ×10» en la tienda: catálogo con TODOS los comodines e items, a precio ×10.
 - 2026.12.06-5: la barrera de la portería blindada se rompe con cualquier toque del balón (antes aguantaba siempre); el autogol anulado por la reliquia ya no gasta el turno del equipo.
 - 2026.12.06-6: botón del catálogo de la tienda más grande y dorado, y el catálogo incluye una pestaña de reliquias (×10).
+- 2026.12.06-7: la precisión 12 ya no es exacta: dispersión de ±1° (1º arriba y 1º abajo); el resto de niveles suben suavemente hasta ±22° con precisión 1.
