@@ -168,6 +168,8 @@ const STAR_COST = [0, 8, 14, 22, 32];
 const STAR_BONUS = 1;                 // cada estrella extra suma +1 a todas las estadísticas (permanente)
 const abSlots = stars => stars >= 5 ? 3 : stars >= 3 ? 2 : 1;   // más estrellas = más habilidades
 const SHIRT = { POR: 1, DEF: 4, MED: 8, EXT: 7, DEL: 9 };
+/* dorsal de cada jugador parodia = el de su figura real (orden: portero, defensa, medio, extremo, delantero) */
+const NUM_OVERRIDE = { ESP: [23, 4, 8, 19, 7], BRA: [1, 12, 5, 7, 10], ARG: [23, 13, 24, 11, 10], FRA: [1, 4, 6, 11, 10], POR: [1, 4, 8, 11, 7], ING: [1, 2, 4, 10, 9], ALE: [1, 2, 8, 10, 7], ITA: [1, 5, 21, 10, 6], PBA: [1, 4, 21, 10, 11] };
 const ABILITIES = {
   capitan:     { n: 'Gran Capitán', icon: '🎖️', price: 12, d: 'Al empezar el partido todos sus compañeros ganan +1 en una estadística al azar (+2 con 2 copias, +3 con 3). Se reinicia en cada partido.' },
   canon:       { n: 'Cañonero',     icon: '🚀', price: 9, d: '+30% de potencia por cada copia.' },
@@ -437,7 +439,7 @@ function makeCap(role, code, boost = 0) {
   if (COUNTRIES[code].allStat) { STAT_KEYS.forEach(s => { stats[s] = COUNTRIES[code].allStat; }); if (COUNTRIES[code].men) stats.MEN = COUNTRIES[code].men; return { role, captain, stats, abs: COUNTRIES[code].abs3 ? [COUNTRIES[code].abs3, COUNTRIES[code].abs3, COUNTRIES[code].abs3] : [], name: (COUNTRIES[code].names && COUNTRIES[code].names[ri]) || playerName(code, ri), num: code === 'GLO' && role === 'POR' ? 98 : SHIRT[role], stars: 1 }; }
   if (code === 'ARG' && ri === 4) { STAT_KEYS.forEach(s => { stats[s] = 12; }); return { role, stats, abs: ['instinto', 'instinto', 'instinto'], name: playerName(code, ri), num: 10, stars: 5, captain };   // Lionil Massina: la estrella de Argentina, todo a 12, 5 estrellas y 3 × Instinto goleador
   }
-  return { role, stats, abs: [], name: playerName(code, ri), num: SHIRT[role], stars, captain };
+  return { role, stats, abs: [], name: playerName(code, ri), num: (NUM_OVERRIDE[code] && NUM_OVERRIDE[code][ri]) || SHIRT[role], stars, captain };
 }
 // todo equipo (salvo los de nivel fijo) tiene al menos un jugador «normalito tirando a bueno» (media 6)
 function ensureGood(team, code) {

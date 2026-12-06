@@ -1132,3 +1132,5 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 .st-last{display:flex;gap:10px;align-items:center;padding:6px 10px;background:rgba(255,255,255,.06);border-radius:10px;margin-bottom:5px;font-size:clamp(14px,2vh,17px)}.st-last b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#08121a}
 .st-last.w b{background:#5be37d}.st-last.d b{background:#ffd23f}.st-last.l b{background:#ff6b7a}.st-last em{font-style:normal;font-weight:900;margin:0 4px}
 .st-empty{opacity:.55;padding:10px 4px}.st-foot{margin-top:26px;text-align:center}
+
+.cat-box{width:min(calc(96 * var(--vw)),1400px)}.cat-tabs{display:flex;gap:8px}.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(1 * var(--vw));overflow:auto;padding:4px}.cat-grid .mk2{height:calc(52 * var(--vh))}.cat-grid .mk2 .buy{font-size:15px;padding:6px}

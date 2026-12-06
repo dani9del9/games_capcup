@@ -397,3 +397,6 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - La reliquia Tarjeta roja pasa a ser comodín (épico, precio 12): expulsa a un rival al azar, nunca el portero, durante todo el partido.
 - 2026.12.05-14: banderas rediseñadas con escudos y emblemas más fieles (España, Brasil, Argentina, Portugal, EE. UU., Uruguay, Corea, Turquía, Egipto, Chile, Australia, Perú, Paraguay, San Marino, Andorra, Venezuela, Filipinas, India, Arabia Saudí, Catar, Grecia); se quita el cartel de ayuda fijo del panel.
 - 2026.12.06-1: en liga y torneo los rivales mejoran muy poco por jornada/ronda (equipo, cartas e IA); los niveles ★ (liga/torneo estrella) suben cada vez más deprisa cuantas más estrellas.
+- 2026.12.06-2: dorsales de los jugadores parodia como los de sus figuras reales (Cristiano 7, Messi 10, Mbappé 10, Bellingham 10…) en los 9 equipos con plantilla propia.
+- 2026.12.06-3: nuevo comodín Inhabilitar (precio 10): todos los items de los jugadores rivales quedan anulados durante 3 turnos suyos.
+- 2026.12.06-4: botón «Elegir y comprar carta ×10» en la tienda: catálogo con TODOS los comodines e items, a precio ×10.

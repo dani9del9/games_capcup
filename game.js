@@ -652,7 +652,7 @@ function beginMatch(S) {
     phase: 'aim', sudden: 0, sel: null, drag: null, ptr: { x: 0, y: 0 }, aim: null,
     kits: [kitOf(S.codes[0]), kitOf(S.codes[1], S.codes[0])],
     goals: [0, 0], over: false, hover: null, acc: 0, seq: 0, skip: [0, 0], invert: [0, 0], lockPlays: [0, 0], immune: [false, false], pardon: [0, 0], windN: 0, windTeam: 0, windOn: false, buffs: [], gold: [null, null], bonus: [0, 0], boostMul: 1.5,
-    boostId: null, picking: null, touched: true, playTeam: null, pen: null, penAward: null, keepTurn: false, grass: { pat: rnd(7), col: rnd(6) }, cat: [0, 0], gkHome: S.fp ? [S.fp[0].includes('guardian') ? 999 : 0, S.fp[1].includes('guardian') ? 999 : 0] : [hasPerk('guardian') && S.run ? 999 : 0, 0], open: [0, 0], star: null, homing: null, rec: null, replay: null, gw: [FIELD.gw, S.gwR],
+    boostId: null, picking: null, touched: true, playTeam: null, pen: null, penAward: null, keepTurn: false, grass: { pat: rnd(7), col: rnd(6) }, cat: [0, 0], noItems: [0, 0], gkHome: S.fp ? [S.fp[0].includes('guardian') ? 999 : 0, S.fp[1].includes('guardian') ? 999 : 0] : [hasPerk('guardian') && S.run ? 999 : 0, 0], open: [0, 0], star: null, homing: null, rec: null, replay: null, gw: [FIELD.gw, S.gwR],
     hands: S.hands || [[], []], play: null, cash: 0, tipCap: null, lastGoalVal: 0, so: null,
   };
   fx.conf = []; fx.balloons = []; fx.rings = []; fx.trail = []; fx.pops = []; fx.arcs = []; fx.shake = 0; fx.slow = 0;
@@ -773,6 +773,7 @@ function cardLeft(c, side) {   // false = sin efecto pendiente · true = pendien
   if (k === 'marrullero') return n(M.marr, side);
   if (k === 'portero') return n(M.gkHome, side);
   if (k === 'catenaccio') return n(M.cat, side);
+  if (k === 'inhabilitar') return n(M.noItems, o);
   if (k === 'viento') return M.windN > 0 && M.windTeam === side ? M.windN : 0;
   if (k === 'abierta') return n(M.open, side);
   if (k === 'silbato') return n(M.skip, o);
@@ -902,6 +903,12 @@ function runCard0(side, idx, tg, announced) {
   }
   else if (k === 'abierta') { M.open[side] += [3, 5, 8][lv - 1]; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🥅 ¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.3 }); }
   else if (k === 'reinicio') { resetMatchCard(side); }
+  else if (k === 'inhabilitar') {   // los items de los rivales quedan anulados 3 turnos suyos
+    M.noItems[opp] = 3;
+    w.bodies.filter(b => b.kind === 'cap' && b.team === opp && b.abs.length && !b.absOff).forEach(b => { b.absOff = b.abs; b.abs = []; fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1 }); fx.pops.push({ x: b.x, y: b.y - 40, txt: '⛔ SIN ITEMS', t: 0, col: '#c9b3ff', big: 0.9 }); });
+    fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '⛔ ITEMS INHABILITADOS', t: 0, col: '#c9b3ff', big: 1.3 }); fx.shake = Math.max(fx.shake || 0, 0.3); sfx.whistle();
+    logEv('⛔', '<b>' + tn(M.codes[side]) + '</b> inhabilita los items de ' + tn(M.codes[opp]) + ' (3 turnos)');
+  }
   else if (k === 'catenaccio') { M.cat[side] = 3; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🔒 CATENACCIO', t: 0, col: '#9be7ff', big: 1.3 }); logEv('🔒', 'Catenaccio: tras cada jugada, el equipo vuelve a defender (3 turnos)'); }
   else if (k === 'portero') { M.gkHome[side] = [3, 6, 999][lv - 1]; gkReturn(side, true); }
   else if (k === 'superestrella') { M.star = { id: tg.id, name: tg.name, team: tg.team, left: [2, 4, 999][lv - 1] }; fx.pops.push({ x: tg.x, y: tg.y - 44, txt: '🌟 SUPERESTRELLA', t: 0, col: '#ffe36a', big: 1.3 }); fx.shake = 0.25; }
@@ -1127,7 +1134,7 @@ function shoot(id, ang, power) {
 function aiUseCard(team) {
   const hand = M.hands[team]; if (!hand || !hand.length || Math.random() > 0.32 || (M.cardBan && M.cardBan[team] > 0)) return false;
   const trailing = M.score[team] < M.score[1 - team];
-  const opts = hand.map((c, i) => i).filter(i => !hand[i].used && !hand[i].gone && (hand[i].k !== 'ginv' || trailing) && hand[i].k !== 'lesion' && (hand[i].k !== 'reinicio' || M.score[team] <= M.score[1 - team] - 2) && ((hand[i].k !== 'amarilla' && hand[i].k !== 'tarjetaroja') || canExpel(1 - team)));   // todos los comodines, el gol invertido solo si va perdiendo
+  const opts = hand.map((c, i) => i).filter(i => !hand[i].used && !hand[i].gone && (hand[i].k !== 'ginv' || trailing) && (hand[i].k !== 'inhabilitar' || M.w.bodies.some(b => b.kind === 'cap' && b.team === 1 - team && (b.abs.length) && !b.absOff)) &&  hand[i].k !== 'lesion' && (hand[i].k !== 'reinicio' || M.score[team] <= M.score[1 - team] - 2) && ((hand[i].k !== 'amarilla' && hand[i].k !== 'tarjetaroja') || canExpel(1 - team)));   // todos los comodines, el gol invertido solo si va perdiendo
   if (!opts.length) return false;
   const i = pick(opts), k = hand[i].k, w = M.w;
   let tg = null;
@@ -1344,6 +1351,7 @@ function nextTurn() {
   if (pt != null && M.rkick && M.rkick[pt] > 0) M.rkick[pt]--;
   if (pt != null && M.invis && M.invis[1 - pt] > 0) M.invis[1 - pt]--;
   if (pt != null && M.blind && M.blind[pt] > 0) M.blind[pt]--;
+  if (pt != null && M.noItems && M.noItems[pt] > 0 && --M.noItems[pt] === 0) { M.w.bodies.forEach(b => { if (b.kind === 'cap' && b.absOff) { b.abs = b.absOff; b.absOff = null; } }); logEv('⛔', 'Vuelven los items de ' + tn(M.codes[pt])); fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2 - 30, txt: '✅ ITEMS ACTIVOS DE NUEVO', t: 0, col: '#9dff8a', big: 1 }); }
   hudHand();
   if (pt != null && M.cardBan && M.cardBan[pt] > 0) { M.cardBan[pt]--; if (!M.cardBan[pt]) { logEv('🔌', 'Vuelven los comodines de ' + tn(M.codes[pt])); hudHand(); } }
   tickBuffs();
@@ -2706,6 +2714,7 @@ function fxList() {
   for (const t of [0, 1]) if (M.cardBan && M.cardBan[t] > 0) st.push('🚫 ' + (M.S.j2 ? tn(M.codes[t]) : t === 0 ? 'Comodines' : 'Comodines rivales') + ' desactivados el resto del partido');
   for (const t of [0, 1]) if (M.open[t] > 0) st.push('🥅 Portería abierta ×' + M.open[t]);
   (M.red || []).forEach(x => st.push('🟥 ' + (x.team === 0 ? '' : 'Rival: ') + x.name + ' expulsado (todo el partido)'));
+  for (const t of [0, 1]) if (M.noItems && M.noItems[t] > 0) st.push('⛔ ' + (M.S.j2 || t ? tn(M.codes[t]) + ': ' : '') + 'items inhabilitados ×' + M.noItems[t]);
   for (const t of [0, 1]) if (M.cat && M.cat[t] > 0) st.push('🔒 ' + (M.S.j2 ? tn(M.codes[t]) + ': ' : '') + 'Catenaccio ×' + M.cat[t]);
   for (const t of [0, 1]) if (M.gkHome[t] > 0) st.push('🧤 Portero a casa' + (M.gkHome[t] > 99 ? '' : ' ×' + M.gkHome[t]));
   if (M.star && M.star.left > 0) st.push('🌟 Superestrella: ' + (M.star.left > 99 ? 'todos los goles' : M.star.left + ' gol' + (M.star.left > 1 ? 'es' : '')) + ' x2');
@@ -3030,7 +3039,7 @@ const STATITEMS = {
 const itemDef = it => it.kind === 'perk' ? PERKS[it.key] : it.kind === 'item' ? CARDS[it.key] : (it.kind === 'stat' || it.kind === 'star') ? STATITEMS[it.key] : ABILITIES[it.key];
 const PM = () => G.inMatch ? 2 : 1;
 const disc = p => hasPerk('rebajas') ? Math.max(1, Math.ceil(p / 2)) : p;   // Rebajas: TODO en la tienda cuesta la mitad
-function itemPrice(it) { if (it.free) return 0; return disc(itemDef(it).price * PM()); }
+function itemPrice(it) { if (it.free) return 0; return disc(itemDef(it).price * PM() * (it.cat ? 10 : 1)); }   // catálogo (elegir carta): ×10
 function genShop(rc = CONFIG.rerollCost) {
   const owned = new Set(G.perks);
   const items = [];
@@ -3105,7 +3114,7 @@ function renderShop(preview) {
   if (G.ro) return `<div class="screen shop rival"><div class="s-head"><h2>👁 VESTUARIO RIVAL · ${COUNTRIES[G.code].n}</h2></div>
     <div class="starhint">Solo lectura: así llega el rival a este partido</div><div class="s-cards">${cards.replace(/<button[^>]*data-a="(star|stat|rmab)"[^>]*>[\s\S]*?<\/button>/g, '<em></em>')}</div>
     <div class="s-foot"><span class="mut">${COUNTRIES[G.code].n} · media ${rating(G.caps)}</span><button class="btn big" data-a="rivalback">← VOLVER</button></div></div>`;
-  const market = G.shop.items.map((it, i) => marketCard(it, i, pend)).join('');
+  const market = G.shop.items.map((it, i) => it.cat ? '' : marketCard(it, i, pend)).join(''), nVis = G.shop.items.filter(x => !x.cat).length;
   const mine = Array.from({ length: itemSlots() }, (_, i) => {
     const c = G.cards[i];
     if (!c) return `<div class="mk2 empty"><div class="card slot"><div class="cd-art"><div class="emo">＋</div></div><div class="cd-name">Hueco de carta</div><div class="cd-desc">Compra una carta en el mercado</div></div></div>`;
@@ -3118,8 +3127,8 @@ function renderShop(preview) {
   const body = tab === 'team'
     ? `<div class="starhint">★ Cada estrella sube <b>+1</b> todas las estadísticas · con <b>3★</b> el jugador admite 2 habilidades y con <b>5★</b> hasta 3 · 🎯 Precisión baja = el balón se desvía</div><div class="s-cards">${cards}</div>`
     : `<div class="mtab">
-        <div class="s-sec">MERCADO <button class="btn mini ghost" data-a="reroll" ${(!afford(G.shop.rc * PM()) || pend) ? 'disabled' : ''}>🔄 Renovar $${G.debug ? 0 : G.shop.rc * PM()}</button></div>
-        <div class="mrow ${G.shop.items.length > 6 ? 'dense' : ''}" style="grid-template-rows:repeat(${Math.ceil(G.shop.items.length / 3)},1fr)!important">${market}</div>
+        <div class="s-sec">MERCADO <button class="btn mini ghost" data-a="reroll" ${(!afford(G.shop.rc * PM()) || pend) ? 'disabled' : ''}>🔄 Renovar $${G.debug ? 0 : G.shop.rc * PM()}</button> <button class="btn mini ghost" data-a="catalog" ${pend ? 'disabled' : ''}>📚 Elegir y comprar carta ×10</button></div>
+        <div class="mrow ${nVis > 6 ? 'dense' : ''}" style="grid-template-rows:repeat(${Math.ceil(nVis / 3)},1fr)!important">${market}</div>
         <div class="mbot">
           <div class="mmine"><div class="s-sec">TUS CARTAS COMODÍN <span class="mut">${G.cards.length}/${itemSlots()} · se gastan al usarlas</span></div><div class="mrow3" style="grid-template-columns:repeat(${itemSlots()},1fr)">${mine}</div></div>
           <div class="mperks"><div class="s-sec">RELIQUIAS <span class="mut">${G.perks.length}/${CONFIG.perkSlots} · clic para vender</span></div><div class="pslots">${perks}</div></div>
@@ -3310,6 +3319,18 @@ function buy(i) {
   }
   G.pending = { key: it.key, price, idx: i, kind: it.kind }; G.pendTab = 'market'; G.shopTab = 'team'; render();
 }
+/* catálogo: TODAS las cartas (comodines e items) a precio ×10 */
+function catalogHTML() {
+  const tab = G.catTab || 'item', keys = tab === 'item' ? CARD_KEYS : Object.keys(ABILITIES);
+  const cards = keys.map(k => {
+    const it = { kind: tab, key: k, cat: true }, d = itemDef(it), price = itemPrice(it);
+    const card = tab === 'item' ? cardOf({ k, lv: 1 }, { badge: G.cards.some(c => c.k === k) ? 'OTRA COPIA' : 'CARTA' })
+      : cardHTML({ cat: 'mejora', rar: rarityOf(d.price), art: `<div class="emo">${d.icon}</div>`, name: d.n, desc: d.d, badge: 'HABILIDAD' });
+    return `<div class="mk2">${card}<button class="btn small buy" data-a="catbuy" data-t="${tab}" data-k="${k}" ${!afford(price) ? 'disabled' : ''}>$${G.debug ? 0 : price}</button></div>`;
+  }).join('');
+  return `<div class="overlay" id="catalog"><div class="sq-box cat-box"><div class="sq-head"><div class="sq-t"><h2>📚 ELEGIR Y COMPRAR CARTA <span class="mut">· cuesta ×10</span></h2></div><div class="cat-tabs"><button class="btn mini ${tab === 'item' ? '' : 'ghost'}" data-a="cattab" data-t="item">🃏 COMODINES</button><button class="btn mini ${tab === 'ab' ? '' : 'ghost'}" data-a="cattab" data-t="ab">⚙ ITEMS</button></div><span class="mut">💰 $${G.money}</span><button class="btn ghost mini" data-a="catx">✕ Cerrar</button></div><div class="cat-grid">${cards}</div></div></div>`;
+}
+function catalogOpen() { document.querySelectorAll('#catalog').forEach(o => o.remove()); $('#ui').insertAdjacentHTML('beforeend', catalogHTML()); }
 function cardSellAct(i) { const c = G.cards[i]; if (!c) return; gain(cardSell(c)); G.cards.splice(i, 1); sfx.coin(); render(); }
 function apply(i) {
   const pd = G.pending; if (!pd) return;
@@ -3358,7 +3379,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.06-1';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.06-4';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
@@ -3383,6 +3404,18 @@ const ACTIONS = {
   squadnav(el) {
     const i = SQ_LIST.indexOf(el.dataset.c), n = SQ_LIST[(i + (+el.dataset.d) + SQ_LIST.length) % SQ_LIST.length];
     document.querySelectorAll('#squad').forEach(o => o.remove()); $('#ui').insertAdjacentHTML('beforeend', squadHTML(n)); sfx.click();
+  },
+  catalog() { G.catTab = G.catTab || 'item'; catalogOpen(); sfx.click(); },
+  cattab(el) { G.catTab = el.dataset.t; catalogOpen(); },
+  catx() { document.querySelectorAll('#catalog').forEach(o => o.remove()); },
+  catbuy(el) {
+    const kind = el.dataset.t, key = el.dataset.k;
+    let idx = G.shop.items.findIndex(x => x.cat && x.kind === kind && x.key === key && !x.bought);
+    if (idx < 0) { G.shop.items.push({ kind, key, cat: true }); idx = G.shop.items.length - 1; }
+    const sc = (document.querySelector('#catalog .cat-grid') || {}).scrollTop || 0;
+    buy(idx);
+    if (G.pending) { ACTIONS.catx(); return; }   // habilidad: ahora hay que elegir al jugador
+    catalogOpen(); const gr = document.querySelector('#catalog .cat-grid'); if (gr) gr.scrollTop = sc;
   },
   squadx() { document.querySelectorAll('#squad').forEach(o => o.remove()); },
   frpick(el) { FR.picking = +el.dataset.side; render(); sfx.click(); },
@@ -3414,6 +3447,7 @@ const ACTIONS = {
     if (M.drag) return;
     if (M.cardBan && M.cardBan[side] > 0) return toast('🚫 Apagón: no puedes usar comodines el resto del partido');
     if (c.k === 'ladron' && M.hands[1 - side] !== M.hands[side] && !M.hands[1 - side].some(x => !x.used && !x.gone)) return toast('El rival no tiene comodines que robar');
+    if (c.k === 'inhabilitar' && !M.w.bodies.some(b => b.kind === 'cap' && b.team === 1 - side && b.abs.length && !b.absOff)) return toast('El rival no tiene items que inhabilitar');
     if ((c.k === 'amarilla' || c.k === 'tarjetaroja') && !canExpel(1 - side)) return toast('Solo queda un jugador: no se puede usar la tarjeta');
     if (c.k === 'ladron' && M.hands[1 - side] !== M.hands[side]) { stealModal(side, i); return; }
     if (PICKS.includes(c.k)) { M.picking = { idx: i, k: c.k, side }; hudCap(); banner(CARDS[c.k].n.toUpperCase(), 'Haz clic en el jugador · clic derecho cancela', 1800); return; }
