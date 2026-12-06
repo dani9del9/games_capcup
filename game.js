@@ -1624,6 +1624,7 @@ function goalScored() {
   { const c = 1 - s;   // seguro de autogoles: los goles en propia no cuentan en los 5 primeros turnos del equipo
     if (!M.so && !M.sudden && M.play && M.playTeam === c && pk(c, 'vaina') && M.maxTurns[c] - M.shots[c] <= 5) {
       M.phase = 'goal'; M.seq++; M.pen = null; M.penAward = null; M.immune = [false, false]; M.extra = [0, 0];
+      if (!M.lastFree) M.shots[c]++;   // el autogol anulado no gasta el turno (igual que un autogol normal): vuelve a sacar el mismo equipo
       logEv('🛡️', 'Autogol de <b>' + tn(M.codes[c]) + '</b> anulado'); fx.shake = 0.3; sfx.whistle();
       goalFx('🛡️ ¡AUTOGOL ANULADO!', 'No cuenta para ' + tn(M.codes[s]), s === 1 || M.S.j2, false); hudScore();
       const sq = M.seq; setTimeout(() => { if (M && G.screen === 'match' && M.seq === sq) afterGoal(); }, 1300); return;
@@ -2016,6 +2017,7 @@ function update(dt) {
       else if (e.t === 'bump') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.4 }); fx.bump = fx.bump || {}; fx.bump[e.x + ',' + e.y] = 0.25; }
       else if (e.t === 'post') { sfx.post(); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1 }); }
       else if (e.t === 'dev') { fx.pops.push({ x: e.x, y: e.y - 26, txt: '¡DESVÍO!', t: 0, col: '#ff9b9b', big: 0.8 }); }
+      else if (e.t === 'barbreak' && e.lockSd != null && (M.lockPlays[e.lockSd] = 0, logEv('💥', 'Se rompe la portería blindada de ' + tn(M.codes[e.lockSd])), false)) { /* blindada rota */ }
       else if (e.t === 'barbreak') { const gg = w.geo, left = e.li === 0; fx.bars.push({ x: left ? 0 : FIELD.W, a: left ? gg.lt : gg.rt, b: left ? gg.lb : gg.rb, t: 0, left }); sfx.barbreak(); fx.shake = Math.max(fx.shake, 0.12); fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.4 }); fx.pops.push({ x: left ? 90 : FIELD.W - 90, y: (left ? gg.lt + gg.lb : gg.rt + gg.rb) / 2, txt: '💥 ¡BARRA ROTA!', t: 0, col: '#ff9aa8', big: 1 }); }
       else if (e.t === 'boom') { fx.rings.push({ x: e.x, y: e.y, t: 0, v: 1.6 }); fx.shake = Math.max(fx.shake, 0.18); }
     }
@@ -3127,7 +3129,7 @@ function renderShop(preview) {
   const body = tab === 'team'
     ? `<div class="starhint">★ Cada estrella sube <b>+1</b> todas las estadísticas · con <b>3★</b> el jugador admite 2 habilidades y con <b>5★</b> hasta 3 · 🎯 Precisión baja = el balón se desvía</div><div class="s-cards">${cards}</div>`
     : `<div class="mtab">
-        <div class="s-sec">MERCADO <button class="btn mini ghost" data-a="reroll" ${(!afford(G.shop.rc * PM()) || pend) ? 'disabled' : ''}>🔄 Renovar $${G.debug ? 0 : G.shop.rc * PM()}</button> <button class="btn mini ghost" data-a="catalog" ${pend ? 'disabled' : ''}>📚 Elegir y comprar carta ×10</button></div>
+        <div class="s-sec">MERCADO <button class="btn mini ghost" data-a="reroll" ${(!afford(G.shop.rc * PM()) || pend) ? 'disabled' : ''}>🔄 Renovar $${G.debug ? 0 : G.shop.rc * PM()}</button> <button class="btn gold catbtn" data-a="catalog" ${pend ? 'disabled' : ''}>📚 ELEGIR Y COMPRAR CARTA <small>×10</small></button></div>
         <div class="mrow ${nVis > 6 ? 'dense' : ''}" style="grid-template-rows:repeat(${Math.ceil(nVis / 3)},1fr)!important">${market}</div>
         <div class="mbot">
           <div class="mmine"><div class="s-sec">TUS CARTAS COMODÍN <span class="mut">${G.cards.length}/${itemSlots()} · se gastan al usarlas</span></div><div class="mrow3" style="grid-template-columns:repeat(${itemSlots()},1fr)">${mine}</div></div>
@@ -3321,14 +3323,16 @@ function buy(i) {
 }
 /* catálogo: TODAS las cartas (comodines e items) a precio ×10 */
 function catalogHTML() {
-  const tab = G.catTab || 'item', keys = tab === 'item' ? CARD_KEYS : Object.keys(ABILITIES);
+  const tab = G.catTab || 'item', keys = tab === 'item' ? CARD_KEYS : tab === 'perk' ? Object.keys(PERKS) : Object.keys(ABILITIES);
   const cards = keys.map(k => {
     const it = { kind: tab, key: k, cat: true }, d = itemDef(it), price = itemPrice(it);
+    const own = tab === 'perk' && G.perks.includes(k);
     const card = tab === 'item' ? cardOf({ k, lv: 1 }, { badge: G.cards.some(c => c.k === k) ? 'OTRA COPIA' : 'CARTA' })
+      : tab === 'perk' ? cardHTML({ cat: 'reliquia', rar: rarityOf(d.price), art: `<div class="emo">${d.icon}</div>`, name: d.n, desc: d.d, badge: own ? 'YA LA TIENES' : '' })
       : cardHTML({ cat: 'mejora', rar: rarityOf(d.price), art: `<div class="emo">${d.icon}</div>`, name: d.n, desc: d.d, badge: 'HABILIDAD' });
-    return `<div class="mk2">${card}<button class="btn small buy" data-a="catbuy" data-t="${tab}" data-k="${k}" ${!afford(price) ? 'disabled' : ''}>$${G.debug ? 0 : price}</button></div>`;
+    return `<div class="mk2">${card}<button class="btn small buy" data-a="catbuy" data-t="${tab}" data-k="${k}" ${!afford(price) || own ? 'disabled' : ''}>$${G.debug ? 0 : price}</button></div>`;
   }).join('');
-  return `<div class="overlay" id="catalog"><div class="sq-box cat-box"><div class="sq-head"><div class="sq-t"><h2>📚 ELEGIR Y COMPRAR CARTA <span class="mut">· cuesta ×10</span></h2></div><div class="cat-tabs"><button class="btn mini ${tab === 'item' ? '' : 'ghost'}" data-a="cattab" data-t="item">🃏 COMODINES</button><button class="btn mini ${tab === 'ab' ? '' : 'ghost'}" data-a="cattab" data-t="ab">⚙ ITEMS</button></div><span class="mut">💰 $${G.money}</span><button class="btn ghost mini" data-a="catx">✕ Cerrar</button></div><div class="cat-grid">${cards}</div></div></div>`;
+  return `<div class="overlay" id="catalog"><div class="sq-box cat-box"><div class="sq-head"><div class="sq-t"><h2>📚 ELEGIR Y COMPRAR CARTA <span class="mut">· cuesta ×10</span></h2></div><div class="cat-tabs"><button class="btn mini ${tab === 'item' ? '' : 'ghost'}" data-a="cattab" data-t="item">🃏 COMODINES</button><button class="btn mini ${tab === 'ab' ? '' : 'ghost'}" data-a="cattab" data-t="ab">⚙ ITEMS</button><button class="btn mini ${tab === 'perk' ? '' : 'ghost'}" data-a="cattab" data-t="perk">🏅 RELIQUIAS</button></div><span class="mut">💰 $${G.money}</span><button class="btn ghost mini" data-a="catx">✕ Cerrar</button></div><div class="cat-grid">${cards}</div></div></div>`;
 }
 function catalogOpen() { document.querySelectorAll('#catalog').forEach(o => o.remove()); $('#ui').insertAdjacentHTML('beforeend', catalogHTML()); }
 function cardSellAct(i) { const c = G.cards[i]; if (!c) return; gain(cardSell(c)); G.cards.splice(i, 1); sfx.coin(); render(); }
@@ -3379,7 +3383,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.06-4';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.06-6';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');

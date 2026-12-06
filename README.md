@@ -400,3 +400,5 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - 2026.12.06-2: dorsales de los jugadores parodia como los de sus figuras reales (Cristiano 7, Messi 10, Mbappé 10, Bellingham 10…) en los 9 equipos con plantilla propia.
 - 2026.12.06-3: nuevo comodín Inhabilitar (precio 10): todos los items de los jugadores rivales quedan anulados durante 3 turnos suyos.
 - 2026.12.06-4: botón «Elegir y comprar carta ×10» en la tienda: catálogo con TODOS los comodines e items, a precio ×10.
+- 2026.12.06-5: la barrera de la portería blindada se rompe con cualquier toque del balón (antes aguantaba siempre); el autogol anulado por la reliquia ya no gasta el turno del equipo.
+- 2026.12.06-6: botón del catálogo de la tienda más grande y dorado, y el catálogo incluye una pestaña de reliquias (×10).

@@ -925,6 +925,7 @@ function stepWorld(w, dt) {
     for (const s of segs) {
       const v = segCollide(b, s[0], s[1], s[2], s[3], e);
       if (v > 20 && b.kind === 'ball' && w.noGoal) { const li = w.lines.indexOf(s); if (li >= 0 && !w.ngOff[li]) { w.ngOff[li] = true; w.events.push({ t: 'barbreak', li, x: b.x, y: b.y }); } }   // la barra del saque aguanta un solo golpe del balón
+      if (v > 20 && b.kind === 'ball' && w.lock && (w.lock[0] || w.lock[1])) { const li = w.lines.indexOf(s); const sd = li >= 0 ? physSide(w, li) : -1; if (sd >= 0 && w.lock[sd]) { w.lock[sd] = false; w.events.push({ t: 'barbreak', li, x: b.x, y: b.y, lockSd: sd }); } }   // portería blindada: cualquier toque del balón rompe la barrera
       if (v > 20 && b.kind === 'ball' && w.cbar) { const li = w.lines.indexOf(s); if (li >= 0) for (const sd of [0, 1]) if (w.cbar[sd] > 0 && physSide(w, sd) === li) { w.cbar[sd]--; if (w.cbar[sd] <= 0) w.events.push({ t: 'barbreak', li, x: b.x, y: b.y, card: 1 }); else w.events.push({ t: 'barhit2', li, x: b.x, y: b.y }); } }
       if (w.elec && v > 15) {   // bordes electrificados
         if (b.kind === 'ball') { b.el = 1; w.events.push({ t: 'zap', x: b.x, y: b.y, ball: 1 }); }
