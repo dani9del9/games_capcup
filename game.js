@@ -517,12 +517,14 @@ function newRun(code, opts = {}) {
 const tierStars = t => !t ? '' : ' ' + (t <= 5 ? '★'.repeat(t) : '★×' + t);
 const tierName = t => 'MUNDIAL' + tierStars(t);
 const curTier = () => (G.league ? G.ltier : G.tier) || 0;   // la liga tiene su propio nivel
-const eRound = () => G.round + curTier() * 2;
+/* nivel de los rivales: en LIGA y TORNEO la subida por jornada/ronda es suave; los niveles ★ (más campeonatos ganados) suben cada vez más deprisa */
+const tierLvl = t => t * 2 + t * (t - 1) * 0.75;
+const eRound = () => { const t = curTier(); if (G.league) return G.round * 0.12 * (1 + 0.5 * t) + tierLvl(t); if (tourOn()) return G.round * 0.5 * (1 + 0.5 * t) + tierLvl(t); return G.round + t * 2; };
 function nextEnemy() {
   if (G.league) {
     const p = G.league.fix[Math.min(G.round, G.league.fix.length - 1)].find(q => q.includes(0));
     G.enemy = G.league.teams[p[0] === 0 ? p[1] : p[0]];
-    G.enemyDefs = enemyTeam(G.enemy, Math.floor(G.round * 0.5) + (G.ltier || 0) * 2);
+    G.enemyDefs = enemyTeam(G.enemy, eRound());
   } else if (tourOn()) {
     G.enemy = tourOpp();
     G.enemyDefs = enemyTeam(G.enemy, eRound());
@@ -550,7 +552,7 @@ function startMatch() {
   const defs1 = G.enemyDefs.map(d => ({ role: d.role, stats: Object.assign({}, d.stats), abs: d.abs.slice(), stars: d.stars, name: d.name, num: d.num, captain: d.captain }));
   beginMatch({
     codes: [G.code, G.enemy], defs: [G.caps, defs1], human: [true, false], field: G.field, ballType: G.ballType, nBalls: G.nBalls,
-    hands: [G.cards.map(c => ({ k: c.k, lv: 1, used: false })), enemyHand(eRound())], turns: [(G.turns || CONFIG.turns) + (hasPerk('entrenador') ? 2 : 0), G.turns || CONFIG.turns], mods: [mods0, { form: teamForm(G.enemy) }], gwR: FIELD.gw * (hasPerk('arco') ? 1.25 : 1), round: G.round, tierR: curTier() * 2, run: true,
+    hands: [G.cards.map(c => ({ k: c.k, lv: 1, used: false })), enemyHand(eRound())], turns: [(G.turns || CONFIG.turns) + (hasPerk('entrenador') ? 2 : 0), G.turns || CONFIG.turns], mods: [mods0, { form: teamForm(G.enemy) }], gwR: FIELD.gw * (hasPerk('arco') ? 1.25 : 1), round: G.round, tierR: 0, lvl: eRound(), run: true,
   });
 }
 function startFriendly() {
@@ -1188,7 +1190,7 @@ async function aiTurn0() {
     if (!M || M.seq !== mySeq || G.screen !== 'match') { if (M) M.waitWin = false; return; }
   }
   if (!M.free && aiUseCard(team)) { if (M.annP) { M.phase = 'ai'; await M.annP; } if (!M || M.seq !== mySeq || G.screen !== 'match') return; if (M.pen || M.keepTurn || M.phase === 'goal') return; M.phase = 'ai'; await sleep(350); if (!M || M.seq !== mySeq || G.screen !== 'match') return; }
-  const ch = aiChoose(M.w, team, (M.round || 0) + (M.S.tierR || 0));
+  const ch = aiChoose(M.w, team, M.S.lvl != null ? M.S.lvl : (M.round || 0) + (M.S.tierR || 0));
   ch.ang = invertIfNeeded(team, ch.ang);
   if (M.invis && M.invis[1 - team] > 0) ch.ang += gauss() * 0.35;
   if (M.blind && M.blind[team] > 0) ch.ang += gauss() * 0.4;   // ceguera: tira sin ver la flecha   // no ve al rival: tira a ciegas
@@ -1497,7 +1499,7 @@ function startPenalty(team, takerId, opts = {}) {
   const gw = Math.min(0.9, penGreen(taker.st) * (opts.gmul || 1)), gc = gw / 2 + 0.06 + Math.random() * (1 - gw - 0.12), spd = 2.7 + Math.random() * 0.6;
   M.pen = { team, taker: takerId, ball: ball.id, gk: gk.id, state: 'meter', t: 0, p: 0, green: gw, gc, spd, human: M.human[team], gkHuman: M.human[def] && !M.human[team], gp: 0.5, gt: Math.random() * 2, gspd: 2.8 + Math.random() * 0.7, gkStopped: false, shDone: false, doneT: 0, so: !!opts.shoot, ok: false, tt: 0, stopAt: null, aiP: null };
   if (!M.human[team]) {
-    const pSucc = clamp(0.35 + gw * 0.7 + ((M.round || 0) + (M.S.tierR || 0)) * 0.03, 0.3, 0.9);
+    const pSucc = clamp(0.35 + gw * 0.7 + (M.S.lvl != null ? M.S.lvl : (M.round || 0) + (M.S.tierR || 0)) * 0.03, 0.3, 0.9);
     const tgt = Math.random() < pSucc ? clamp(gc + (Math.random() - 0.5) * gw * 0.8, 0.02, 0.98) : (Math.random() < 0.5 ? Math.max(0.02, gc - gw / 2 - 0.08 - Math.random() * 0.2) : Math.min(0.98, gc + gw / 2 + 0.08 + Math.random() * 0.2));
     let tt = tgt / spd; while (tt < 0.8) tt += 2 / spd;
     M.pen.stopAt = tt;
@@ -3356,7 +3358,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.05-14';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.06-1';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
