@@ -1766,13 +1766,14 @@ function matchMoney(win, draw, knock) {
   const sub = items.reduce((a, b) => a + b.v, 0), mults = [];
   if (M.lesion && M.lesion[0]) mults.push({ ic: '🤕', l: 'Lesión', x: 3 });
   if (hasPerk('doble')) mults.push({ ic: '💸', l: 'Doble paga', x: 2 });
-  const total = Math.round(mults.reduce((a, m) => a * m.x, sub));
-  return { items, sub, mults, total, paid: M.cashBanked || 0 };
+  const intr = G.debug ? 0 : Math.min(10, Math.floor(Math.max(0, G.money) / 5));   // intereses: $1 por cada $5 que tiene el equipo (máx. $10), fuera de multiplicadores
+  const total = Math.round(mults.reduce((a, m) => a * m.x, sub)) + intr;
+  return { items, sub, mults, total, intr, paid: M.cashBanked || 0 };
 }
 function moneyBox(R) {
   const b = R.bd; if (!b) return '';
   return `<div class="rmoney" tabindex="0"><div class="rm-big">💰 <b>+$${R.reward}</b></div><div class="rm-sub">ganado por el equipo · pasa el ratón para ver el desglose</div>
-    <div class="rm-tip"><div class="rm-h">DESGLOSE DEL DINERO</div>${b.items.map(i => `<div class="rm-r"><span>${i.ic} ${i.l}</span><b>+$${i.v}</b></div>`).join('')}${b.mults.length ? `<div class="rm-r st"><span>Subtotal</span><b>$${b.sub}</b></div>` + b.mults.map(m => `<div class="rm-r"><span>${m.ic} ${m.l}</span><b>×${m.x}</b></div>`).join('') : ''}${b.paid ? `<div class="rm-r st"><span>🔥 Combos ya cobrados en el partido</span><b>$${b.paid}</b></div>` : ''}<div class="rm-r tot"><span>TOTAL</span><b>+$${b.total}</b></div></div></div>`;
+    <div class="rm-tip"><div class="rm-h">DESGLOSE DEL DINERO</div>${b.items.map(i => `<div class="rm-r"><span>${i.ic} ${i.l}</span><b>+$${i.v}</b></div>`).join('')}${b.mults.length ? `<div class="rm-r st"><span>Subtotal</span><b>$${b.sub}</b></div>` + b.mults.map(m => `<div class="rm-r"><span>${m.ic} ${m.l}</span><b>×${m.x}</b></div>`).join('') : ''}${b.intr ? `<div class="rm-r"><span>🏦 Intereses ($1 por cada $5, máx. $10)</span><b>+$${b.intr}</b></div>` : ''}${b.paid ? `<div class="rm-r st"><span>🔥 Combos ya cobrados en el partido</span><b>$${b.paid}</b></div>` : ''}<div class="rm-r tot"><span>TOTAL</span><b>+$${b.total}</b></div></div></div>`;
 }
 function endMatch(pens) {
   if (M.over) return;
@@ -2868,6 +2869,7 @@ function renderUnlocks() {
     <div class="ul2">${side}<section class="ul-main">${tabs}<div class="ul-body">${body}</div></section></div></div>`;
 }
 function renderTitle() {
+  setTimeout(() => { if (G && G.screen === 'title') progCelebrate(); }, 700);   // por si ya estaba al 100% y no se había celebrado
   const best = getBest(), saved = loadRun();
   setTimeout(() => { if (PROG.mode == null && G.screen === 'title' && !document.getElementById('modeask')) document.body.appendChild(Object.assign(document.createElement('div'), { id: 'modeask', className: 'overlay', innerHTML: modeAskHTML() })); }, 50);
   const kb = getKing();
@@ -3383,7 +3385,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.06-7';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.07-3';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');
@@ -3473,7 +3475,9 @@ const ACTIONS = {
   ultab(el) { G.ulTab = el.dataset.v; render(); sfx.click(); },
   ulcat(el) { G.ulCat = el.dataset.v; G.ulTab = 'col'; render(); sfx.click(); },
   ulreset() { if (!confirm('¿Borrar TODO el progreso de desbloqueos (puntos, retos y objetos) y empezar de 0?')) return; progReset(); toast('🗑️ Progreso borrado'); render(); sfx.click(); },
-  unlockok() { const o = document.getElementById('unlock'); if (o) o.remove(); if (PROG_PEND.length) progFlush(); else if (window._resPend) { window._resPend = 0; showResult(); } sfx.click(); },
+  unlockok() { const o = document.getElementById('unlock'); if (o) o.remove(); if (PROG_PEND.length) progFlush(); else if (progCelebrate()) { /* celebración del 100%: el resultado sale al cerrarla */ } else if (window._resPend) { window._resPend = 0; showResult(); } sfx.click(); },
+  hundok() { const o = document.getElementById('hund'); if (o) o.remove(); if (window._resPend) { window._resPend = 0; showResult(); } sfx.click(); },
+  hundgo() { const o = document.getElementById('hund'); if (o) o.remove(); window._resPend = 0; sfx.click(); ACTIONS.mkteam(); },
   go(el) { newRun(el.dataset.c); },
   play() { startMatch(); },
   rival() { G.roMatch = G.screen === 'match'; G.roBak = { caps: G.caps, code: G.code, tab: G.shopTab }; G.caps = G.enemyDefs; G.code = G.enemy; G.ro = true; G.shopTab = 'team'; G.screen = 'shop'; render(); },

@@ -1135,3 +1135,11 @@ body.ng-on #hud-log{opacity:.12;pointer-events:none;transition:opacity .2s}
 
 .cat-box{width:min(calc(96 * var(--vw)),1400px)}.cat-tabs{display:flex;gap:8px}.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(1 * var(--vw));overflow:auto;padding:4px}.cat-grid .mk2{height:calc(52 * var(--vh))}.cat-grid .mk2 .buy{font-size:15px;padding:6px}
 .catbtn{font-size:clamp(13px,calc(2.1 * var(--vh)),17px)!important;padding:7px 16px!important;letter-spacing:.04em;box-shadow:0 0 0 3px rgba(255,209,102,.35)}.catbtn small{font-size:1.15em;margin-left:4px}
+
+/* celebración 100% */
+.hund-box{gap:calc(1.1 * var(--vh))}.hund-cup{animation:hundpop .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hundpop{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.hund-box h1{animation:hundglow 1.6s ease-in-out infinite alternate}@keyframes hundglow{from{text-shadow:0 0 10px rgba(255,210,63,.4)}to{text-shadow:0 0 28px rgba(255,210,63,.95)}}
+.hund-t{margin:0;font-size:clamp(14px,calc(2.6 * var(--vh)),22px);color:#e8f1ff;text-align:center}
+.hund-new{padding:calc(1.2 * var(--vh)) calc(2.4 * var(--vh));border:2px dashed #ff7ad9;border-radius:14px;background:rgba(255,122,217,.1);text-align:center;font-size:clamp(14px,calc(2.8 * var(--vh)),24px);line-height:1.35}
+.hund-btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}

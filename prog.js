@@ -144,7 +144,24 @@ function progAdd(n) {
   PROG.seen = after; progSave(); return n;
 }
 let PROG_CHDONE = [];
-const progSecret = () => progAll() || (PROG_CH.length > 0 && PROG_CH.every(c => PROG.ch[c.id]));
+/* 100% de lo desbloqueable (equipos, comodines, items, reliquias, campos y balones) ⇒ ya se puede crear el equipo propio */
+const progHundred = () => typeof progTotals === 'function' && progTotals().pct >= 100;
+const progSecret = () => progAll() || (PROG_CH.length > 0 && PROG_CH.every(c => PROG.ch[c.id])) || progHundred();
+/* celebración del 100%: copa, confeti y aviso del modo secreto (una sola vez) */
+function progCelebrate() {
+  if (progAll() || PROG.mode == null || PROG.cel || !progHundred() || document.getElementById('unlock') || document.getElementById('hund')) return false;
+  PROG.cel = 1; PROG.sec = 1; progSave();
+  const cols = ['#c6ff3d', '#35e0ff', '#ffd166', '#ff4d6d', '#fff', '#b79cff'];
+  const conf = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};animation-duration:${2.4 + Math.random() * 2.6}s;animation-delay:${-Math.random() * 4}s;transform:rotate(${Math.floor(Math.random() * 360)}deg)"></i>`).join('');
+  const ov = document.createElement('div'); ov.className = 'overlay champov'; ov.id = 'hund';
+  ov.innerHTML = `<div class="conf">${conf}</div><div class="res champ hund-box"><div class="ch-cup hund-cup">🏆</div><h1>¡100% DESBLOQUEADO!</h1>
+    <p class="hund-t">Has desbloqueado <b>TODO</b>: equipos, comodines, items, reliquias, campos y balones.</p>
+    <div class="hund-new">🛠 <b>NUEVO MODO SECRETO</b><br>Ya puedes <b>CREAR TU PROPIO EQUIPO</b></div>
+    <div class="hund-btns"><button class="btn huge gold" data-a="hundgo">🛠 CREAR MI EQUIPO</button><button class="btn ghost" data-a="hundok">Seguir</button></div></div>`;
+  document.body.appendChild(ov);
+  try { sfx.win(); setTimeout(() => sfx.combo(4), 350); setTimeout(() => sfx.win(), 900); } catch (e) { /* nada */ }
+  return true;
+}
 function progCheck() {
   PROG_CH.forEach(c => { if (!PROG.ch[c.id] && c.get(PROG.st) >= c.goal) { PROG.ch[c.id] = 1; PROG_CHDONE.push(c.n); if (c.reward) PROG_PEND.push(c.reward); } });
   if (!PROG.sec && PROG_CH.every(c => PROG.ch[c.id])) { PROG.sec = 1; PROG_PEND.push({ t: 'mode', k: 'mkteam' }); }
@@ -181,7 +198,7 @@ function progNext() { return PROG_PTS.find(e => e.cost > PROG.pts) || null; }
 function progFlush() {
   const gain = PROG_LAST; PROG_LAST = 0;
   if (document.getElementById('unlock')) return;
-  if (!PROG_PEND.length) { if (gain && typeof toast === 'function') toast('⭐ +' + gain + ' puntos · total ' + PROG.pts); return; }
+  if (!PROG_PEND.length) { if (gain && typeof toast === 'function') toast('⭐ +' + gain + ' puntos · total ' + PROG.pts); progCelebrate(); return; }
   const list = PROG_PEND.splice(0, PROG_PEND.length);
   const chd = PROG_CHDONE; PROG_CHDONE = [];
   const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'unlock';

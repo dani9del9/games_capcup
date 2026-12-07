@@ -677,7 +677,7 @@ function explodeBall(w, b) {
     if (d < 1) { const a = Math.random() * 6.283; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
     const f = 1 - Math.min(1, d / R), dv = (480 + 520 * f) * pushK(c); c.vx += dx / d * dv; c.vy += dy / d * dv;
   });
-  b.boomN = 0; b.boomT = 0; b.vx = b.vy = 0; b.spin = 0; b.curv = 0; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0);
+  b.boomN = 0; b.boomT = 0; b.vx = b.vy = 0; b.spin = 0; b.curv = 0; b.fall = null; b.air = 0; b.frozen = 0; b.tcd = 0; b.lastTeam = -1; b.lastRole = null; b.chg = 0; b.x = FIELD.W / 2 + (b.ox || 0); b.y = FIELD.H / 2 + (b.oy || 0);   // vuelve SIEMPRE al centro (aunque estuviera cayendo por una tronera)
   let g = 0; while (g++ < 12 && w.balls.some(o => o !== b && !o.fall && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r + 2)) { b.x += (g % 2 ? 1 : -1) * (b.r * 2 + 4) * Math.ceil(g / 2); }
 }
 /* paso físico seguro: si algo va tan rápido que en un paso recorre más de media vez su radio (balón mini, tiros fuertes), se divide el paso para que no atraviese barreras, postes ni paredes */

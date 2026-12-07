@@ -403,3 +403,6 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - 2026.12.06-5: la barrera de la portería blindada se rompe con cualquier toque del balón (antes aguantaba siempre); el autogol anulado por la reliquia ya no gasta el turno del equipo.
 - 2026.12.06-6: botón del catálogo de la tienda más grande y dorado, y el catálogo incluye una pestaña de reliquias (×10).
 - 2026.12.06-7: la precisión 12 ya no es exacta: dispersión de ±1° (1º arriba y 1º abajo); el resto de niveles suben suavemente hasta ±22° con precisión 1.
+- 2026.12.07-1: al acabar cada partido el equipo cobra intereses: $1 por cada $5 que tenga (máximo $10), aparece en el desglose del dinero.
+- 2026.12.07-2: balón explosivo: al explotar vuelve siempre al centro y reinicia su contador; tutorial actualizado (intereses, catálogo ×10, blindada, nuevos comodines, precisión ±1°, dificultad de liga/torneo) y corregido el comodín roto de la página de comodines.
+- 2026.12.07-3: al llegar al 100% de desbloqueos se activa «Crear mi equipo» (antes solo con todos los retos) y sale una celebración con copa, confeti y aviso del modo secreto.
