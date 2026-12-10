@@ -681,17 +681,20 @@ function startPlay(team, id) {
   M.play = { team, shooter: id, relays: 0, touch: new Set(), posts: 0, walls: 0 };
   M.w.balls.forEach(b => { b.chg = 0; b.lastId = null; b.curve = null; if (b.btype === 'tres_d') b.fresh = true; });
   M.w.poisonArm = { shooter: id, armed: true };
-  M.openSaved = null;
-  if (M.open[team] > 0 && !M.free && !M.pen) {
-    M.open[team]--; const w = M.w; M.openSaved = { lock: w.lock.slice(), team };
-    if (w.noGoal) { w.noGoal = false; w.lock[team] = true; }
-    w.lock[1 - team] = false;
-    fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2 - 60, txt: '¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.2 });
-  }
+  if (M.openPre !== team) M.openSaved = null;
+  if (M.openPre === team && M.openSaved) { M.openPre = null; }   // la barrera ya se quitó al activar el comodín
+  else if (M.open[team] > 0 && !M.free && !M.pen) { M.openPre = null; applyOpen(team); }
   M.homing = null; M.rec = { fr: [], acc: 0, on: true }; recFrame();
   if (M.windN > 0) { M.windN--; const dir = windDir(M.windTeam); M.w.windCaps = true; if (!M.windOn) M.windPrev = M.w.tilt; M.w.tilt = { ax: 240 * dir, ay: 0, ang: dir > 0 ? 0 : Math.PI }; M.windOn = true; } else if (M.windOn) { M.windOn = false; M.w.windCaps = false; M.w.tilt = M.windPrev || null; M.windPrev = null; }
 }
 /* hacia dónde ataca el equipo: +1 = hacia la derecha */
+/* portería abierta: quita la barrera rival durante esta jugada (se restaura en nextTurn) */
+function applyOpen(team) {
+  M.open[team]--; const w = M.w; M.openSaved = { lock: w.lock.slice(), team };
+  if (w.noGoal) { w.noGoal = false; w.lock[team] = true; }
+  w.lock[1 - team] = false;
+  fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2 - 60, txt: '¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.2 });
+}
 function windDir(team) { return physSide(M.w, team) === 0 ? 1 : -1; }
 function gkReturn(side, now) {
   const perkOn = side === 0 && M.run && !M.S.fp && hasPerk('guardian');   // también si la reliquia se compra en la tienda en pleno partido
@@ -901,7 +904,7 @@ function runCard0(side, idx, tg, announced) {
     fx.pops.push({ x: b.x, y: b.y - 40, txt: '🟥 ¡EXPULSADO!', t: 0, col: '#ff6a6a', big: 1.4 }); fx.rings.push({ x: b.x, y: b.y, t: 0, v: 1.6 }); fx.shake = Math.max(fx.shake || 0, 0.4); sfx.whistle();
     logEv('🟥', 'Tarjeta roja a <b>' + b.name + '</b> (' + tn(M.codes[opp]) + '): fuera todo el partido');
   }
-  else if (k === 'abierta') { M.open[side] += [3, 5, 8][lv - 1]; fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🥅 ¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.3 }); }
+  else if (k === 'abierta') { M.open[side] += [3, 5, 8][lv - 1]; if (side === M.turn && !M.free && !M.pen && !M.openSaved && M.phase === 'aim') { applyOpen(side); M.openPre = side; } fx.pops.push({ x: FIELD.W / 2, y: FIELD.H / 2, txt: '🥅 ¡PORTERÍA ABIERTA!', t: 0, col: '#ffd166', big: 1.3 }); }
   else if (k === 'reinicio') { resetMatchCard(side); }
   else if (k === 'inhabilitar') {   // los items de los rivales quedan anulados 3 turnos suyos
     M.noItems[opp] = 3;
@@ -1334,6 +1337,7 @@ function nextTurn() {
   M.fire = false;
   if (M.boostCap) { M.boostCap.m = M.boostCap.m0; M.boostCap = null; }
   if (M.w.noGoal) { M.ngLeft = (M.ngLeft || 1) - 1; if (M.ngLeft <= 0) M.w.noGoal = false; }
+  M.openPre = null;
   if (M.openSaved) { const sv = M.openSaved; M.openSaved = null; M.w.lock[sv.team] = sv.lock[sv.team]; M.w.lock[1 - sv.team] = sv.lock[1 - sv.team]; }
   if (M.windOn) { M.windOn = false; M.w.windCaps = false; M.w.tilt = M.windPrev || null; M.windPrev = null; }
   if (M.keepTurn) { gkReturn(0); gkReturn(1); M.keepTurn = false; M.moveT = 0; M.sel = null; M.phase = 'aim'; hudScore(); hudCap(); hudHand(); if (!M.human[M.turn]) aiTurn(); return; }
@@ -2568,7 +2572,7 @@ function drawFieldFx(w, t) {
     });
   }
   if (M && M.windFx && M.windFx.t > 0) M.windFx.t -= 0.016;
-  const wt = w.tilt || (M && M.windFx && M.windFx.t > 0 ? { ang: M.windFx.dir > 0 ? 0 : Math.PI, fx: 1 } : null);
+  const wt = (M && M.windN > 0 && !M.windOn ? { ang: windDir(M.windTeam) > 0 ? 0 : Math.PI, fx: 1 } : null) || w.tilt || (M && M.windFx && M.windFx.t > 0 ? { ang: M.windFx.dir > 0 ? 0 : Math.PI, fx: 1 } : null);   // el viento a favor se ve también entre turnos mientras dure
   if (wt) {
     const ux = Math.cos(wt.ang), uy = Math.sin(wt.ang), lvw = wt.lv || 2;
     cx.save(); cx.globalAlpha = 0.28; cx.fillStyle = (M && M.windOn) || wt.fx ? '#bff4ff' : '#35e0ff'; const wA = (M && M.windOn) || wt.fx ? 2.2 : 0.55 + 0.35 * lvw;
@@ -3385,7 +3389,7 @@ function statUp(i, k) {
   spend(cost); c.stats[k]++; G.flash = i; sfx.coin(); render();
 }
 
-const APP_VERSION = '2026.12.07-3';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
+const APP_VERSION = '2026.12.09-1';   // súbela en cada entrega: se ve al pasar el ratón por el título de la portada
 const ACTIONS = {
   gohome(el) {
     const b = el || document.querySelector('.homebtn');

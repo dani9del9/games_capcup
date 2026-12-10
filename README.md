@@ -406,3 +406,4 @@ Arrastra una chapa hacia atrás y suelta. Clic derecho cancela el tiro. ESPACIO 
 - 2026.12.07-1: al acabar cada partido el equipo cobra intereses: $1 por cada $5 que tenga (máximo $10), aparece en el desglose del dinero.
 - 2026.12.07-2: balón explosivo: al explotar vuelve siempre al centro y reinicia su contador; tutorial actualizado (intereses, catálogo ×10, blindada, nuevos comodines, precisión ±1°, dificultad de liga/torneo) y corregido el comodín roto de la página de comodines.
 - 2026.12.07-3: al llegar al 100% de desbloqueos se activa «Crear mi equipo» (antes solo con todos los retos) y sale una celebración con copa, confeti y aviso del modo secreto.
+- 2026.12.09-1: viento a favor visible también entre turnos mientras dure; portería abierta quita la barrera rival al activar el comodín (no al tirar).
